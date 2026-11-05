@@ -967,88 +967,401 @@ function CheckInCard({ summary, phone, copyText, copyLabel }) {
   );
 }
 
-/* ---------- quick macro estimator (works offline — common foods, per-serving) ---------- */
+/* ---------- quick macro calculator (works offline, instant) ----------
+   per = [calories, protein g, fat g, carbs g] for ONE unit `u`; def = servings when no amount is given.
+   brand entries win over generic matches ("nurri protein shake" → Nurri, not a scoop of whey). */
 const FOOD_DB = [
-  { k: ["chicken breast", "grilled chicken", "chicken"], u: "oz", per: [47, 8.8, 1, 0], def: 6 },
-  { k: ["ground beef", "hamburger meat"], u: "oz", per: [50, 7, 2.5, 0], def: 6 },
-  { k: ["steak", "sirloin", "beef", "ribeye"], u: "oz", per: [55, 7.6, 2.7, 0], def: 6 },
-  { k: ["ground turkey", "turkey"], u: "oz", per: [47, 7, 2, 0], def: 6 },
-  { k: ["salmon"], u: "oz", per: [58, 6.3, 3.7, 0], def: 6 },
-  { k: ["tuna"], u: "oz", per: [37, 8, 0.3, 0], def: 5 },
-  { k: ["tilapia", "cod", "white fish", "fish"], u: "oz", per: [31, 6.5, 0.3, 0], def: 6 },
-  { k: ["shrimp"], u: "oz", per: [28, 6, 0.3, 0], def: 5 },
-  { k: ["egg white"], u: "cup", per: [126, 26, 0, 2], def: 1 },
-  { k: ["egg"], u: "each", per: [72, 6.3, 4.8, 0.4], def: 2 },
-  { k: ["greek yogurt", "oikos", "yogurt"], u: "each", per: [120, 15, 0.5, 8], def: 1 },
-  { k: ["brown rice"], u: "cup", per: [216, 5, 1.8, 45], def: 1 },
-  { k: ["rice cake"], u: "each", per: [35, 0.7, 0.3, 7.3], def: 1 },
-  { k: ["rice"], u: "cup", per: [205, 4.3, 0.4, 45], def: 1 },
-  { k: ["sweet potato"], u: "each", per: [115, 2, 0.1, 27], def: 1 },
-  { k: ["mashed potato"], u: "cup", per: [210, 4, 9, 30], def: 1 },
-  { k: ["potato"], u: "each", per: [160, 4, 0.2, 37], def: 1 },
-  { k: ["oats", "oatmeal"], u: "cup", per: [307, 11, 5, 55], def: 0.5 },
-  { k: ["bagel"], u: "each", per: [280, 11, 1.5, 56], def: 1 },
-  { k: ["tortilla", "wrap"], u: "each", per: [140, 4, 3.5, 24], def: 1 },
-  { k: ["bread", "toast"], u: "slice", per: [80, 4, 1, 14], def: 2 },
-  { k: ["pasta", "spaghetti", "noodles"], u: "cup", per: [220, 8, 1.3, 43], def: 1.5 },
-  { k: ["protein shake", "protein scoop", "whey", "protein powder", "shake"], u: "scoop", per: [120, 24, 1.5, 3], def: 1 },
-  { k: ["peanut butter", "almond butter", "pb"], u: "tbsp", per: [95, 4, 8, 3.5], def: 2 },
-  { k: ["banana"], u: "each", per: [105, 1.3, 0.4, 27], def: 1 },
-  { k: ["apple"], u: "each", per: [95, 0.5, 0.3, 25], def: 1 },
-  { k: ["orange"], u: "each", per: [62, 1.2, 0.2, 15], def: 1 },
-  { k: ["berries", "strawberries", "blueberries"], u: "cup", per: [65, 1, 0.4, 16], def: 1 },
-  { k: ["avocado"], u: "each", per: [240, 3, 22, 13], def: 0.5 },
-  { k: ["olive oil"], u: "tbsp", per: [119, 0, 13.5, 0], def: 1 },
-  { k: ["butter"], u: "tbsp", per: [102, 0.1, 11.5, 0], def: 1 },
-  { k: ["cottage cheese"], u: "cup", per: [220, 25, 10, 8], def: 1 },
-  { k: ["cheese"], u: "oz", per: [110, 7, 9, 0.5], def: 1 },
-  { k: ["milk"], u: "cup", per: [122, 8, 5, 12], def: 1 },
-  { k: ["black beans", "beans"], u: "cup", per: [227, 15, 0.9, 41], def: 0.5 },
-  { k: ["quinoa"], u: "cup", per: [222, 8, 3.6, 39], def: 1 },
-  { k: ["broccoli", "asparagus", "green beans", "veggies", "vegetables", "salad", "greens", "spinach"], u: "cup", per: [35, 2.5, 0.3, 7], def: 1.5 },
-  { k: ["bacon"], u: "slice", per: [43, 3, 3.3, 0.1], def: 3 },
-  { k: ["sausage"], u: "each", per: [170, 10, 14, 1], def: 2 },
-  { k: ["burrito"], u: "each", per: [600, 30, 22, 65], def: 1 },
-  { k: ["chipotle bowl", "burrito bowl"], u: "each", per: [700, 45, 22, 65], def: 1 },
-  { k: ["burger", "cheeseburger"], u: "each", per: [450, 25, 24, 35], def: 1 },
-  { k: ["pizza"], u: "slice", per: [285, 12, 10, 36], def: 2 },
-  { k: ["fries", "french fries"], u: "each", per: [365, 4, 17, 48], def: 1 },
-  { k: ["wings", "chicken wings"], u: "each", per: [90, 8, 6, 0], def: 6 },
-  { k: ["sushi", "roll"], u: "each", per: [300, 10, 5, 45], def: 2 },
-  { k: ["sandwich", "sub"], u: "each", per: [400, 22, 14, 42], def: 1 },
-  { k: ["honey"], u: "tbsp", per: [64, 0, 0, 17], def: 1 },
-  { k: ["mayo"], u: "tbsp", per: [94, 0, 10, 0], def: 1 },
+  /* ready-to-drink shakes & bars (per can/bottle/bar) */
+  { n: "Nurri protein shake", k: ["nurri", "nuri", "nurrie"], u: "each", per: [150, 30, 2.5, 3], def: 1, brand: 1 },
+  { n: "Fairlife Core Power Elite (42g)", k: ["core power elite", "elite 42"], u: "each", per: [230, 42, 4.5, 8], def: 1, brand: 1 },
+  { n: "Fairlife Core Power (26g)", k: ["core power"], u: "each", per: [170, 26, 4.5, 8], def: 1, brand: 1 },
+  { n: "Fairlife protein shake", k: ["fairlife"], u: "each", per: [150, 30, 2.5, 4], def: 1, brand: 1 },
+  { n: "Premier Protein shake", k: ["premier protein", "premier shake", "premier"], u: "each", per: [160, 30, 3, 5], def: 1, brand: 1 },
+  { n: "Muscle Milk", k: ["muscle milk"], u: "each", per: [160, 25, 4.5, 9], def: 1, brand: 1 },
+  { n: "Owyn shake", k: ["owyn"], u: "each", per: [180, 20, 7, 10], def: 1, brand: 1 },
+  { n: "Quest bar", k: ["quest bar", "quest"], u: "each", per: [190, 21, 8, 22], def: 1, brand: 1 },
+  { n: "Built bar", k: ["built bar"], u: "each", per: [130, 17, 4.5, 16], def: 1, brand: 1 },
+  { n: "RXBAR", k: ["rxbar", "rx bar"], u: "each", per: [210, 12, 9, 23], def: 1, brand: 1 },
+  { n: "Celsius", k: ["celsius"], u: "each", per: [10, 0, 0, 2], def: 1, brand: 1 },
+  { n: "Chipotle bowl", k: ["chipotle bowl", "chipotle"], u: "each", per: [750, 50, 25, 75], def: 1, brand: 1 },
+  { n: "Chick-fil-A sandwich", k: ["chick fil a sandwich", "chickfila sandwich", "chick-fil-a sandwich"], u: "each", per: [440, 28, 17, 41], def: 1, brand: 1 },
+  { n: "Chick-fil-A nuggets (12)", k: ["chick fil a nuggets", "chick-fil-a nuggets", "cfa nuggets"], u: "each", per: [380, 40, 17, 16], def: 1, brand: 1 },
+  { n: "Ready-to-drink protein shake", k: ["protein drink", "rtd shake", "protein milk"], u: "each", per: [160, 30, 3, 5], def: 1 },
+  { n: "Protein bar", k: ["protein bar"], u: "each", per: [200, 20, 8, 22], def: 1 },
+  { n: "Protein shake (1 scoop)", k: ["protein shake", "protein scoop", "whey", "protein powder", "shake", "scoop of protein", "scoops of protein"], u: "scoop", per: [120, 24, 1.5, 3], def: 1 },
+
+  /* meat & fish (per cooked oz) */
+  { n: "Ribeye", k: ["ribeye", "rib eye"], u: "oz", per: [82, 6.7, 6, 0], def: 10 },
+  { n: "Ground beef", k: ["ground beef", "hamburger meat", "beef patty"], u: "oz", per: [72, 7, 4.8, 0], def: 6 },
+  { n: "Steak", k: ["steak", "sirloin", "filet", "flank", "beef", "tri tip"], u: "oz", per: [58, 8, 2.7, 0], def: 8 },
+  { n: "Chicken wings", k: ["chicken wing", "wing"], u: "each", per: [90, 8, 6, 0], def: 6 },
+  { n: "Chicken thigh", k: ["chicken thigh", "thigh"], u: "oz", per: [60, 7.5, 3.3, 0], def: 5 },
+  { n: "Rotisserie chicken", k: ["rotisserie"], u: "oz", per: [55, 7.5, 2.7, 0], def: 6 },
+  { n: "Chicken nuggets", k: ["nugget", "chicken tender", "tender"], u: "each", per: [48, 3, 2.8, 3], def: 8 },
+  { n: "Chicken breast", k: ["chicken breast", "grilled chicken", "chicken"], u: "oz", per: [47, 8.8, 1, 0], def: 6 },
+  { n: "Ground turkey", k: ["ground turkey", "turkey"], u: "oz", per: [50, 7, 2.3, 0], def: 6 },
+  { n: "Deli meat", k: ["deli", "lunch meat", "ham", "turkey slices"], u: "oz", per: [30, 5, 1, 1], def: 3 },
+  { n: "Pork chop", k: ["pork chop", "pork loin", "pork"], u: "oz", per: [55, 7.5, 2.5, 0], def: 6 },
+  { n: "Salmon", k: ["salmon"], u: "oz", per: [58, 6.3, 3.7, 0], def: 6 },
+  { n: "Tuna", k: ["tuna"], u: "oz", per: [33, 7.3, 0.3, 0], def: 5 },
+  { n: "White fish", k: ["tilapia", "cod", "white fish", "halibut", "fish"], u: "oz", per: [31, 6.5, 0.3, 0], def: 6 },
+  { n: "Shrimp", k: ["shrimp", "prawn"], u: "oz", per: [28, 6, 0.3, 0], def: 5 },
+  { n: "Beef jerky", k: ["jerky"], u: "oz", per: [116, 9, 7, 3], def: 1 },
+  { n: "Bacon", k: ["bacon"], u: "slice", per: [43, 3, 3.3, 0.1], def: 3 },
+  { n: "Sausage", k: ["sausage", "brat", "hot dog"], u: "each", per: [170, 8, 15, 1], def: 2 },
+
+  /* eggs & dairy */
+  { n: "Egg whites", k: ["egg white", "liquid egg"], u: "cup", per: [126, 26, 0, 2], def: 1 },
+  { n: "Eggs", k: ["egg"], u: "each", per: [72, 6.3, 4.8, 0.4], def: 2 },
+  { n: "Greek yogurt", k: ["greek yogurt", "oikos", "triple zero", "yogurt"], u: "each", per: [120, 15, 0.5, 8], def: 1 },
+  { n: "Cottage cheese", k: ["cottage cheese"], u: "cup", per: [200, 26, 5, 10], def: 1 },
+  { n: "String cheese", k: ["string cheese", "cheese stick"], u: "each", per: [80, 7, 6, 1], def: 1 },
+  { n: "Cheese", k: ["cheese"], u: "oz", per: [110, 7, 9, 0.5], def: 1 },
+  { n: "Chocolate milk", k: ["chocolate milk"], u: "cup", per: [190, 8, 5, 30], def: 1 },
+  { n: "Almond milk", k: ["almond milk"], u: "cup", per: [35, 1, 2.5, 1], def: 1 },
+  { n: "Milk", k: ["milk"], u: "cup", per: [122, 8, 5, 12], def: 1 },
+  { n: "Ice cream", k: ["ice cream"], u: "cup", per: [270, 5, 14, 32], def: 1 },
+
+  /* carbs */
+  { n: "Rice cakes", k: ["rice cake"], u: "each", per: [35, 0.7, 0.3, 7.3], def: 2 },
+  { n: "Brown rice", k: ["brown rice"], u: "cup", per: [216, 5, 1.8, 45], def: 1 },
+  { n: "Rice", k: ["white rice", "jasmine rice", "rice"], u: "cup", per: [205, 4.3, 0.4, 45], def: 1 },
+  { n: "Sweet potato", k: ["sweet potato", "yam"], u: "each", per: [115, 2, 0.1, 27], def: 1 },
+  { n: "Mashed potatoes", k: ["mashed potato"], u: "cup", per: [210, 4, 9, 30], def: 1 },
+  { n: "French fries", k: ["french fries", "fries"], u: "each", per: [365, 4, 17, 48], def: 1 },
+  { n: "Potato", k: ["potato"], u: "each", per: [160, 4, 0.2, 37], def: 1 },
+  { n: "Oatmeal", k: ["oats", "oatmeal"], u: "cup", per: [307, 11, 5, 55], def: 0.5 },
+  { n: "Cream of rice", k: ["cream of rice", "cream of wheat"], u: "cup", per: [160, 3, 0, 36], def: 0.5 },
+  { n: "Granola", k: ["granola"], u: "cup", per: [450, 10, 18, 64], def: 0.5 },
+  { n: "Cereal", k: ["cereal", "cheerios", "frosted flakes"], u: "cup", per: [130, 3, 1.5, 28], def: 1.5 },
+  { n: "Bagel", k: ["bagel"], u: "each", per: [280, 11, 1.5, 56], def: 1 },
+  { n: "English muffin", k: ["english muffin"], u: "each", per: [130, 5, 1, 26], def: 1 },
+  { n: "Pancakes", k: ["pancake"], u: "each", per: [90, 2.5, 3, 13], def: 3 },
+  { n: "Waffle", k: ["waffle"], u: "each", per: [100, 2.5, 3.5, 15], def: 2 },
+  { n: "Tortilla", k: ["tortilla", "wrap"], u: "each", per: [140, 4, 3.5, 24], def: 1 },
+  { n: "Bread", k: ["bread", "toast"], u: "slice", per: [80, 4, 1, 14], def: 2 },
+  { n: "Pasta", k: ["pasta", "spaghetti", "noodle", "macaroni"], u: "cup", per: [220, 8, 1.3, 43], def: 1.5 },
+  { n: "Quinoa", k: ["quinoa"], u: "cup", per: [222, 8, 3.6, 39], def: 1 },
+  { n: "Beans", k: ["black beans", "pinto beans", "beans"], u: "cup", per: [227, 15, 0.9, 41], def: 0.5 },
+  { n: "Chips", k: ["chips", "doritos"], u: "oz", per: [150, 2, 9, 16], def: 1 },
+  { n: "Pretzels", k: ["pretzel"], u: "oz", per: [110, 3, 1, 23], def: 1 },
+  { n: "Cookie", k: ["cookie"], u: "each", per: [160, 2, 8, 21], def: 1 },
+
+  /* fruit & veg */
+  { n: "Banana", k: ["banana"], u: "each", per: [105, 1.3, 0.4, 27], def: 1 },
+  { n: "Apple", k: ["apple"], u: "each", per: [95, 0.5, 0.3, 25], def: 1 },
+  { n: "Orange", k: ["orange", "clementine"], u: "each", per: [62, 1.2, 0.2, 15], def: 1 },
+  { n: "Berries", k: ["berries", "strawberr", "blueberr", "raspberr"], u: "cup", per: [65, 1, 0.4, 16], def: 1 },
+  { n: "Grapes", k: ["grape"], u: "cup", per: [104, 1, 0.2, 27], def: 1 },
+  { n: "Pineapple", k: ["pineapple", "mango"], u: "cup", per: [90, 1, 0.3, 23], def: 1 },
+  { n: "Avocado", k: ["avocado", "guac"], u: "each", per: [240, 3, 22, 13], def: 0.5 },
+  { n: "Vegetables", k: ["broccoli", "asparagus", "green beans", "veggies", "vegetables", "salad", "greens", "spinach", "zucchini", "peppers", "carrots"], u: "cup", per: [35, 2.5, 0.3, 7], def: 1.5 },
+
+  /* fats & extras */
+  { n: "Peanut butter", k: ["peanut butter", "almond butter", "pb"], u: "tbsp", per: [95, 4, 8, 3.5], def: 2 },
+  { n: "Nuts", k: ["almonds", "cashews", "walnuts", "peanuts", "nuts", "trail mix"], u: "oz", per: [165, 6, 14, 6], def: 1 },
+  { n: "Olive oil", k: ["olive oil", "oil"], u: "tbsp", per: [119, 0, 13.5, 0], def: 1 },
+  { n: "Butter", k: ["butter"], u: "tbsp", per: [102, 0.1, 11.5, 0], def: 1 },
+  { n: "Honey", k: ["honey", "syrup", "maple"], u: "tbsp", per: [60, 0, 0, 16], def: 1 },
+  { n: "Mayo", k: ["mayo", "ranch"], u: "tbsp", per: [94, 0, 10, 0.5], def: 1 },
+  { n: "Hummus", k: ["hummus"], u: "tbsp", per: [35, 1, 2.5, 2], def: 2 },
+  { n: "Creamer", k: ["creamer"], u: "tbsp", per: [35, 0, 1.5, 5], def: 2 },
+
+  /* zero / near-zero drinks */
+  { n: "Water / black coffee / diet soda", k: ["water", "black coffee", "coffee", "diet coke", "diet soda", "coke zero", "zero sugar", "diet", "tea", "electrolytes", "lmnt"], u: "each", per: [5, 0, 0, 1], def: 1 },
+
+  /* meals & drinks */
+  { n: "Burrito", k: ["burrito"], u: "each", per: [650, 32, 24, 70], def: 1 },
+  { n: "Burrito bowl", k: ["burrito bowl", "rice bowl", "poke bowl", "poke"], u: "each", per: [700, 45, 22, 70], def: 1 },
+  { n: "Burger", k: ["cheeseburger", "burger"], u: "each", per: [500, 28, 26, 38], def: 1 },
+  { n: "Pizza", k: ["pizza"], u: "slice", per: [285, 12, 10, 36], def: 2 },
+  { n: "Tacos", k: ["taco"], u: "each", per: [190, 10, 9, 17], def: 3 },
+  { n: "Quesadilla", k: ["quesadilla"], u: "each", per: [530, 27, 28, 42], def: 1 },
+  { n: "Sushi roll", k: ["sushi", "roll"], u: "each", per: [300, 10, 5, 45], def: 2 },
+  { n: "Sandwich", k: ["sandwich", "sub"], u: "each", per: [420, 24, 15, 44], def: 1 },
+  { n: "PB&J", k: ["pb&j", "pbj", "pb and j"], u: "each", per: [380, 12, 16, 48], def: 1 },
+  { n: "Ramen", k: ["ramen"], u: "each", per: [450, 12, 17, 60], def: 1 },
+  { n: "Smoothie", k: ["smoothie", "acai"], u: "each", per: [350, 8, 6, 65], def: 1 },
+  { n: "Gatorade", k: ["gatorade", "powerade", "sports drink"], u: "each", per: [140, 0, 0, 36], def: 1 },
+  { n: "Soda", k: ["soda", "coke", "sprite", "dr pepper", "pepsi"], u: "each", per: [150, 0, 0, 39], def: 1 },
+  { n: "Juice", k: ["juice"], u: "cup", per: [110, 1, 0, 26], def: 1 },
+  { n: "Beer", k: ["beer"], u: "each", per: [150, 1.5, 0, 13], def: 1 },
 ];
-const FRACTIONS = { "½": 0.5, "¼": 0.25, "¾": 0.75 };
-function estimateMacrosLocal(text) {
-  const segs = text.toLowerCase().split(/[,;\n]| and | with | \+ |\u00b7/).map((x) => x.trim()).filter(Boolean);
-  let cal = 0, p = 0, f = 0, c = 0, hits = 0;
-  const used = new Set();
-  segs.forEach((seg) => {
-    const entry = FOOD_DB.find((e) => !used.has(e) && e.k.some((kw) => seg.includes(kw))) ||
-                  FOOD_DB.find((e) => e.k.some((kw) => seg.includes(kw)));
-    if (!entry) return;
-    used.add(entry);
-    hits++;
-    const m = seg.match(/(\d+(?:\.\d+)?|½|¼|¾)\s*(oz|ounces?|g|grams?|cups?|tbsps?|tablespoons?|scoops?|slices?|eggs?|cakes?|pieces?)?/);
-    let n = m ? (FRACTIONS[m[1]] ?? parseFloat(m[1])) : null;
-    let unit = m && m[2] ? m[2].replace(/s$/, "") : null;
-    if (unit === "ounce") unit = "oz";
-    if (unit === "gram") unit = "g";
-    if (unit === "tablespoon") unit = "tbsp";
-    if (unit === "egg" || unit === "cake" || unit === "piece") unit = "each";
-    let servings;
-    if (n == null) servings = entry.def;
-    else if (unit === entry.u) servings = n;
-    else if (unit === "g" && entry.u === "oz") servings = n / 28.35;
-    else if (unit === "oz" && entry.u === "cup") servings = n / 8;
-    else if (!unit && (entry.u === "oz" || entry.u === "g")) servings = entry.def;
-    else if (!unit) servings = n;
-    else servings = entry.def;
-    cal += entry.per[0] * servings; p += entry.per[1] * servings; f += entry.per[2] * servings; c += entry.per[3] * servings;
+const WORD_NUM = { a: 1, an: 1, one: 1, single: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  couple: 2, pair: 2, few: 3, several: 3, half: 0.5, dozen: 12, "a dozen": 12, "a couple": 2, "a few": 3, "half a": 0.5 };
+const UNIT_ALIASES = [
+  [/^(oz|ounces?|onces?)$/, "oz"], [/^(lbs?|pounds?)$/, "lb"], [/^(g|grams?|gr)$/, "g"], [/^(kg|kilos?)$/, "kg"],
+  [/^(cups?|c)$/, "cup"], [/^(tbsps?|tablespoons?|tbs)$/, "tbsp"], [/^(tsps?|teaspoons?)$/, "tsp"],
+  [/^(scoops?)$/, "scoop"], [/^(slices?|strips?)$/, "slice"],
+  [/^(cans?|bottles?|bars?|pieces?|pcs?|servings?|each|packs?|packets?|cartons?|containers?|bowls?|plates?|eggs?|cakes?|shakes?|sticks?|links?|patt(y|ies)|breasts?|fillets?|filets?|steaks?|thighs?|wings?)$/, "count"],
+];
+const QL_FILLER = new Set(["i", "i've", "ive", "today", "for", "ate", "eat", "had", "have", "also", "then", "breakfast", "lunch", "dinner", "snack", "snacks", "meal", "some", "a", "an", "the", "of", "my", "post", "pre", "workout", "pre-workout", "and", "on", "at", "in", "after", "before", "morning", "night", "tonight", "lol", "just", "like", "about", "around", "big", "small", "large", "medium"]);
+const unitOf = (w) => { for (const [re, u] of UNIT_ALIASES) if (re.test(w)) return u; return null; };
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const fmtQty = (n) => (Math.round(n * 10) / 10).toString();
+
+/* "16-ounce steak, 6 eggs, a couple Nurri shakes, rice cakes" → itemized macros + totals */
+function analyzeFoods(text) {
+  const clean = (text || "").toLowerCase()
+    .replace(/[–—]/g, "-")
+    .replace(/(\d)\s*-\s*(?=[a-z])/g, "$1 ")           /* 16-ounce → 16 ounce */
+    .replace(/(\d)(oz|g|lbs?|kg|c)\b/g, "$1 $2")      /* 16oz → 16 oz */
+    .replace(/½/g, " 0.5").replace(/¼/g, " 0.25").replace(/¾/g, " 0.75")
+    .replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => String(+a / +b));
+  const segs = clean.split(/[,;\n•]|\.\s|\band\b|\bwith\b|\bplus\b|\+|&(?![a-z])/).map((s) => s.trim()).filter(Boolean);
+  const items = [], unknown = [];
+  segs.forEach((raw) => {
+    const seg = " " + raw.replace(/[^a-z0-9.&' ]/g, " ").replace(/\s+/g, " ") + " ";
+    if (!/[a-z]{2,}/.test(seg)) return;
+    if (seg.trim().split(" ").every((w) => QL_FILLER.has(w) || /^\d/.test(w))) return;
+    let best = null, bestScore = 0, bestKw = "";
+    FOOD_DB.forEach((e) => e.k.forEach((kw) => {
+      const re = new RegExp(`\\b${esc(kw)}(e?s|ies)?\\b`);
+      if (re.test(seg)) { const sc = kw.length + (e.brand ? 100 : 0); if (sc > bestScore) { best = e; bestScore = sc; bestKw = kw; } }
+    }));
+    if (!best) { unknown.push(raw.trim()); return; }
+    /* amount: first number (or number word) in the segment, with an optional unit right after it */
+    let n = null, unit = null;
+    const m = seg.match(/(\d+(?:\.\d+)?)\s*([a-z]+)?/);
+    if (m) { n = parseFloat(m[1]); unit = m[2] ? unitOf(m[2]) : null; }
+    else {
+      const wm = seg.match(/\b(a dozen|a couple|a few|half a|an?|one|single|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|couple|pair|few|several|half|dozen)\b(?:\s+of)?\s+([a-z]+)?/);
+      if (wm) { n = WORD_NUM[wm[1]]; unit = wm[2] ? unitOf(wm[2]) : null; }
+    }
+    let servings, assumed = false;
+    const plural = new RegExp(`\\b${esc(bestKw)}(e?s|ies)\\b`).test(seg);
+    if (n == null) {
+      servings = best.u === "each" && plural ? Math.max(2, best.def) : best.def; assumed = true;
+    } else if (unit === "lb") servings = best.u === "oz" ? n * 16 : n * best.def;
+    else if (unit === "kg") servings = best.u === "oz" ? n * 35.27 : n * best.def;
+    else if (unit === "g") servings = best.u === "oz" ? n / 28.35 : best.u === "cup" ? n / 180 : best.u === "tbsp" ? n / 16 : n / 100 * best.def;
+    else if (unit === "oz") servings = best.u === "oz" ? n : best.u === "cup" ? n / 8 : best.u === "each" ? n / 12 * 1 : n;
+    else if (unit === "tsp") servings = best.u === "tbsp" ? n / 3 : n / 3;
+    else if (unit && unit === best.u) servings = n;
+    else if (best.u === "oz") servings = n <= 4 ? n * best.def : n; /* "2 chicken breasts" → 2 portions; "16 steak" → 16 oz */
+    else servings = n;
+    if (!(servings > 0)) { servings = best.def; assumed = true; }
+    const unitLabel = best.u === "each" ? "" : best.u === "scoop" ? (servings === 1 ? " scoop" : " scoops") : ` ${best.u}`;
+    const [c0, p0, f0, cb0] = best.per;
+    items.push({
+      text: raw.trim(), name: best.n, qty: `${fmtQty(servings)}${unitLabel}`, assumed,
+      cal: Math.round(c0 * servings), p: Math.round(p0 * servings), f: Math.round(f0 * servings), c: Math.round(cb0 * servings),
+    });
   });
-  if (!hits) return { cal: 450, p: 30, f: 15, c: 45, rough: true };
-  return { cal: Math.round(cal), p: Math.round(p), f: Math.round(f), c: Math.round(c) };
+  const total = items.reduce((a, x) => ({ cal: a.cal + x.cal, p: a.p + x.p, f: a.f + x.f, c: a.c + x.c }), { cal: 0, p: 0, f: 0, c: 0 });
+  return { items, unknown, total };
+}
+function estimateMacrosLocal(text) {
+  const { items, total } = analyzeFoods(text);
+  if (!items.length) return { cal: 450, p: 30, f: 15, c: 45, rough: true };
+  return total;
+}
+
+/* ---------- match "what I did" text against a checklist ----------
+   returns { [id]: "done" | "missed" } for every item the text mentions */
+const QL_STOP = new Set(["the", "and", "with", "for", "every", "each", "day", "days", "set", "sets", "rep", "reps", "workout", "session", "beginning", "end", "except", "pick", "any", "your", "minute", "minutes", "min", "mins", "hit", "get", "got", "did", "done", "today", "solo", "first", "exercise", "leg", "legs", "make", "keep", "stay"]);
+const QL_SYN = [[/\bdb\b|\bdumbell/g, "dumbbell"], [/\bbb\b/g, "barbell"], [/\bkb\b/g, "kettlebell"], [/\bohp\b/g, "overhead press"], [/\brdl\b/g, "romanian deadlift"], [/\bpull ?ups?\b/g, "pull up"], [/\bpush ?ups?\b/g, "push up"], [/\bsit ?ups?\b/g, "sit up"], [/\babs?\b|\bcore\b/g, "abs"],
+  [/\b(ran|run|running|jog|jogged|jogging|mile|miles|treadmill|stairs?|stairmaster|stepper|bike|biked|cycling|rowed|rowing|incline walk|walked)\b/g, "$1 cardio"]];
+const qlNorm = (s) => { let t = " " + (s || "").toLowerCase().replace(/[–—]/g, " ").replace(/[^a-z0-9' ]/g, " ") + " "; QL_SYN.forEach(([re, to]) => { t = t.replace(re, to); }); return t.replace(/\s+/g, " "); };
+const qlWords = (label) => [...new Set(qlNorm(label.replace(/\(.*?\)/g, "").split(/—| - |:/)[0]).split(" ").filter((w) => w.length >= 3 && !QL_STOP.has(w) && !/^\d/.test(w)))];
+const QL_GENERIC = new Set(["press", "fly", "flys", "flye", "flyes", "raise", "raises", "curl", "curls", "row", "rows", "extension", "extensions", "pushdown", "pull", "push", "lift", "station", "circuit", "machine", "cable", "dumbbell", "barbell", "kettlebell", "incline", "decline", "seated", "standing"]);
+const QL_NEG = /\b(didn'?t|did not|don'?t|skip(ped|s)?|miss(ed)?|no|not|never|forgot|couldn'?t|could not|wasn'?t|failed|none|haven'?t|nope|zero|except|besides|minus|other than)\b/;
+const QL_POS = /\b(did|hit|got|made|ran|finished|completed|crushed|went|done|yes)\b/;
+const QL_ALL = /\b(everything|all of (it|them)|all my|whole (workout|thing|list)|full workout|completed it all|did it all|hit (them )?all|all done|all good)\b/;
+const qlWordHit = (w, segWords) => segWords.some((sw) => sw === w || sw === w + "s" || w === sw + "s" || (w.length >= 4 && sw.startsWith(w)) || (w.length >= 5 && sw.length >= 4 && (sw.startsWith(w.slice(0, 5)) || w.startsWith(sw.slice(0, 5)))));
+function matchChecklist(text, items) {
+  const out = {};
+  const t = (text || "").trim();
+  if (!t) return out;
+  /* split into clauses; a clause with no verb of its own inherits the previous clause's yes/no */
+  const segs = [];
+  t.split(/[,;\n•.]|\bbut\b|\bthen\b|\balso\b/i).forEach((chunk) => {
+    let prevNeg = false;
+    chunk.split(/\band\b|&/i).forEach((part, i) => {
+      const n = qlNorm(part);
+      if (!n.trim()) return;
+      const neg = QL_NEG.test(n) ? true : QL_POS.test(n) ? false : (i > 0 ? prevNeg : false);
+      prevNeg = neg;
+      segs.push({ n, neg });
+    });
+  });
+  const allDone = QL_ALL.test(qlNorm(t));
+  const wordsOf = items.map((it) => qlWords(it.label));
+  const df = {};
+  wordsOf.forEach((ws) => ws.forEach((w) => { df[w] = (df[w] || 0) + 1; }));
+  items.forEach((it, idx) => {
+    const words = wordsOf[idx];
+    if (!words.length) return;
+    let hit = null, bestScore = 0;
+    segs.forEach((seg) => {
+      const segWords = seg.n.trim().split(" ");
+      const found = words.filter((w) => qlWordHit(w, segWords));
+      if (!found.length) return;
+      const frac = found.length / words.length;
+      const unique = found.some((w) => df[w] === 1 && w.length >= 4 && !QL_GENERIC.has(w));
+      const ok = frac >= 0.6 || (unique && found.length >= 1 && (words.length <= 3 || found.length >= 1));
+      const score = frac + (unique ? 0.5 : 0);
+      if (ok && score > bestScore) { bestScore = score; hit = seg; }
+    });
+    if (hit) out[it.id] = hit.neg ? "missed" : "done";
+    else if (allDone) out[it.id] = "done";
+  });
+  return out;
+}
+
+/* ---------- QUICK LOG — type your day, get it ready for your coach ---------- */
+const QL_COPY = {
+  fuel: { title: "Quick log · what I ate", ph: "Type everything you ate — e.g. 16 oz steak, 6 eggs, a couple Nurri protein shakes, 4 rice cakes",
+    hint: "Separate foods with commas or new lines. Amounts like 16 oz, 2 cups, 3 eggs, a couple… make it more accurate." },
+  train: { title: "Quick log · my workout", ph: "Type what you did — e.g. incline DB press 4×10 at 70s, bench 4×8 at 185, skipped cable fly, ran 1 mile",
+    hint: "Mention each exercise you did — or say “skipped” / “didn't” for ones you missed. “Did everything” checks off the whole day." },
+  track: { title: "Quick log · my commitments", ph: "Type how your commitments went — e.g. hit my protein, got 10k steps, didn't get to bed by 10:30",
+    hint: "Name each commitment and whether you did it. “didn't”, “missed”, or “skipped” marks it not done." },
+};
+const dayLabelOf = (dk) => {
+  const today = new Date().toISOString().slice(0, 10);
+  if (dk === today) return "Today";
+  return new Date(dk + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+};
+function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, target, phone, planLine }) {
+  const C = QL_COPY[kind];
+  const [txt, setTxt] = useState(value || "");
+  const [copied, setCopied] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const saveT = useRef(null);
+  const lastSaved = useRef(value || "");
+  useEffect(() => { setTxt(value || ""); lastSaved.current = value || ""; setApplied(false); }, [dk, value]);
+  const save = (v) => { if (v.trim() !== (lastSaved.current || "").trim()) { lastSaved.current = v; onSave(v.trim()); } };
+  const change = (v) => { setTxt(v); setApplied(false); clearTimeout(saveT.current); saveT.current = setTimeout(() => save(v), 600); };
+  useEffect(() => () => clearTimeout(saveT.current), []);
+
+  const food = kind === "fuel" ? analyzeFoods(txt) : null;
+  const matches = kind !== "fuel" ? matchChecklist(txt, items) : {};
+  const statusOf = (it) => matches[it.id] || (isChecked && isChecked(it.id) ? "done" : null);
+  const pendingApply = kind !== "fuel" && items.some((it) => matches[it.id] && (matches[it.id] === "done") !== !!(isChecked && isChecked(it.id)));
+  const dayName = dayLabelOf(dk);
+  const dateStr = new Date(dk + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+
+  const message = (() => {
+    const head = kind === "fuel" ? "MEALS" : kind === "train" ? "WORKOUT" : "COMMITMENTS";
+    const L = [`PD Performance — ${head} · ${dateStr}`, ""];
+    if (kind === "fuel") {
+      if (food.items.length) {
+        food.items.forEach((x) => L.push(`• ${x.text} — ${x.cal} cal · ${x.p}P / ${x.c}C / ${x.f}F`));
+        L.push("", `TOTAL ≈ ${food.total.cal} cal · ${food.total.p}g protein · ${food.total.c}g carbs · ${food.total.f}g fat`);
+        if (target && target.cal) L.push(`Target: ${target.cal} cal${target.p ? ` · ${target.p}g protein` : ""}`);
+      }
+      if (food.unknown.length) L.push("", `Also ate: ${food.unknown.join(", ")}`);
+      if (planLine) L.push("", planLine);
+    } else {
+      if (items.length) {
+        const done = items.filter((it) => statusOf(it) === "done").length;
+        L.push(`${done}/${items.length} done`);
+        items.forEach((it) => { const s = statusOf(it); L.push(`${s === "done" ? "✅" : "❌"} ${it.label}`); });
+      }
+      if (txt.trim()) L.push("", `Notes: ${txt.trim()}`);
+    }
+    return L.join("\n");
+  })();
+  const hasContent = txt.trim().length > 0;
+  const num = (phone || "").replace(/[^+\d]/g, "");
+  const send = () => { save(txt); window.location.href = `sms:${num}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(message)}`; };
+  const copy = async () => { save(txt); try { await navigator.clipboard.writeText(message); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch (e) {} };
+  const cell = { ...fontMono, fontSize: 12, color: PAPER, textAlign: "right", whiteSpace: "nowrap", padding: "7px 0 7px 8px" };
+  const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+
+  return (
+    <Card style={{ borderColor: hasContent ? "rgba(217,4,41,0.45)" : LINE }}>
+      <div className="flex items-center justify-between gap-2">
+        <Eyebrow>{C.title}</Eyebrow>
+        <span style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600, background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 99, padding: "3px 10px", whiteSpace: "nowrap" }}>{dayName}</span>
+      </div>
+      <textarea value={txt} onChange={(e) => change(e.target.value)} onBlur={() => save(txt)} placeholder={C.ph} aria-label={C.title}
+        style={{ ...inputStyle, minHeight: 84, resize: "vertical", marginTop: 12, fontSize: 15, lineHeight: 1.5 }} />
+      {!hasContent && <p style={{ ...fontBody, color: MUTED, fontSize: 12.5, lineHeight: 1.5, margin: "8px 0 0" }}>{C.hint}</p>}
+
+      {/* fuel — instant macro breakdown */}
+      {kind === "fuel" && hasContent && (
+        <div style={{ marginTop: 12 }}>
+          {food.items.length > 0 && (
+            <>
+              <div className="grid grid-cols-4 gap-2">
+                {[["Calories", food.total.cal, target && target.cal, ""], ["Protein", food.total.p, target && target.p, "g"], ["Carbs", food.total.c, null, "g"], ["Fat", food.total.f, null, "g"]].map(([l, v, tg, u]) => (
+                  <div key={l} style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 6px", textAlign: "center" }}>
+                    <div style={{ ...fontDisplay, fontWeight: 700, color: l === "Calories" ? PAPER : RED, fontSize: l === "Calories" ? 24 : 22, lineHeight: 1 }}>{v.toLocaleString()}<span style={{ fontSize: 13 }}>{u}</span></div>
+                    <div style={{ ...fontBody, color: PAPER, fontSize: 11.5, fontWeight: 600, marginTop: 5 }}>{l}</div>
+                    {tg ? <div style={{ ...fontBody, color: v >= tg * 0.95 ? GREEN : MUTED, fontSize: 10.5, marginTop: 2 }}>of {tg.toLocaleString()}{u}</div> : null}
+                  </div>
+                ))}
+              </div>
+              {target && target.cal ? (
+                <div style={{ height: 6, background: SURFACE2, borderRadius: 99, marginTop: 10, overflow: "hidden" }}>
+                  <div style={{ width: `${pct(food.total.cal, target.cal)}%`, height: "100%", background: food.total.cal > target.cal * 1.05 ? RED : GREEN, borderRadius: 99, transition: "width .2s" }} />
+                </div>
+              ) : null}
+              <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 10 }}>
+                <thead><tr>
+                  <th style={{ ...fontBody, color: MUTED, fontSize: 11, fontWeight: 600, textAlign: "left", paddingBottom: 4 }}>Food</th>
+                  {["Cal", "P", "C", "F"].map((h) => <th key={h} style={{ ...fontBody, color: MUTED, fontSize: 11, fontWeight: 600, textAlign: "right", paddingBottom: 4 }}>{h}</th>)}
+                </tr></thead>
+                <tbody>
+                  {food.items.map((x, i) => (
+                    <tr key={i} style={{ borderTop: `1px solid ${LINE}` }}>
+                      <td style={{ ...fontBody, fontSize: 13, color: PAPER, padding: "7px 0", lineHeight: 1.3 }}>
+                        {x.name} <span style={{ color: MUTED, fontSize: 12 }}>· {x.qty}{x.assumed ? " (assumed)" : ""}</span>
+                      </td>
+                      <td style={cell}>{x.cal}</td><td style={cell}>{x.p}</td><td style={cell}>{x.c}</td><td style={cell}>{x.f}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+          {food.unknown.length > 0 && (
+            <p style={{ ...fontBody, color: MUTED, fontSize: 12, lineHeight: 1.5, margin: "8px 0 0" }}>
+              Not counted: <span style={{ color: PAPER }}>{food.unknown.join(", ")}</span> — try a common name with an amount (e.g. “1 cup rice”).
+            </p>
+          )}
+          <p style={{ ...fontBody, color: MUTED, fontSize: 11, margin: "6px 0 0" }}>Estimates from typical cooked portions — close enough to track, not lab-exact.</p>
+        </div>
+      )}
+
+      {/* train / track — what the text says you did */}
+      {kind !== "fuel" && hasContent && items.length > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <div className="space-y-1">
+            {items.map((it) => {
+              const m = matches[it.id]; const s = statusOf(it);
+              return (
+                <div key={it.id} className="flex items-center gap-2" style={{ ...fontBody, fontSize: 13, color: s ? PAPER : MUTED, padding: "3px 0" }}>
+                  {s === "done" ? <Check size={15} color={GREEN} strokeWidth={3} /> : s === "missed" || m === "missed" ? <X size={15} color={RED} strokeWidth={3} /> : <span style={{ width: 15, height: 15, border: `1.5px solid ${LINE}`, borderRadius: 4, display: "inline-block", flexShrink: 0 }} />}
+                  <span style={{ flex: 1, minWidth: 0 }}>{it.label}</span>
+                  {m && <span style={{ ...fontBody, fontSize: 10.5, color: m === "done" ? GREEN : RED, fontWeight: 600 }}>{m === "done" ? "from your note" : "not done"}</span>}
+                </div>
+              );
+            })}
+          </div>
+          {pendingApply && onApply && (
+            <div style={{ marginTop: 10 }}>
+              <Btn variant="ghost" onClick={() => { onApply(matches); setApplied(true); }}><Check size={14} color={GREEN} /> Check these off</Btn>
+            </div>
+          )}
+          {applied && !pendingApply && <p style={{ ...fontBody, color: GREEN, fontSize: 12, margin: "8px 0 0" }}>Checklist updated ✓</p>}
+        </div>
+      )}
+
+      {hasContent && (
+        <div style={{ marginTop: 14, borderTop: `1px solid ${LINE}`, paddingTop: 12 }}>
+          <div style={{ ...fontBody, color: MUTED, fontSize: 11.5, fontWeight: 600, marginBottom: 6 }}>Ready to send to your coach</div>
+          <pre style={{ ...fontBody, whiteSpace: "pre-wrap", fontSize: 12.5, lineHeight: 1.5, color: PAPER, background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px", margin: 0, maxHeight: 220, overflowY: "auto" }}>{message}</pre>
+          <div className="flex items-center gap-2 flex-wrap" style={{ marginTop: 10 }}>
+            <Btn onClick={send}><MessageCircle size={14} /> Text my coach</Btn>
+            <Btn variant="ghost" onClick={copy}>{copied ? <Check size={14} color={GREEN} /> : <ClipboardList size={14} />} {copied ? "Copied" : "Copy"}</Btn>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
 }
 
 /* log what you actually ate for a meal — with auto macro estimate */
@@ -3152,7 +3465,7 @@ function VoiceSplitBuilder({ currentDays, onApply, aiPlatform }) {
   );
 }
 
-function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, setCustomSplit, profile, snaps, addSnap, isDone: isDoneAt, toggleDone: toggleDoneAt, noteGet: noteGetAt, noteSet: noteSetAt, doneLog }) {
+function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, setCustomSplit, profile, snaps, addSnap, isDone: isDoneAt, toggleDone: toggleDoneAt, noteGet: noteGetAt, noteSet: noteSetAt, doneLog, setDoneMany, coachPhone }) {
   useAcctWindow();
   const edits = useSplitEdits();
   const [logDk, setLogDk] = useState(() => acctKey(new Date()));
@@ -3252,8 +3565,13 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
 
   const PlatformLogo = getPlatform(profile.aiPlatform).Logo;
 
+  const qlWeekday = new Date(logDk + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+  const qlItems = trainItemsFor(qlWeekday, customSplit).map((id) => ({ id, label: itemLabel(id, qlWeekday) }));
   return (
     <div className="space-y-5">
+      <QuickLog kind="train" dk={logDk} value={noteGet("quick", "train") || ""} onSave={(v) => noteSet("quick", "train", v)}
+        items={qlItems} isChecked={isDone} phone={coachPhone}
+        onApply={(m) => { const ch = {}; Object.entries(m).forEach(([id, st]) => { ch[id] = st === "done"; }); setDoneMany && setDoneMany(ch, logDk); }} />
       <TriBanner label="Training accountability" day={trainPctOver(1)} week={trainPctOver(7)} month={trainPctOver(30)}
         caption="Workouts checked off vs your split. 80% or higher glows green." />
       <LogDayPicker value={logDk} what="exercise" onChange={(o) => {
@@ -3641,7 +3959,7 @@ function SnapCard({ title, type, snaps, addSnap }) {
 /* ====================================================================== */
 /* TAB 3 — DIET                                                           */
 /* ====================================================================== */
-function DietTab({ profile, dietPrefs, setDietPrefs, dietPlan, setDietPlan, snaps, addSnap, isDone: isDoneAt, toggleDone: toggleDoneAt, noteGet: noteGetAt, noteSet: noteSetAt, doneLog, trainerMode }) {
+function DietTab({ profile, dietPrefs, setDietPrefs, dietPlan, setDietPlan, snaps, addSnap, isDone: isDoneAt, toggleDone: toggleDoneAt, noteGet: noteGetAt, noteSet: noteSetAt, doneLog, trainerMode, coachPhone }) {
   const [logDk, setLogDk] = useState(() => acctKey(new Date()));
   const [editPlan, setEditPlan] = useState(false);
   const isDone = (id) => isDoneAt(id, logDk);
@@ -3725,8 +4043,19 @@ Format: start with a 2-sentence overview including a daily calorie and protein t
     setLoading(false);
   };
 
+  const qlTarget = (() => {
+    const t = (dietPlan || "").slice(0, 600);
+    const cal = t.match(/(\d{1,2},?\d{3})\s*(?:k?cal|calories)/i);
+    const pro = t.match(/(\d{2,3})\s*g(?:rams)?\s*(?:of\s*)?protein/i);
+    return cal ? { cal: parseInt(cal[1].replace(",", ""), 10), p: pro ? parseInt(pro[1], 10) : null } : null;
+  })();
+  const qlPlanLine = mealKeysList.length ? `Meals on plan checked off: ${mealKeysList.filter((k) => isDone(`meal:${k}`)).length}/${mealKeysList.length}` : "";
   return (
     <>
+    <div style={{ marginBottom: 20 }}>
+      <QuickLog kind="fuel" dk={logDk} value={noteGet("quick", "fuel") || ""} onSave={(v) => noteSet("quick", "fuel", v)}
+        target={qlTarget} planLine={qlPlanLine} phone={coachPhone} />
+    </div>
     {mealKeysList.length > 0 && (
       <div style={{ marginBottom: 20 }}>
         <TriBanner label="Nutrition accountability" day={mealPctOver(1)} week={mealPctOver(7)} month={mealPctOver(30)}
@@ -4146,6 +4475,21 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
         if (dx > 80) setView("calendar");
         if (dx < -80) setView("list");
       }}>
+      <div style={{ marginBottom: 18 }}>
+        <QuickLog kind="track" dk={logDk} value={noteGet("quick", "track", logDk) || ""} onSave={(v) => noteSet("quick", "track", v, logDk)}
+          items={commitments.map((c) => ({ id: c.id, label: c.text }))} phone={trainerPhone}
+          isChecked={(id) => !!(commitments.find((c) => c.id === id) || { checks: [] }).checks.includes(logDk)}
+          onApply={(m) => {
+            const day = canLogDay(logDk) ? logDk : today;
+            setCommitments(commitments.map((c) => {
+              if (!m[c.id]) return c;
+              const has = c.checks.includes(day);
+              if (m[c.id] === "done" && !has) return { ...c, checks: [...c.checks, day] };
+              if (m[c.id] === "missed" && has) return { ...c, checks: c.checks.filter((d) => d !== day) };
+              return c;
+            }));
+          }} />
+      </div>
       {/* view switch — or swipe */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
@@ -6039,7 +6383,7 @@ export default function App() {
   const [progress, setProgressState] = useState([]);
   const [posts, setPostsState] = useState([]);
   const [bookings, setBookingsState] = useState([]);
-  const [trainerCfg, setTrainerCfgState] = useState({ venmo: SITE_CONTACT.venmo, stripe: SITE_CONTACT.stripe, pin: "4343", calendar: SITE_CONTACT.calendar });
+  const [trainerCfg, setTrainerCfgState] = useState({ venmo: SITE_CONTACT.venmo, stripe: SITE_CONTACT.stripe, pin: "4343", calendar: SITE_CONTACT.calendar, phone: SITE_CONTACT.phone });
   const [trainerMode, setTrainerMode] = useState(false);
   const [showTrainerPanel, setShowTrainerPanel] = useState(false);
   const [showCoach, setShowCoach] = useState(false);
@@ -6130,6 +6474,14 @@ export default function App() {
     if (day[id]) delete day[id]; else day[id] = true;
     setDoneLog({ ...doneLog, [d]: day });
   };
+  /* several check-offs at once (quick log "Check these off") */
+  const setDoneMany = (changes, dk) => {
+    const d = dk || todayISO();
+    if (!canLogDay(d)) return;
+    const day = { ...(doneLog[d] || {}) };
+    Object.entries(changes).forEach(([id, on]) => { if (on) day[id] = true; else delete day[id]; });
+    setDoneLog({ ...doneLog, [d]: day });
+  };
 
   /* text-my-coach checklist built from today's checkmarks */
   const buildCheckin = () => {
@@ -6184,6 +6536,10 @@ export default function App() {
         if (cn) lines.push(`   ↳ ${cn}`);
       });
     }
+    const ql = notes.quick || {};
+    if (ql.fuel) { const fa = analyzeFoods(ql.fuel); lines.push("", `WHAT I ATE: ${ql.fuel}`); if (fa.items.length) lines.push(`≈ ${fa.total.cal} cal · ${fa.total.p}P / ${fa.total.c}C / ${fa.total.f}F (est.)`); }
+    if (ql.train) lines.push("", `WORKOUT NOTES: ${ql.train}`);
+    if (ql.track) lines.push("", `COMMITMENT NOTES: ${ql.track}`);
     if (profile.name?.trim()) lines.push("", `— ${profile.name.trim()}`);
     return lines.join("\n");
   };
@@ -6556,9 +6912,9 @@ export default function App() {
             {tab === "train" && (
               <WorkoutsTab trainerMode={trainerMode} videos={videos} addVideo={addVideo} removeVideo={removeVideo}
                 customSplit={customSplit} setCustomSplit={setCustomSplit} profile={profile} snaps={snaps} addSnap={addSnap}
-                isDone={isDone} toggleDone={toggleDone} noteGet={noteGet} noteSet={noteSet} doneLog={doneLog} />
+                isDone={isDone} toggleDone={toggleDone} noteGet={noteGet} noteSet={noteSet} doneLog={doneLog} setDoneMany={setDoneMany} coachPhone={trainerCfg.phone} />
             )}
-            {tab === "fuel" && <DietTab profile={profile} dietPrefs={dietPrefs} setDietPrefs={setDietPrefs} dietPlan={dietPlan} setDietPlan={setDietPlan} snaps={snaps} addSnap={addSnap} isDone={isDone} toggleDone={toggleDone} noteGet={noteGet} noteSet={noteSet} doneLog={doneLog} trainerMode={trainerMode} />}
+            {tab === "fuel" && <DietTab profile={profile} dietPrefs={dietPrefs} setDietPrefs={setDietPrefs} dietPlan={dietPlan} setDietPlan={setDietPlan} snaps={snaps} addSnap={addSnap} isDone={isDone} toggleDone={toggleDone} noteGet={noteGet} noteSet={noteSet} doneLog={doneLog} trainerMode={trainerMode} coachPhone={trainerCfg.phone} />}
             {tab === "track" && (
               <AccountabilityTab commitments={commitments} setCommitments={setCommitments}
                 dailyLog={dailyLog} setDailyLog={setDailyLog} profile={profile}
