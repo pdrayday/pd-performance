@@ -835,6 +835,44 @@ const Eyebrow = ({ children }) => (
   </h2>
 );
 
+/* ---------- motion & texture ---------- */
+const REDUCED = (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+/* faint red + white blotches drifting behind everything — site and app */
+const Blotches = ({ style }) => (
+  <div aria-hidden="true" className="pd-blot" style={style}><i /><i /><i /><i /><i /><i /></div>
+);
+/* numbers that count up (accountability %, site stats) */
+function CountUp({ to, dur = 900, lazy = false }) {
+  const isNum = typeof to === "number" && isFinite(to);
+  const [v, setV] = useState(isNum && !REDUCED ? 0 : to);
+  const [go, setGo] = useState(!lazy);
+  const prev = useRef(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!lazy || go) return;
+    const el = ref.current;
+    if (!el || !window.IntersectionObserver) { setGo(true); return; }
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { setGo(true); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [lazy, go]);
+  useEffect(() => {
+    if (!go) return;
+    if (!isNum || REDUCED) { setV(to); prev.current = to; return; }
+    const a = prev.current, b = to;
+    if (a === b) { setV(b); return; }
+    let raf; const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      setV(Math.round(a + (b - a) * e));
+      if (k < 1) raf = requestAnimationFrame(step); else prev.current = b;
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); prev.current = b; };
+  }, [to, go]);
+  return <span ref={ref}>{v}</span>;
+}
+
 const Card = ({ children, style, className }) => (
   <div className={className} style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 18, ...style }}>
     {children}
@@ -934,8 +972,9 @@ function DoneBox({ id, isDone, toggleDone }) {
   const on = isDone(id);
   return (
     <button onClick={() => toggleDone(id)} title={on ? "Completed — tap to undo" : "Mark as completed"} aria-label={on ? "Completed — tap to undo" : "Mark as completed"}
+      className={on ? "pd-donebox on" : "pd-donebox"}
       style={{ background: on ? "rgba(34,197,94,0.15)" : SURFACE2, border: `1.5px solid ${on ? GREEN : LINE}`, borderRadius: 7, width: 26, height: 26, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, padding: 0, transition: "border-color .12s, background .12s" }}>
-      <Check size={15} color={on ? GREEN : MUTED} strokeWidth={on ? 3 : 2} style={{ opacity: on ? 1 : 0.4 }} />
+      <Check size={15} className={on ? "pd-check" : undefined} color={on ? GREEN : MUTED} strokeWidth={on ? 3 : 2} style={{ opacity: on ? 1 : 0.4 }} />
     </button>
   );
 }
@@ -2296,7 +2335,7 @@ function TriBanner({ label, day, week, month, caption }) {
     <div key={lab} style={{ flex: 1, textAlign: "center", background: SURFACE2, borderRadius: 10, padding: "10px 6px", border: `1px solid ${LINE}` }}>
       {p == null
         ? <div style={{ ...fontDisplay, fontSize: 24, color: MUTED, lineHeight: 1 }}>—</div>
-        : <div style={{ ...fontDisplay, fontSize: 24, color: pctColor(p), lineHeight: 1 }}>{p}<span style={{ fontSize: 12 }}>%</span></div>}
+        : <div style={{ ...fontDisplay, fontSize: 24, color: pctColor(p), lineHeight: 1 }}><CountUp to={p} /><span style={{ fontSize: 12 }}>%</span></div>}
       <div style={{ ...fontDisplay, color: MUTED, fontSize: 9.5, letterSpacing: "0.14em", marginTop: 4 }} className="uppercase">{lab}</div>
     </div>
   );
@@ -5469,13 +5508,14 @@ function LoginGate({ onLogin, onPin, onSite }) {
   const Icon = f.icon;
   return (
     <div className="fixed inset-0 overflow-y-auto" style={{ background: INK, zIndex: 80 }}>
+      <Blotches />
       {onSite && !IS_PHONE && (
         <button onClick={onSite} className="flex items-center gap-1"
           style={{ ...fontBody, fontWeight: 600, fontSize: 14, color: PAPER, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 13px", cursor: "pointer", position: "absolute", top: 16, left: 16 }}>
           <ChevronLeft size={16} /> Back to website
         </button>
       )}
-      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%" }}>
+      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%", position: "relative", zIndex: 1 }}>
         <div className="flex items-baseline gap-2 justify-center">
           <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, textTransform: "lowercase" }}>pd</span>
           <span style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
@@ -5860,14 +5900,25 @@ const SiteLead = ({ children, center, style }) => (
   <p style={{ ...fontBody, color: MUTED, fontSize: "clamp(15px, 2.2vw, 17.5px)", lineHeight: 1.65, margin: center ? "14px auto 0" : "14px 0 0", maxWidth: 640, textAlign: center ? "center" : "left", ...style }}>{children}</p>
 );
 const SiteSection = ({ id, children, style }) => (
-  <section id={id} style={{ borderTop: `1px solid ${LINE}`, padding: "clamp(64px, 10vw, 112px) 0", scrollMarginTop: 64, ...style }}>
-    <div style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px" }}>{children}</div>
+  <section id={id} style={{ borderTop: `1px solid ${LINE}`, padding: "clamp(64px, 10vw, 112px) 0", scrollMarginTop: 64, position: "relative", ...style }}>
+    <div className="pd-rv" style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1 }}>{children}</div>
   </section>
 );
+/* scrolling red ticker band */
+const SITE_TICKER = ["1:1 coaching", "Custom training", "Personalized nutrition", "Daily accountability", "Hyrox conditioning", "AI coach 24/7", "Consistency beats complexity"];
+function SiteMarquee() {
+  const row = (dup) => SITE_TICKER.map((t, i) => <span key={`${dup}${i}`} className="pd-mq-item" aria-hidden={dup ? "true" : undefined}>{t}<b>✦</b></span>);
+  return (
+    <div className="pd-mq" role="marquee" aria-label={SITE_TICKER.join(", ")}>
+      <div className="pd-mq-track">{row("")}{row("d")}</div>
+    </div>
+  );
+}
 const SiteBtn = ({ children, onClick, href, solid = true, style }) => {
-  const s = { ...fontBody, fontWeight: 700, fontSize: 15, padding: "14px 22px", borderRadius: 10, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none",
-    background: solid ? RED : "transparent", color: solid ? "#fff" : PAPER, border: `1.5px solid ${solid ? RED : LINE}`, ...style };
-  return href ? <a href={href} style={s}>{children}</a> : <button onClick={onClick} style={s}>{children}</button>;
+  const s = { ...fontBody, fontWeight: 700, fontSize: 15, padding: "14px 24px", borderRadius: 999, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none",
+    background: solid ? RED : "rgba(128,128,128,0.08)", color: solid ? "#fff" : PAPER, border: `1.5px solid ${solid ? RED : "rgba(128,128,128,0.45)"}`, ...style };
+  const cls = `pd-btn ${solid ? "solid" : "ghost"}`;
+  return href ? <a href={href} className={cls} style={s}>{children}</a> : <button onClick={onClick} className={cls} style={s}>{children}</button>;
 };
 const CheckLi = ({ children, muted }) => (
   <li className="flex items-start gap-3" style={{ ...fontBody, color: muted ? MUTED : PAPER, fontSize: 15, lineHeight: 1.5 }}>
@@ -5876,9 +5927,9 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-function PhoneShot({ src, caption, tilt = 0 }) {
+function PhoneShot({ src, caption, tilt = 0, float }) {
   return (
-    <figure style={{ margin: 0, textAlign: "center" }}>
+    <figure className={float ? `pd-float${float === "late" ? " late" : ""}` : undefined} style={{ margin: 0, textAlign: "center" }}>
       <div style={{ width: "100%", maxWidth: 290, margin: "0 auto", borderRadius: 38, padding: 9, background: "#000", border: "1.5px solid #2c2c31",
         boxShadow: "0 30px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset", transform: tilt ? `rotate(${tilt}deg)` : undefined }}>
         <div style={{ borderRadius: 30, overflow: "hidden", aspectRatio: "390 / 780", background: "#0A0A0B" }}>
@@ -6010,9 +6061,21 @@ function MarketingSite({ onOpenApp, signedIn }) {
   const go = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth" }); };
   const apply = (plan) => { setApplyPlan(plan || ""); go("apply"); };
   useEffect(() => { document.documentElement.style.scrollBehavior = "smooth"; return () => { document.documentElement.style.scrollBehavior = ""; }; }, []);
+  /* sections ease up into view as you scroll */
+  useEffect(() => {
+    if (REDUCED || !window.IntersectionObserver) return;
+    const root = document.documentElement;
+    root.classList.add("pd-rv-on");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".pd-rv").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add("in"); else io.observe(el);
+    });
+    return () => { io.disconnect(); root.classList.remove("pd-rv-on"); };
+  }, []);
 
   const tierCard = (p, { label, badge, desc, best, include, cta }) => (
-    <div style={{ background: SURFACE, border: `1px solid ${badge ? RED : LINE}`, borderRadius: 20, padding: "clamp(22px, 3.5vw, 34px)", display: "flex", flexDirection: "column", boxShadow: badge ? "0 0 60px rgba(217,4,41,0.12)" : "none" }}>
+    <div className={badge ? "pd-lift pd-glow" : "pd-lift"} style={{ background: SURFACE, border: `1px solid ${badge ? RED : LINE}`, borderRadius: 22, padding: "clamp(22px, 3.5vw, 34px)", display: "flex", flexDirection: "column" }}>
       <div className="flex items-start justify-between gap-3">
         <div style={{ ...fontBody, color: RED, fontSize: 12.5, fontWeight: 700, letterSpacing: "0.1em" }} className="uppercase">{label}</div>
         {badge && <span style={{ ...fontBody, color: RED, fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", border: `1px solid ${RED}`, borderRadius: 8, padding: "4px 10px", background: "rgba(217,4,41,0.10)", whiteSpace: "nowrap" }} className="uppercase">{badge}</span>}
@@ -6052,7 +6115,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
   const navLink = { ...fontBody, color: PAPER, fontSize: 14.5, fontWeight: 500, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" };
 
   return (
-    <div style={{ background: INK, color: PAPER, minHeight: "100vh" }}>
+    <div style={{ color: PAPER, minHeight: "100vh", position: "relative", zIndex: 1 }}>
       {/* nav */}
       <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}` }}>
         <div className="flex items-center justify-between gap-3" style={{ maxWidth: 1180, margin: "0 auto", padding: "12px 20px" }}>
@@ -6080,10 +6143,13 @@ function MarketingSite({ onOpenApp, signedIn }) {
       </header>
 
       {/* hero */}
-      <section style={{ padding: "clamp(48px, 9vw, 110px) 0 clamp(56px, 9vw, 110px)", background: "radial-gradient(ellipse 60% 50% at 80% 40%, rgba(217,4,41,0.13), transparent 70%)" }}>
-        <div className="grid md:grid-cols-2 gap-12 items-center" style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px" }}>
-          <div>
-            <SiteKicker>Online coaching by Payton Dray</SiteKicker>
+      <section style={{ padding: "clamp(48px, 9vw, 110px) 0 clamp(56px, 9vw, 110px)", position: "relative", overflow: "hidden" }}>
+        <div className="grid md:grid-cols-2 gap-12 items-center" style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1 }}>
+          <div className="pd-hero-in">
+            <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: 18, display: "inline-flex", alignItems: "center", gap: 8,
+              border: "1px solid rgba(217,4,41,0.55)", background: "rgba(217,4,41,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: RED, boxShadow: "0 0 0 3px rgba(217,4,41,0.25)" }} /> Online coaching by Payton Dray
+            </div>
             <h1 style={{ ...fontDisplay, fontWeight: 700, fontSize: "clamp(40px, 10.5vw, 80px)", lineHeight: 0.95, margin: 0, color: PAPER }} className="uppercase">
               Train harder.<br />Eat smarter.<br /><span style={{ color: RED }}>Stay accountable.</span>
             </h1>
@@ -6094,22 +6160,23 @@ function MarketingSite({ onOpenApp, signedIn }) {
               <SiteBtn solid={false} onClick={() => go("difference")}>See What's Included</SiteBtn>
             </div>
             <div className="flex flex-wrap gap-3" style={{ marginTop: 12 }}>
-              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Find Your Calories & Macros →</SiteBtn>
-              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 1:1 Consultation Call</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Find Your Calories & Macros →</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 1:1 Consultation Call</SiteBtn>
             </div>
           </div>
           <div className="flex justify-center gap-5 items-end">
-            <div style={{ width: "min(290px, 72vw)" }}><PhoneShot src="./assets/shot-train.jpg" /></div>
-            <div className="hidden lg:block" style={{ width: 220, marginBottom: -30 }}><PhoneShot src="./assets/shot-track.jpg" tilt={4} /></div>
+            <div style={{ width: "min(290px, 72vw)" }}><PhoneShot src="./assets/shot-train.jpg" float /></div>
+            <div className="hidden lg:block" style={{ width: 220, marginBottom: -30 }}><PhoneShot src="./assets/shot-track.jpg" tilt={4} float="late" /></div>
           </div>
         </div>
       </section>
+      <SiteMarquee />
 
       {/* coaching levels */}
       <SiteSection id="whats-included">
         <SiteH2 center accent="level of coaching">Choose your</SiteH2>
         <SiteLead center>Two levels of personalized coaching. One goal: helping you build your best body. Choose the level of guidance, accountability, and support that fits your goals and your life.</SiteLead>
-        <div className="grid md:grid-cols-2 gap-6" style={{ marginTop: 48 }}>
+        <div className="grid md:grid-cols-2 gap-6 pd-stg" style={{ marginTop: 48 }}>
           {tierCard(std, {
             label: "Biweekly 1:1 coaching",
             desc: "Personalized training and nutrition coaching for people who want expert programming, a structured plan, and consistent progress reviews — while staying independent between check-ins.",
@@ -6125,10 +6192,10 @@ function MarketingSite({ onOpenApp, signedIn }) {
             cta: "Apply for Pro",
           })}
         </div>
-        <div className="grid md:grid-cols-2 gap-6" style={{ marginTop: 24 }}>
+        <div className="grid md:grid-cols-2 gap-6 pd-stg" style={{ marginTop: 24 }}>
           {[[one, "Try one month", "A month working directly with Payton — a personalized program and nutrition plan, weekly check-ins, messaging, and community chat. Doesn't renew.", "Apply for One-Time", () => apply(one.name + " (1 month)")],
             [basic, "Just the app", "The full app with the AI as your coach. It builds your split and meal plan and answers your questions. No direct access to Payton and no community chat.", "Get the app — $4.99", () => onOpenApp("pricing")]].map(([p, k, d, cta, fn]) => (
-            <div key={p.id} style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: "clamp(20px, 3vw, 28px)" }}>
+            <div key={p.id} className="pd-lift" style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 22, padding: "clamp(20px, 3vw, 28px)" }}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div style={{ ...fontBody, color: RED, fontSize: 12.5, fontWeight: 700, letterSpacing: "0.1em" }} className="uppercase">{k}</div>
@@ -6203,16 +6270,16 @@ function MarketingSite({ onOpenApp, signedIn }) {
           </div>
           <button onClick={() => onOpenApp()} style={{ ...fontBody, fontWeight: 700, fontSize: 15, color: "#fff", background: RED, border: "none", borderRadius: 99, padding: "9px 20px", cursor: "pointer" }}>Open</button>
         </div>
-        <div className="grid md:grid-cols-3 gap-10" style={{ marginTop: 48 }}>
+        <div className="grid md:grid-cols-3 gap-10 pd-stg" style={{ marginTop: 48 }}>
           <PhoneShot src="./assets/shot-train.jpg" caption="Your training" />
           <PhoneShot src="./assets/shot-fuel.jpg" caption="Your nutrition" />
           <PhoneShot src="./assets/shot-track.jpg" caption="Your accountability" />
         </div>
-        <div className="grid md:grid-cols-3 gap-4" style={{ marginTop: 48 }}>
+        <div className="grid md:grid-cols-3 gap-4 pd-stg" style={{ marginTop: 48 }}>
           {[[Smartphone, "Put it on your phone", "On iPhone, open this site in Safari, tap Share, then “Add to Home Screen.” It opens full-screen like any other app."],
             [Sparkles, "AI coach built in", "Talk through a split, build a meal plan, or ask a question any time — and log up to 7 days late."],
             [MessageCircle, "Coach in your pocket", "Daily check-off, weekly check-ins, and one tap to text your coach your day."]].map(([I, t, d]) => (
-            <div key={t} style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 16, padding: 20 }}>
+            <div key={t} className="pd-lift" style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 20 }}>
               <I size={22} color={RED} />
               <div style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 20, marginTop: 10 }} className="uppercase">{t}</div>
               <p style={{ ...fontBody, color: MUTED, fontSize: 14.5, lineHeight: 1.6, margin: "6px 0 0" }}>{d}</p>
@@ -6248,10 +6315,10 @@ function MarketingSite({ onOpenApp, signedIn }) {
             <p style={{ ...fontBody, color: MUTED, fontSize: 16, lineHeight: 1.7, marginTop: 18 }}>No crash diets. No cookie-cutter plans. No guessing.</p>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-4" style={{ marginTop: 64, textAlign: "center" }}>
+        <div className="grid grid-cols-3 gap-4 pd-stg" style={{ marginTop: 64, textAlign: "center" }}>
           {[["1:1", "Personal coaching"], ["100%", "Personalized programming"], ["24/7", "AI coach in the app"]].map(([n, l]) => (
             <div key={l}>
-              <div style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: "clamp(40px, 7vw, 64px)", lineHeight: 1 }}>{n}</div>
+              <div style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: "clamp(40px, 7vw, 64px)", lineHeight: 1 }}>{n === "100%" ? <><CountUp to={100} dur={1400} lazy />%</> : n}</div>
               <div style={{ ...fontBody, color: PAPER, fontSize: "clamp(11px, 1.8vw, 14px)", fontWeight: 600, letterSpacing: "0.1em", marginTop: 8 }} className="uppercase">{l}</div>
             </div>
           ))}
@@ -6311,7 +6378,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
       </SiteSection>
 
       {/* apply */}
-      <SiteSection id="apply" style={{ background: "radial-gradient(ellipse 55% 45% at 50% 60%, rgba(217,4,41,0.10), transparent 70%)" }}>
+      <SiteSection id="apply">
         <SiteH2 center accent="to get to work?">Ready</SiteH2>
         <SiteLead center>Apply for coaching below. Payton reviews every application personally and will reach out to get you started.</SiteLead>
         <ApplyForm initialPlan={applyPlan} />
@@ -6679,7 +6746,7 @@ export default function App() {
   ];
 
   return (
-    <div className={theme === "light" ? "pd-light" : "pd-dark"} style={{ background: INK, minHeight: "100vh", ...fontBody }}>
+    <div className={theme === "light" ? "pd-light" : "pd-dark"} style={{ background: INK, minHeight: "100vh", position: "relative", ...fontBody }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Great+Vibes&display=swap');
         /* dark palette — light is its exact RGB inversion (red accent stays) */
@@ -6713,9 +6780,70 @@ export default function App() {
         select option { background: ${SURFACE2}; }
         input:focus, select:focus, textarea:focus { border-color: ${RED} !important; }
         button:focus-visible, input:focus-visible { outline: 2px solid ${RED}; outline-offset: 2px; }
-        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+        /* ---- background: faint red + white blotches, slowly drifting, with a little film grain ---- */
+        .pd-blot { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        .pd-blot i { position: absolute; border-radius: 50%; will-change: transform; animation: pdBlobA 40s ease-in-out infinite alternate; }
+        .pd-blot i:nth-child(1) { width: 70vmax; height: 56vmax; left: -22vmax; top: -24vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.30), rgba(217,4,41,0.10) 55%, rgba(217,4,41,0)); animation-duration: 44s; }
+        .pd-blot i:nth-child(2) { width: 46vmax; height: 40vmax; right: -12vmax; top: 6vh; background: radial-gradient(closest-side, rgba(255,255,255,0.14), rgba(255,255,255,0.04) 55%, rgba(255,255,255,0)); animation-name: pdBlobB; animation-duration: 38s; animation-delay: -9s; }
+        .pd-blot i:nth-child(3) { width: 64vmax; height: 52vmax; right: -24vmax; bottom: -28vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.26), rgba(217,4,41,0.08) 55%, rgba(217,4,41,0)); animation-name: pdBlobB; animation-duration: 50s; animation-delay: -21s; }
+        .pd-blot i:nth-child(4) { width: 38vmax; height: 34vmax; left: 22vw; top: 42vh; background: radial-gradient(closest-side, rgba(255,255,255,0.10), rgba(255,255,255,0)); animation-duration: 56s; animation-delay: -14s; }
+        .pd-blot i:nth-child(5) { width: 34vmax; height: 30vmax; left: -10vmax; bottom: -6vh; background: radial-gradient(closest-side, rgba(255,255,255,0.09), rgba(255,255,255,0)); animation-name: pdBlobB; animation-duration: 46s; animation-delay: -30s; }
+        .pd-blot i:nth-child(6) { width: 42vmax; height: 36vmax; left: 46vw; top: -20vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.14), rgba(217,4,41,0)); animation-duration: 60s; animation-delay: -5s; }
+        .pd-blot::after { content: ""; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay;
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+        .pd-light .pd-blot { opacity: 0.7; }
+        .pd-light .pd-blot::after { mix-blend-mode: multiply; opacity: 0.06; }
+        @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
+        @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
+
+        /* ---- website ---- */
+        .pd-mq { background: #D90429; overflow: hidden; position: relative; z-index: 2;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+        .pd-mq-track { display: flex; width: max-content; animation: pdMq 42s linear infinite; }
+        .pd-mq:hover .pd-mq-track { animation-play-state: paused; }
+        .pd-mq-item { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; padding: 13px 0; white-space: nowrap; display: inline-flex; align-items: center; }
+        .pd-mq-item b { font-weight: 400; color: rgba(255,255,255,0.75); margin: 0 22px; font-size: 13px; }
+        @keyframes pdMq { to { transform: translateX(-50%); } }
+        .pd-btn { position: relative; overflow: hidden; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease; }
+        .pd-btn:hover { transform: translateY(-2px); }
+        .pd-btn:active { transform: translateY(0) scale(.98); }
+        .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(217,4,41,0.42); }
+        .pd-btn.ghost:hover { border-color: #D90429 !important; }
+        .pd-btn.solid::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transition: left .55s ease; }
+        .pd-btn.solid:hover::after { left: 125%; }
+        .pd-lift { transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease; }
+        .pd-lift:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(0,0,0,0.32), 0 0 0 1px rgba(217,4,41,0.4); }
+        .pd-glow { animation: pdGlow 3.6s ease-in-out infinite; }
+        @keyframes pdGlow { 0%, 100% { box-shadow: 0 0 40px rgba(217,4,41,0.10); } 50% { box-shadow: 0 0 70px rgba(217,4,41,0.28); } }
+        .pd-float { animation: pdFloat 6.5s ease-in-out infinite; }
+        .pd-float.late { animation-delay: -3.2s; }
+        @keyframes pdFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .pd-hero-in > * { animation: pdUp .8s cubic-bezier(.2,.7,.2,1) both; }
+        .pd-hero-in > *:nth-child(2) { animation-delay: .08s; } .pd-hero-in > *:nth-child(3) { animation-delay: .16s; }
+        .pd-hero-in > *:nth-child(4) { animation-delay: .24s; } .pd-hero-in > *:nth-child(5) { animation-delay: .32s; } .pd-hero-in > *:nth-child(6) { animation-delay: .4s; }
+        @keyframes pdUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+        .pd-rv-on .pd-rv { opacity: 0; transform: translateY(28px); transition: opacity .75s cubic-bezier(.2,.7,.2,1), transform .75s cubic-bezier(.2,.7,.2,1); }
+        .pd-rv-on .pd-rv.in { opacity: 1; transform: none; }
+        .pd-rv-on .pd-rv .pd-stg > * { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+        .pd-rv-on .pd-rv.in .pd-stg > * { opacity: 1; transform: none; }
+        .pd-rv.in .pd-stg > *:nth-child(2) { transition-delay: .09s; } .pd-rv.in .pd-stg > *:nth-child(3) { transition-delay: .18s; }
+        .pd-rv.in .pd-stg > *:nth-child(4) { transition-delay: .27s; } .pd-rv.in .pd-stg > *:nth-child(5) { transition-delay: .36s; }
+        .pd-rv-on .pd-rv .pd-stg > .pd-lift { transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease; }
+        .pd-rv-on .pd-rv.in .pd-stg > .pd-lift:hover { transform: translateY(-5px); transition-delay: 0s; }
+
+        /* ---- app ---- */
+        .pd-tabin { animation: pdUp .42s cubic-bezier(.2,.7,.2,1) both; }
+        .pd-pop { animation: pdPop .38s cubic-bezier(.3,1.6,.5,1) both; }
+        @keyframes pdPop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+        .pd-check { animation: pdCheck .42s cubic-bezier(.3,1.6,.5,1) both; }
+        @keyframes pdCheck { 0% { transform: scale(.4) rotate(-12deg); opacity: .2; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+        .pd-donebox.on { animation: pdRing .5s ease-out; }
+        @keyframes pdRing { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); } 100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .pd-rv-on .pd-rv, .pd-rv-on .pd-rv .pd-stg > * { opacity: 1 !important; transform: none !important; } }
       `}</style>
 
+      <Blotches />
       {showSite ? <MarketingSite signedIn={!!session} onOpenApp={(to) => {
         setShowSite(false);
         if (["train", "fuel", "track", "profile"].includes(to)) { setTab(to); setPage("home"); }
@@ -6861,7 +6989,7 @@ export default function App() {
       )}
 
       {/* content */}
-      <main className="px-4 pt-5 mx-auto" style={{ maxWidth: page === "home" && tab === "fuel" ? 980 : 640, paddingBottom: 118 }}>
+      <main className="px-4 pt-5 mx-auto" style={{ maxWidth: page === "home" && tab === "fuel" ? 980 : 640, paddingBottom: 118, position: "relative", zIndex: 1 }}>
         {!loaded ? (
           <div className="flex items-center gap-2 justify-center pt-16" style={{ ...fontMono, color: MUTED, fontSize: 13 }}>
             <RefreshCw size={14} className="animate-spin" /> loading…
@@ -6883,7 +7011,7 @@ export default function App() {
             )}
           </>
         ) : (
-          <>
+          <div key={tab} className="pd-tabin">
             {tab === "profile" && (
               <>
                 <ProfileTab profile={profile} setProfile={setProfile} posts={posts} setPosts={setPosts} />
@@ -6932,7 +7060,7 @@ export default function App() {
               chats={chats} setChats={setChats} registered={registeredPeople} gview={gview} setGview={setGview} />}
 
             {/* SEO / GEO footer — profile tab only */}
-          </>
+          </div>
         )}
       </main>
 
@@ -6966,7 +7094,7 @@ export default function App() {
                     <img src={profile.avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </span>
                 ) : (
-                  <Icon size={21} color={active ? RED : MUTED} strokeWidth={active ? 2.5 : 2} fill={active ? "rgba(217,4,41,0.22)" : "none"} />
+                  <Icon size={21} className={active ? "pd-pop" : undefined} color={active ? RED : MUTED} strokeWidth={active ? 2.5 : 2} fill={active ? "rgba(217,4,41,0.22)" : "none"} />
                 )}
                 <span style={{ ...fontDisplay, fontSize: 9, letterSpacing: "0.06em", fontWeight: active ? 700 : 400, color: active ? RED : MUTED, marginTop: 3, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} className="uppercase">{t.id === "profile" ? "You" : t.label}</span>
               </button>
