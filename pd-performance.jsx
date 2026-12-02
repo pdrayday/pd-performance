@@ -15,6 +15,7 @@ const SURFACE2 = "var(--surface2)";
 const LINE = "var(--line)";
 const PAPER = "var(--paper)";
 const RED = "var(--red)";
+const SATIN = "var(--satin)"; /* coral satin fill for buttons, badges and active states */
 const MUTED = "var(--muted)";
 
 const fontDisplay = { fontFamily: "'Oswald', sans-serif", fontWeight: 600 };
@@ -830,7 +831,7 @@ const INDUSTRY_FAQS = [
 /* ---------- small UI atoms ---------- */
 const Eyebrow = ({ children }) => (
   <h2 className="uppercase flex items-center" style={{ ...fontDisplay, color: RED, letterSpacing: "0.16em", fontSize: 15, fontWeight: 700, lineHeight: 1.2, margin: 0 }}>
-    <span aria-hidden="true" style={{ display: "inline-block", width: 4, height: 17, background: RED, borderRadius: 99, marginRight: 10, flexShrink: 0 }} />
+    <span aria-hidden="true" style={{ display: "inline-block", width: 4, height: 17, background: SATIN, borderRadius: 99, marginRight: 10, flexShrink: 0 }} />
     {children}
   </h2>
 );
@@ -887,7 +888,7 @@ const Btn = ({ children, onClick, variant = "red", disabled, style }) => {
     display: "inline-flex", alignItems: "center", gap: 8, transition: "transform .08s ease",
   };
   const variants = {
-    red: { background: RED, color: PAPER },
+    red: { background: SATIN, color: PAPER },
     ghost: { background: "transparent", color: PAPER, border: `1px solid ${LINE}` },
     white: { background: PAPER, color: INK },
   };
@@ -1310,7 +1311,7 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
   const pct = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
 
   return (
-    <Card style={{ borderColor: hasContent ? "rgba(217,4,41,0.45)" : LINE }}>
+    <Card style={{ borderColor: hasContent ? "rgba(232,64,47,0.45)" : LINE }}>
       <div className="flex items-center justify-between gap-2">
         <Eyebrow>{C.title}</Eyebrow>
         <span style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600, background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 99, padding: "3px 10px", whiteSpace: "nowrap" }}>{dayName}</span>
@@ -1335,7 +1336,7 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
               </div>
               {target && target.cal ? (
                 <div style={{ height: 6, background: SURFACE2, borderRadius: 99, marginTop: 10, overflow: "hidden" }}>
-                  <div style={{ width: `${pct(food.total.cal, target.cal)}%`, height: "100%", background: food.total.cal > target.cal * 1.05 ? RED : GREEN, borderRadius: 99, transition: "width .2s" }} />
+                  <div style={{ width: `${pct(food.total.cal, target.cal)}%`, height: "100%", background: food.total.cal > target.cal * 1.05 ? SATIN : GREEN, borderRadius: 99, transition: "width .2s" }} />
                 </div>
               ) : null}
               <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 10 }}>
@@ -1569,7 +1570,7 @@ function TrainerResources() {
             const on = (m === "White") === light;
             return (
               <button key={m} onClick={() => setLight(m === "White")} className="uppercase"
-                style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? RED : "transparent", color: on ? "#fff" : MUTED }}>
+                style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? SATIN : "transparent", color: on ? "#fff" : MUTED }}>
                 {m}
               </button>
             );
@@ -1611,7 +1612,7 @@ function GroceryCard({ dietPlan }) {
         {items.map((it) => (
           <button key={it} onClick={() => setGot({ ...got, [it]: !got[it] })} className="flex items-center gap-2 text-left"
             style={{ background: "none", border: "none", cursor: "pointer", padding: "3px 0" }}>
-            <span style={{ width: 16, height: 16, borderRadius: 99, flexShrink: 0, border: `1.5px solid ${got[it] ? RED : LINE}`, background: got[it] ? RED : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ width: 16, height: 16, borderRadius: 99, flexShrink: 0, border: `1.5px solid ${got[it] ? RED : LINE}`, background: got[it] ? SATIN : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
               {got[it] && <Check size={10} color="#fff" strokeWidth={3.5} />}
             </span>
             <span style={{ ...fontBody, color: got[it] ? MUTED : PAPER, fontSize: 12.5, textDecoration: got[it] ? "line-through" : "none" }}>{it}</span>
@@ -1764,7 +1765,7 @@ function PhotoSlot({ label, photo, onPick, onClear, outline }) {
         <div className="relative">
           <img src={photo} alt={`${label} physique photo`} style={{ width: "100%", height: 130, objectFit: "cover", borderRadius: 12, border: `1px solid ${RED}`, display: "block" }} />
           <button onClick={onClear}
-            style={{ position: "absolute", top: 6, right: 6, background: RED, border: "none", borderRadius: 99, width: 18, height: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            style={{ position: "absolute", top: 6, right: 6, background: SATIN, border: "none", borderRadius: 99, width: 18, height: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X size={11} color={PAPER} />
           </button>
           <div style={{ ...fontDisplay, color: RED, fontSize: 9.5, letterSpacing: "0.16em", marginTop: 6, textAlign: "center" }} className="uppercase">
@@ -1925,7 +1926,7 @@ function AvatarPicker({ value, name, onPick }) {
             : <span style={{ ...fontDisplay, color: RED, fontSize: 26 }}>{(name || "A")[0].toUpperCase()}</span>}
         </button>
         <button onClick={flow.pick} aria-label={value ? "Change profile photo" : "Add profile photo"}
-          style={{ position: "absolute", bottom: -2, right: -2, background: RED, borderRadius: 99, width: 29, height: 29, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${SURFACE}`, cursor: "pointer", padding: 0 }}>
+          style={{ position: "absolute", bottom: -2, right: -2, background: SATIN, borderRadius: 99, width: 29, height: 29, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${SURFACE}`, cursor: "pointer", padding: 0 }}>
           <Camera size={15} color="#fff" />
         </button>
       </div>
@@ -2276,7 +2277,7 @@ function ProfileTab({ profile, setProfile, posts, setPosts }) {
             <div className="flex gap-2 flex-wrap">
               {POST_TAGS.map((t) => (
                 <button key={t} onClick={() => setComposeTag(t)}
-                  style={{ ...fontDisplay, fontSize: 11, letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 99, cursor: "pointer", background: composeTag === t ? RED : "transparent", color: composeTag === t ? PAPER : MUTED, border: `1px solid ${composeTag === t ? RED : LINE}` }} className="uppercase">
+                  style={{ ...fontDisplay, fontSize: 11, letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 99, cursor: "pointer", background: composeTag === t ? SATIN : "transparent", color: composeTag === t ? PAPER : MUTED, border: `1px solid ${composeTag === t ? RED : LINE}` }} className="uppercase">
                   {t}
                 </button>
               ))}
@@ -2376,7 +2377,7 @@ function AcctResetPanel({ onClose }) {
   const chip = (lab, val) => (
     <button key={lab} onClick={() => setStart(val)} className="uppercase"
       style={{ ...fontDisplay, fontSize: 10.5, letterSpacing: "0.12em", padding: "6px 12px", borderRadius: 99, cursor: "pointer",
-        background: start === val ? RED : "transparent", color: start === val ? "#fff" : MUTED, border: `1px solid ${start === val ? RED : LINE}` }}>
+        background: start === val ? SATIN : "transparent", color: start === val ? "#fff" : MUTED, border: `1px solid ${start === val ? RED : LINE}` }}>
       {lab}
     </button>
   );
@@ -2550,7 +2551,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
             return (
               <div key={d.toISOString()} style={{ textAlign: "center", padding: "6px 0 8px" }}>
                 <div style={{ ...fontDisplay, color: isToday ? RED : MUTED, fontSize: 10, letterSpacing: "0.14em" }} className="uppercase">{d.toLocaleDateString("en-US", { weekday: "short" })}</div>
-                <div style={{ ...fontDisplay, color: isToday ? "#fff" : PAPER, fontSize: 15, width: 28, height: 28, lineHeight: "28px", margin: "2px auto 0", borderRadius: 99, background: isToday ? RED : "transparent" }}>{d.getDate()}</div>
+                <div style={{ ...fontDisplay, color: isToday ? "#fff" : PAPER, fontSize: 15, width: 28, height: 28, lineHeight: "28px", margin: "2px auto 0", borderRadius: 99, background: isToday ? SATIN : "transparent" }}>{d.getDate()}</div>
               </div>
             );
           })}
@@ -2569,7 +2570,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
               <div key={d.toISOString()}
                 onPointerDown={(ev) => beginPress(d, ev)}
                 onPointerUp={cancelPress} onPointerLeave={cancelPress} onPointerMove={cancelPress}
-                style={{ position: "relative", height: (H1 - H0) * PX, borderLeft: `1px solid ${LINE}`, background: isToday ? "rgba(217,4,41,0.035)" : "transparent", touchAction: "manipulation", cursor: "copy" }}>
+                style={{ position: "relative", height: (H1 - H0) * PX, borderLeft: `1px solid ${LINE}`, background: isToday ? "rgba(232,64,47,0.035)" : "transparent", touchAction: "manipulation", cursor: "copy" }}>
                 {[...Array(H1 - H0)].map((_, i) => (
                   <div key={i} style={{ position: "absolute", top: i * PX, left: 0, right: 0, borderTop: `1px solid ${LINE}`, opacity: 0.55, pointerEvents: "none" }} />
                 ))}
@@ -2592,7 +2593,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
                 })}
                 {isToday && nowY > 0 && nowY < (H1 - H0) * PX && (
                   <div style={{ position: "absolute", top: nowY, left: 0, right: 0, borderTop: `2px solid ${RED}`, zIndex: 3, pointerEvents: "none" }}>
-                    <div style={{ width: 8, height: 8, borderRadius: 99, background: RED, position: "absolute", left: -4, top: -5 }} />
+                    <div style={{ width: 8, height: 8, borderRadius: 99, background: SATIN, position: "absolute", left: -4, top: -5 }} />
                   </div>
                 )}
               </div>
@@ -2621,7 +2622,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
             return (
               <button key={d.toISOString()} onClick={() => { setAnchor(new Date(d)); setCalView("day"); }}
                 style={{ background: "none", border: `1px solid ${LINE}`, margin: -0.5, minHeight: 56, cursor: "pointer", padding: "4px 2px", textAlign: "center", opacity: inMonth ? 1 : 0.35 }}>
-                <div style={{ ...fontDisplay, color: isToday ? "#fff" : PAPER, fontSize: 12, width: 22, height: 22, lineHeight: "22px", borderRadius: 99, margin: "0 auto", background: isToday ? RED : "transparent" }}>{d.getDate()}</div>
+                <div style={{ ...fontDisplay, color: isToday ? "#fff" : PAPER, fontSize: 12, width: 22, height: 22, lineHeight: "22px", borderRadius: 99, margin: "0 auto", background: isToday ? SATIN : "transparent" }}>{d.getDate()}</div>
                 <div className="flex justify-center gap-1" style={{ marginTop: 3 }}>
                   {blocks.map((b) => (
                     <span key={b.key} style={{ width: 5, height: 5, borderRadius: 99, background: CAL_COLORS[b.color || "red"].bg, border: (b.color || "red") === "white" ? "1px solid #c9c4ba" : "none", display: "inline-block" }} />
@@ -2654,7 +2655,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
                 const inM = d.getMonth() === m;
                 const isToday = d.toDateString() === todayKey;
                 return (
-                  <span key={i} style={{ ...fontMono, fontSize: 7.5, textAlign: "center", lineHeight: "11px", color: isToday ? "#fff" : inM ? PAPER : "transparent", background: isToday ? RED : "transparent", borderRadius: 99 }}>
+                  <span key={i} style={{ ...fontMono, fontSize: 7.5, textAlign: "center", lineHeight: "11px", color: isToday ? "#fff" : inM ? PAPER : "transparent", background: isToday ? SATIN : "transparent", borderRadius: 99 }}>
                     {d.getDate()}
                   </span>
                 );
@@ -2674,7 +2675,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
           <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
             {[["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"]].map(([id, lab]) => (
               <button key={id} onClick={() => setCalView(id)} className="uppercase"
-                style={{ ...fontDisplay, fontSize: 9.5, letterSpacing: "0.09em", padding: "7px 10px", border: "none", cursor: "pointer", background: calView === id ? RED : "transparent", color: calView === id ? "#fff" : MUTED }}>
+                style={{ ...fontDisplay, fontSize: 9.5, letterSpacing: "0.09em", padding: "7px 10px", border: "none", cursor: "pointer", background: calView === id ? SATIN : "transparent", color: calView === id ? "#fff" : MUTED }}>
                 {lab}
               </button>
             ))}
@@ -2819,7 +2820,7 @@ function HyroxCircuit({ snaps, addSnap, isDone, toggleDone, noteGet, noteSet, da
         <div key={i} className="relative mb-5">
           <div className="flex items-center gap-3 mb-2">
             <div style={{ position: "absolute", left: -26, width: 20, height: 20, borderRadius: 99, background: INK, border: `2px solid ${RED}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ width: 6, height: 6, borderRadius: 99, background: RED }} />
+              <div style={{ width: 6, height: 6, borderRadius: 99, background: SATIN }} />
             </div>
             <span style={{ ...fontDisplay, color: RED, fontSize: 12, letterSpacing: "0.2em" }} className="uppercase">Run</span>
             <span style={{ ...fontMono, color: PAPER, fontSize: 13 }}>{seg.run}</span>
@@ -2991,7 +2992,7 @@ function WorkoutEditor({ day, onSave, onCancel, onRestore }) {
             <div className="flex justify-center">
               <button onClick={() => upd(i, { ss: !r.ss })} className="flex items-center gap-1 uppercase"
                 style={{ ...fontDisplay, fontSize: 9.5, letterSpacing: "0.12em", padding: "4px 10px", borderRadius: 99, cursor: "pointer",
-                  background: r.ss ? "rgba(217,4,41,0.14)" : "transparent", color: r.ss ? RED : MUTED, border: `1px ${r.ss ? "solid" : "dashed"} ${r.ss ? RED : LINE}` }}>
+                  background: r.ss ? "rgba(232,64,47,0.14)" : "transparent", color: r.ss ? RED : MUTED, border: `1px ${r.ss ? "solid" : "dashed"} ${r.ss ? RED : LINE}` }}>
                 <Link2 size={11} /> {r.ss ? "Superset — tap to unlink" : "Superset with next"}
               </button>
             </div>
@@ -3114,7 +3115,7 @@ function LogDayPicker({ value, onChange, what }) {
             <button key={o.k} onClick={() => o.ok && onChange(o)} disabled={!o.ok} aria-pressed={on}
               title={o.i < 0 ? "Not here yet" : !o.ok ? "More than 7 days ago — locked" : undefined}
               style={{ minWidth: 0, textAlign: "center", padding: "7px 0 6px", borderRadius: 10, cursor: o.ok ? "pointer" : "default",
-                background: on ? RED : "transparent", border: `1px solid ${on ? RED : LINE}`, color: on ? "#fff" : PAPER, opacity: o.ok ? 1 : 0.32 }}>
+                background: on ? SATIN : "transparent", border: `1px solid ${on ? RED : LINE}`, color: on ? "#fff" : PAPER, opacity: o.ok ? 1 : 0.32 }}>
               <div style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.04em" }} className="uppercase">{o.d.toLocaleDateString("en-US", { weekday: "short" })}</div>
               <div style={{ ...fontMono, fontSize: 10.5, marginTop: 1 }}>{o.d.getDate()}</div>
               <div style={{ width: 4, height: 4, borderRadius: 99, margin: "3px auto 0", background: o.i === 0 ? (on ? "#fff" : RED) : "transparent" }} />
@@ -3140,7 +3141,7 @@ const PD_LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAp8AAACgCAYAAABKWwdZAAA2p0lEQVR4nO3
 function pdfClean(t) {
   return String(t).replace(/\u2192/g, "->").replace(/[^\x20-\x7E\u00B7\u00D7\u2013\u2014\u2018\u2019\u201C\u201D]/g, "");
 }
-const PDF_INK = [10, 10, 11], PDF_PAPER = [245, 245, 242], PDF_MUTED = [169, 169, 178], PDF_RED = [217, 4, 41], PDF_HAIR = [45, 45, 50];
+const PDF_INK = [10, 10, 11], PDF_PAPER = [245, 245, 242], PDF_MUTED = [169, 169, 178], PDF_RED = [232, 64, 47], PDF_HAIR = [45, 45, 50];
 const PD_LOGO_DARK_B64 = "iVBORw0KGgoAAAANSUhEUgAAAp8AAACgCAYAAABKWwdZAAAtkUlEQVR4nO3deZQkR30n8G9ERmZ1V/f09By6UqLQLaETSSABEjpAiEMYs14bezEYMF6DbWB9YcMCb8H2W2wM5tkGg9cGs15jY2MD4hBGB0ggIRA6RgcCHSApJYWQNJrp6emrMiMj94+qFj3VlVd1V1VW9/fzXj+YzKzoX5eyqn4Vxy8AIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKiXohhB7AZ1Grjx2/duu3rSqnDs64TQtonnnh0axg25wYVGxEREdEgyWEHsBko5Z7iOHmJp0AURbfGsVkcVFxEREREg8bks8+EEFIpdYqU2Z3MQkjEcfTFJLF2QKERERERDRyTzz6TUrqO4xyXJEnmdUIAURRdb23OhRvA3eoZG/5vJCIiou7UsAPY6BzHmVTKPVsIgawE1FqLKGrePcDQhqozAT3B/IDzj4mIiDYBJp995jjuMY7jHJt1jRAC1sb3xHG8b1BxDUtaryeTUSIios2Bw+59JATgOM4xQkBmD6YLxHH8TS42IiIioo2OyWdfCamUc0qrolV69imEgDHRzXEcm8HFVl3s9SQiItq4mHz2kZSyppT7wrxyqkliEYbh9wcU1tBwoREREREx+ewjpdxDHMc9WWTknq35nvZRY8wDAwuMiIiIaEiYfPaR46inSynreddZm9xljNk9iJiGpWivJ4fciYiINjYmn32klDoDQGaJJUDA2vi+OI6WBhQWERER0dAw+ewTKaXjuu6LpZSZz3GSJIiicFeSV4V+E2CvJxER0cbH5LNPHEdtVco9Pf/KZCGKmt/tf0TDw4VGREREtIzJZ584jnMYILbkd2iKJ6Ioun8gQRERERENGZPPPnFd91QhhJd3XZLEjxsTbvidjfJwyJ2IiGhzYPLZB0IIoZT3IillbvIZhuH11m7c+Z4cciciIqKVmHz2geM4Y47jnCqyCnwCkFIiDMPLBxQWERER0dAx+ewDKZ0dQsjtBeZ72jBs3j6QoIaAtT2JiIioE5PPPlDKPUYpeVjeddbGNoqaTwwiJiIiIqIqYPK57gRc1z1PSpW7s1EYhl9IksQOIqqqYq8nERHR5sLkc505jnAdR52Yd52UEsaEX9qoteW50IiIiIi6YfK5zqR0JhxHNvJySiEEoij8zmCiIiIiIqoGtR6NTE5OPatWG7s4rxcvipq3zs3tv6LbVpKu6x1ar9cvldI9DEjqQogxISCsTRaFEPuXlha+sbg4f2OSYCDD1I7jTNbr9RcoNXaqEKgBGBcCKkkQWmtnm82lq5aWFr7XOWzuOK4vhDoJyH4u4jhGGIYP9/NvqDoOuRMREW0+a04+pZRifHzijWNjY2+2Nj0vTBIgjs3bAVzx06NCTExMXDwxMfVOKXGslOppaeWJarWxpcnJqVvm5vb/j4WFuZvWGneaWm3sqC1bpv9MKXWqlOJEIbp3Do+PT7zbmKnrZ2dn3tZsLt61fNx13VOVcnZm/Y5Wr2fzG9bG4TqHXwlVG3L3/UbZeBIA8wBmAdwP4PsAvgbga1oH8+sc3io9xJvlfVoH712vxkrEZgAsAJgD8DBaz+PNAK4H8B2tg4HPda7y89qN7zemAVwK4AIAJwM4EsAWAHW0ntv9AB5E6/78JoAvaR3M9DOmlDhH8p7IiXuP1sGOdfgdDwB4erdzWgdD+fLt+42LAVyZcvpLWgevGGQ8y7r891gAcITWwd51aAvA4J9z328cBOC/AHgOgFMBHI7Wa3gcrb9vH4AfofUa/k8AV2odLA0wvqG9J645+XQcpy6lPMFai7SeTyEEkiSBMeZ7SZIkQgjhebXDp6amP+15tfMBPPXYjDbGXNd73tat264VQvzS/Pz+LyOve7EEKaXaunX6XfX61LuTxCpAAEgy4sGY63ov3LnzoDvm5vb/wezszIeBJJHSOWH5700jhEAc28utTeL1ip/WlQAw2f7xAZwL4NcB7PX9xocBfEDroDnE+EaBAjDV/vEBnA3gF9vnHvX9xj8A+JDWwZ4hxVdZvt84HMB7ALwBQNpGFVvaPz6A5wL4NQCh7zc+CeCPtA4eHUSsJY3SPbHd9xvHaR3c22sDvt84BCmJ55CdnXHunIFFka8O4FcBfGjYgZTl+42jALwfwM8DcFIuW34NH4HWF8zfBLDb9xt/DuDDWgfRIGIdljXP+XQctU1KeXreddZGe6KoeZdS7tjWrdP/c8eOgx9yXe/8JElP8DolSQIpZX1qauvf1WrjuYt6ilLK3b5t20GX1etb3ttKPIFieW2CJIGcnNz6wa1bt73Hdb2DlVIn5f09QgiEYXhjkthK9RAO0ogOuW8D8EcAvuP7jcawgxlhhwH4nwB+7PuNVw07mCrx/cYrAdwJ4E1ITzzTeADeDOD7vt+4dJ1D67cq3hNrTcSqlMitlBXXwb7fOHJQgRTwW77fGKm1Kb7feDWAu9D6YpWWeKbZCeDPAFzX/hK6Ya35P6pS3hGO4+QWVE8SaM+rPXt6esdl9fqWP+n197USUOeQiYmpPxR5WwgV4Hm1Hdu3H/S5sbGxl/W68jxJLOr1yXdPT++4ynXdF+ddb601URTe39Mvq7iqDbn3yTMBXOP7jdxarpRpK4B/9f3G24cdSBX4fuM1AD4HYHqNTW0D8MUKJXFlVOme2KjJZ1bPJ1CtuI8C8PJhB1GU7zfeBODTAMbW2NTZAL7u+42D1x5VNa1p2F0IAc/zTm+NUqZrJ4xHbtky/RUpBdZaXShJEoyNea8dH6//xcLCfM87BLmut316evsXPc97XtZ81YKU63qnFOn1NCa+w1pTeh7LRlGhXs85AI+t+LeD1pvGduT3Oh0F4FO+33iJ1sGgEu7OeIsY1BBmZ2x1tBKJ3Hq3AD7g+417tQ6+0I/AChj68+r7jbMB/AOy30wTALvRmo9cB3BQxvUSwD/5fuM+rYNb1jPWEkb5ngDyk7Q8VUriAADtEZtDcy47B8C/DiCcot4K4IvDDiKP7zfOA/CRnMsMgCcBLKH1WpjOuPZ4AJ8A8DPrEV9JfX9PXFPyKaWjHEedW2SIWko5CeCAxLOz47J1rtjnuOM4Uin3IgA9JZ9CCGzZMvUHnlcrmHgKrAy3W6xFek6FELDW3GBMvFgq4BEwgr2el2kdvKbbiXav5tkA/huAV6H7h/wlAF4B4LK+RXig1HgroGts7Qn3zwLwarSGodyUx/+N7zeu1jrY38cY0wz1efX9hoNW4pn2fnw9gA8COOD58f3GBIALAfwBgPO7PM4F8Enfb5w5jAVeGO17AgCe6fuNWi/zu32/IQA8uw8xrVWRhLhqSfPFvt84SevgrvxLh6P9Gv4Y0l/Dl6M1d/XbKxcUtT9nfgHAe9Easej0ct9vXKp18JX1jThX398T1zTsLqX0lHIuKdNrKIRoL7gxD0ZRdG0YRle0f66Moui7SZKYIu3EscXYWP3dUsq0N65MW7ZM/1qtNvb2/NgFkiQxxoTXdcT6nTiOZ3oZ+Y8ic5u1MRcbVZjWwaNaB5dpHfwSWglm2n35hwMMa+RoHTyhdfBVrYPXorUw5icplx6G1gKbzegXAJyUcu6fAZyvdfCFziRM62C+/aF0Yfu6bk5Ha7VtZYzQPeGhNcWmF89Aa2FV1RTpzT3T9xs9fa720VuGHUCOnwdwSsq5D2odXKp18PXOleztz5m/AnARgLTqN1WYgrLu1pR8KqW2O457SNHrWwttmtfOz+//jT17dp/9+OP6wiee0C9u/1zyxBP6eXNzs7+YJMlCwRb3IW/MvwvHUROTk1veL4TM/fujKPre7OzMxY8//uj5nbHu27f3+QsLCx8FklW9uGmSxFpjwsp+g+u3Cg25F6Z18GUAH005/Vzfb1RxRWvlaB3cDOBXMi751UHFUjG/mXL8DgCvy+u1bE/7eD1a5Vq6qewH9wjcE732Alat93BZkbjGAJzW70BK+hXfb2wddhAZ0u7TOwG8I+/BWge3obU6vpvzN+L6gp6TTyEAz6udWiTpag0120f379/3c3v37r50ZmbPx6MofLzLpXZubt/nFhfnf09KmdMlKSClqLtu7Wll4pbSUVNT0+8RQm7Pvk4iippfmpnZfcn8/P5rsXo+QLK0tHDnzMzut+3bt/fCKApvTasJ+lTErefhEWOiDbfYaASH3Mv6ZMa53EVm1KJ1cCWAb6ecPq1dnmbTaC8oODfl9F9rHRQaCWqXZUn7gvR8329k1h4eporfE73O+3zOukaxDtpDw2cVvLxqyfMEhv9FpCvfb0wCeEHK6b/UOig6yvkfKccFNuBnzBp6PqVQynthxwY/q7TLCl29d+/uM2dnZz5vjMks0p0kwPz83OejKLonb+69Uu5hUspSpQxqtdoRY2Njv5EkNvVvb/fQ3jo7O/PmKApnsuNN7Pz83LXz8/MfTpIi8w+SHxgT7S4TM1XCHWhNwu6mam/UVffvKccFNt9z+QKkvw9/rmRbadc7SP9wrIqq3hMbqefzFHRf7NWt46CK8Ve17NLzkT7X84qU46toHdyB9EU7a138Vjlr6fkUrqt+KW/OpLUWi4vzf9NsLqXN61klisLH4zjek7f4KEmsjeNycyeV8i6Q0smciyOEwMLC/O83m01drFUBpZxDgST3+QxDe78xZlMWKB/FIfdl7aHNH6ecPmGQsWwAWauvjx1YFNWQtijlMa2DJ8s0pHXwGIAnSv6eqqjqPXGs7zdK7XTk+4060uf/DVNaQvn1EtcO0zEAXjbsILo4M+X4otZBULKttJwjbU74yOo5+XQcd1IpL7cIqjHmfmPC20oFJaVwHCdzWLzd9pxSqnAdLM+rHVqv1383+yqBMAzvajaXCm/hKaVwlfJenjfsniQJ4rh5Q9F2R8UmGHJf1m2qCACw4Hw5WbvGHDGwKKoh7UPlvh7bS3tuT+6xvUGp8j1RttfpWShfXHwQuiWUe9G9jNHx7e1dq+atww6gi7TX1oM9tJVW3qjU9MJR0HPy6XneCfnTPQWsTR4zJk77Nt5VkiQyDJtXy5z1QEq5U0VXuwshUK9PvMJ1vdOySyIlS3Nzs2+NonC2aLxKqa1KOccVuHQuisKbi7ZLlbMv5fj0IIPYALJeWxMDi6Ia0j5U0u61PGnPbdU/vKp8T5RNPqvYawh0/ztuA7Cry3GRcv2wvcj3G+u2u+E6OTLleMGR0wOkTUss1fs+CtaSfF6QN+QuBJAk5kFr48x5np2SJIkB2AIF220URYV6CKSUynVr/zVvz3Vr41uazaXvlonXcdThACYKlPncG4Yba2ejor2eozzkvkJaKYzxgUYx+rJq3NYGFkU1pBX8TptfnCetJmZeYfFhq9I90fnBVjaZ7Lx+GDVWD9BeFNOtl31X+2dU5n0KVK96Q9pK9IJVew6QNiVvw33G9Jx8um7t5/O31ExgjPmWtbbUvEwhhHBd97y89o2JFowJC+0UJKUz5bru+XltRlF0YxxnL4rq5Djus6R06nlzVI2JHzcmKtU2VUraUBprtpaTlUxsttdH2m4/UY/tpX1BKrKr0DBV6Z64o+Pfa+357HkXvnX0LHT/vN+ldTALoFunSBWTTwB4ne83qlRDtVtxeCD7C1WatNdv3o57I6en5FMpVXNd76i864wxM1EU3li2fcdR465by5xP2ipUH33XWpv2H+sAtdrYOY7j5O63GkXhN4vGCQBSSul57oVSyszdolrbai59tdf940fZBun1BNKH/4a1A8uoyir7U3i6ywax1j2gi6p6z0mV7onrOv69w/cbxxR5oO83fKyeo9rZ3jCkJZLL6zF2lXjMoHV+aE6iWhtSpL2GC+Umm1VPyWertmYymXVNeyejxTg2ZVd7wXU9H0gyv6m3kk/742LJnHBqtdrP5l1qbbKn2WyWSpaldOpSqtz5nq26oaZw2YVRsIkWGi1L+0L00ECjGH1Zq5fL7ic86gb1xazqXwCrdE98q8uxoolYt/qe3dobtG7xRwCWNzy5tcv5nb7fOLp/IRV2dZdjv9XewrQKNlyv5CD02PPpnoUC39jj2Dwcx3GhYfGVXNc9A61vN5mSJN4nhMhNgFxXHeQ47kXZNUkFjGneH0VhqTc6x3F2CCF2FkmCw7CZtgMJVZzvNzy0tszr5geDjGUDOC/j3J0Di4KqpEr3xFqSz27XVaHns9vUgbu0DpZ753alPK4KvZ8f6XLsOAAvGXQgKaqSBI+UzKHiNGNjtfOTJDtxtdYiiszX4zgu3fXsebXz83sprY1j+0CS5E/m9rz6RUqpo7MSxCSxdmmp+Rlr40I7iixzHPckpVSBklPx7iiKZsq0vRFsoCH3i5E+L+2aAcYx0tpFon8545JSZdlo9FXtntA60L7feAAHrmLuNfm8v93eeoTWE99vHI7uozYrn9ddKQ8/B8C/rHdMJX0JrbJFndsYvw3AVwcfTv9oHbwGwGuGHccglO75dBxHKaUKlFmCMabc/MkV7R+X3b5Aktgwjs0P8hb5SOmoWm3sTUKIzETbWrtgTHhNmVjbC6POllJm9gILIRBFzS8U2wFpNGymIff2tnTvSTltAHxlgOGMut8GcHzKue9qHZQqy0Ybwm+jevdEZ+/nM9ujH6lStq+s6pA7sCLh1Dp4GN03KBh6z6fWgQXwsS6nXuz7jbT7hiqudPLput4OwDky6xohBJLEGmOKlUHqbF9KJ3MxU6uEk7XGxA/nt+ceXKu5J+eVWAKSBWNMqbl7UkrXcZzcm7813zPalIuNRl17t5J/RPpezZdpHfRSz21T8f2G4/uN3wHwgYzLPj2oeGj4Kn5PdA6V1wCcnvOYk7F6ulhVh9yB1T3K3XqYz8hLugfk7wEsdRyrYtklKqj0sLtS6mgh8PS8RCqO7SPWxo+Wbd9x1FEAjspvP3nMWpO7Zafr1k4HZO5uSXFs7rfWlpqfKqWclNLJHM5fFobNbhO6R9JGre3Z7rkYB3AIgBMBXADgtUivkWiQ3iO6abUXAowBOBituVnnoTWsmrWo5GEAn+p7cDQUI3hPpM37/F7GY7r1Eo5Ez+eKf1/ccWw56c76u/tO6+BJ3298BsDrO0693vcb79I6YMWREdND8umdLIRUWYt3kiRBFEXXxnG54vKt9msnFWnfmOiaOI5zCzF7nvcCKYXMnu+ZwBhzpbXl5qcq5R7uus5prS9g6e0bY+aMCQvvbU8D88u+38iaa5bnf2kdDHKxUeF4tQ4Gnfiv9bl8yxA/QIrG/j6tg/f2OZaNZJTviR8C2I0DS0Cdg+6LX1aeX2m31sEP1zuwMtrzaZ/V5dRDWgd7Oo6ldZDkJd2D8hGsTj63AHgdsv+7UHl9/6wpNezeqmnpnZo1H1O0T8ZxdJ21ttQ4sxBSep57St58TwCIoug6a7O7HB1Hua5bS1uh/FS8SZLYKIpuKDssrpQ6La+4vJQScRxfZW3Sa9HokTRqvZ49+CSA9w87iA3AAvgNrYPLhh0IVcbQ7wmtgwTAtzsO5xWb70w+r1+/iHp2ErpXjuk2xL4rpY2hz/sEAK2DmwF8p8upt1So7BIVVCr5dBxVl1I8q8jORnEc34O81UAdlFLjUsqzsudnttq3Nr4XyA7Edd0dUsrj83LKJEnCOI5/VCZWKaV0HHVcfr4qYEx0ddldnqpqMy00ShEBeI/WwRvbH1DUu9sAXKp18PFhB0KVUaV7onPI/Djfb3Tdzcb3G1uwevvKURpyB4C70X1Xnkokn23dejhPAHDJoAOhtSmbfE5Lqc7OHsIG4jjebUz0QNlgHEdNO47znPz27W5jotw90pVyG0LgmKwcuNWeCYyJSs1PlVJ4Ujp5E9ABAFEU3pok5XqBqXJiAJ8FcJbWwZ8MO5gN4MsAztA6+M9hB0KVUbV7onOxkEB67+ezsfrztAqLjfJ2NnqK1kGM1VuLAsCxaUn3EHwW3TcdeNugA6G1KTXn03Xdp0vpqOxOvATGRNdZa54sG4zrug0pHS+v/TgOb7A23p3XnlLuiVJKaTMrHCWI4/Aqa8vNT5VS7VDKPS9vvqe1sYmi6MEybY+6ERpyn0P3N7IYrf2kd6PVG/A9AF+tQBmgtHirIC22w9F9Q4pnVqjnuOjz2jlHjrKN8j0BADcDWACwcre9swF8rcu1nUneAoBb+hRXGWnJ8q6M452PWU66u/3dA6V1EPp+4+8AvLvj1Et9v3Gs1kHpCjvUVd8/awonn0JI4breGUWutTa+zdqk1OIdIYRQSp1ZoH4orLW35e3pLqUjXdc9rcjmA8bYW5Ps7Y9WUco90nGcna1pAN2vae8/f2Mcm5kybVfVBhxyv6xd1HdUVDnerrH5fuNvAfx6l+uP8P3GKVoHVdjRqMrP6ygb5XsCWgeR7zduBHDhisNpPYmdx7+rdTDUef7tMnGndDk1ByBtmtmulOPnoALJZ9vHAbwDB+YvAsBvAfidoUS08fT9PbHwsLuU0lHKfWHeNE4hgDg299rs7saU9r0X5M0nFQIwJronr33HkeOOI88tUN8TcWzuTcqtNhKO4xwvcjJlIQSsTW6KY7NQom2ijeTyjHNV2R6PBmuU7onOofOiyWcVhtzPAuB0OX57Rg9z1or3StA6eATAF7qceoPvN3K35aZqKJF8CtdxnIuzcz4Ba+MFY8ztpQOR0lVK5bSPwu1LqbZIqc7M69C01j5mTHRPyViF47jnAa3FT2mSBAjD8I6yifgoG6EhdxqMqwCkjVK8dJCBUGWM0j3RuWhop+83jl55wPcbDayuBTxqi42W3Q503bK6MslnW7eFR1sB/MqgA6HeFE4+lfIOVUrlfKtIEEXx7cZEj5QNRCnvEKXUVN51URTfYYzJ3dnI87wjHcfJ3JmhXS/0hjiOZ0qECsdxJlzXvSCv57O1y1P4/TJtV9UGHHKnAdA6mAeQts3ueeyp2HxG7J64Aa054Ct1zonsTMzi9uOGrXTyqXWwAODeLqd2+H7jmPUIaj1oHVyL7oujWHZpRBSe8+l5tdz5nq1h5vjH1trc4u9d2n9mkfaTxPzY2uzi8u0915+dN5DempMZ32WtbZaJVUrnMMeRh+e1bW3yoDHmx2XaJtqALsfqnVMAwAPwQgCs8bn5jMQ9oXWw3/cbtwNY+fl3DoDPdPx7pdu0Dkp/BvZB0W01O92KVvmiTucgfa7oMHwUrfmfKz0D3e+rkeD7jWegtcPeKloH1ww2mv4qlHwKIeC67kuLjB7HcXyPtbbURGshBJRyX1akfWPsffmLjaRUSr0kb8i9tROTubuHxUbHtnZhyusMjB+IorD0qv+q2ajbadLAXA7gL1LOvRQVSTRooEbpnvgWViefKz2ny/VD5fuNQwE0Uk7/q+83skrK7Eg5fg6Af15TYOvrnwD8KYDpjuNvHXwo6+ZdaG07282G+nwtNOwuhJSuW3tlXrJlrV2KoujGkot32jsb1X62SPvGmO/ktS+l9BzHvTB/f/h4xhhzW/mdjbzzkZO4JwlgjLk7jmNTqnGiDUbr4G6k95hUbY4fDcCI3ROdi4fO8P2GCwC+31AAzsy5fhiy5mgeCeCYjJ/pHtocuPb0jU91OXXpgEOhHhRKPl3XnVbK2Zl3nTHmkTiO7iobhOu6047jHFyg/SCKmt3meXS05x2qlFvPu86Y+IfWRg8VjRMAHMfxXFe9QMrsp04I2KWlZtq8pg2HvZ6U46spxxu+3+jcGWYzGdRc6irO2R6Ve6KzJ3MMwGnt/38agPGO81VIPvO2Au3FGb7fyFxHMQQfxep7u9TmOetgQ+xeOGiF/iN5Xu3kvGvae6TvjuO49DCz59VOyqvv2Z7v+UAcm9zi8o7jnZ43hN9aLBQ/HMfZ80dXt+1scxx1RIFLl4yJbi7TdhVxoRGtk6zyOlXr6RqkUvPN12BpQL+njJG4J7QOfoLVvbTndPzvsvva1w9bP3opPQDP7EO7PWsXlR92/dFBvIY33OdwwZ5PdUmR+ZjWmnutjUvXtHRdN7fEEiAQRdF3rbW5b6JKqXOLTOO0NtFJUm5+quOoRpIk4/lD9WIuipqlelWJNrBvoPu+0UD1ajsOUtpz0mvvTbe6jlm/Z5hG6Z5Iq/dZufqe7dXez+5T85Uaem/rVnZpkPanHHd7aKuWcryKXx7XJPcNrrUYaOylBeZjmjCMrilb07LVfu1l+e3HS2EYXl5gvqdwHHlB3u9tlVkyt1hbbsKn63pnK6Wm866LovB+Y8ygejWGikPulEfrYAmtZKOb832/MTHIeCokbcvWXssNpT3u8R7b65sRuyc6h97Tks+hLzYCcCKAtLKFO7UORN4PgPenPL6KyedXMdxV+Gk93Z3TMYpISz433EY1ucmnUu6EUnnzMVvF5eM4uqlsAEqpCaVUZvtCCBgT3dRs5s/3lFLWpRQH59fgTEJr4x+UibW1C5N6fpGdjaKo+e9l2q4iDrnTOksbZvUAvGCQgVRIWs3i9U4+qzoKMyr3RGeP5vG+3zgSq0sSDb3nE+kJ4iNaB0WnxaVt5FK55FPrwAL42BBDCFKOb++hrbS1Kn3dZ30YcpNPz/OOArAt65p2LjYfx6Z0cXnX9Y4GkrTSDgAAKSWiKLy6yJC+EHI8SUTuEJMQciGOTak3ZCmdCSHU0/P6SqWUCMPw2jJtE20CIzHHb8DuTjn+tB7be3rK8R/22F6/jcQ90V6dv7L3eHkv8ZU9EY9rHZTaLa9P0hYb7SrRRlpHz7G+38j8vB6ST2J4vYNpG8kUWRvSqXOnrGW5G+uMmtzk03W9s1DgW7gx8b3GmH1lA3Bd78y89lvbVEZfRbFJt2NCIHdOZpIk+6Moyl28tJJSzkFSikPywmhvq5n2oTISWNuT1pvWwf1IT4Iqk2gMWNpe2kf7fmOsTEO+36ijVUanm0oufhyxe+L6jn+/sePfVej1BHrbVrPT3UjfArUfK+nXROtgL4ZXg3RXyvGn9TB15LCU4xtip8SVcpNPx6k9t8A2koii6D+tTUot3gEgPK/2wrz24zhaCMOlQvvFCyHrruvl9hpEUfT9ODal4lXKPVUpdVTedcaEj8RxVIUdLoiqJq2n60jfb5w40EiqIa0cmwTwvJJtnYf0QtRVHokZlXuiM7nsHBEcevLZ/sJyasrpvJ2NnqJ1YJD+paByQ+9tfz2k33tNyvFSr2HfbxyH9KH6tC+pIysz+VRK1TxP5iZbSQJrTHRT2WoASrlTUqrMN5fWkLu5LG9Xo5+2qbYJITL/LikljGmWKs8ghBBKuWfm1fdsx/uZJNl4pRE6sdeTejASw6yD0h7OvS/l9JtKNvfrKcdv1zp4oGRbgzQq90TeYqIqLDY6E+mrrHeVbGtk5n0CgNbB7RjCFwCtg8cA3JJy+jUlmnpxxrmrS7QzEnKST3cnIJ6RdU2r19IuWVt+D3PPc0+QMr399v7ottlc/Iy1tlAhV6VU2pynA9qNY5M2SbgrKaUnpTomv20JY8KrATuyyScXGlEffQvppUmqVl5nUP4x5fjP+X6jUPLVvu6VKac/2UtQAzQq98StAOZTzs2jfHLXD2mJ4RzSv+SkSZv3Wblh9xWGVXbpUynHf9n3G2flPdj3G9MA3pFy+iatA91jXJWVl3weJaU8vMA2lfcZEz1a6hdLxxsbm3irEGIyq/1ms3nFwsL81UV7VT3Puyiv2pO1FkI4afvepsW7xXHkCQXmkiIMm3eU3LGTaFPQOgiR/i3+gva8xc3m4+i+WEIB+KzvN16Z9WDfb7wcwGfRvcbnHlQ8+RyVe6I9FP2dlNM3tM8PW1ryeYfWQdlPpbTkc3t7iLiK/gPAMBK1/4vuZdMcAF/2/cYL0x7o+40ptPapPzzlkr9de3jVk7k/uVLeSUJImVWw3doEYRh9vUjx95Xq9YlT6vWJV2cliq1EbvEjcWzSvm0eQAghWomlQFaSmCQJlFKdJTIyua57pOu6p7amVKW3HcfRY8aYPWXaHkUcch+Kn/X9Rtnei7/SOvirvkTTu8vRvZeuBuAiAF8ZaDRDpnXwhO833gPgQ11OTwD4vO837gRwJVq9V/NolWQ5GsDFyN515ve1DtJ6FatkVO6J6wB0SySGPt+zbT1Wui/LKm14DoB7e2izr7QOjO83/g+A9w749876fuOdAP6+y+lDAVzVfg1/Da2V6zMApgGcjtZ9P53S9D1IHxnpp75/1qQmn1I6juuq07MfLiBEgjiObipTXF5KqWq1sdcD6XMzW0Pj8UNhGBZepZkkSdJsht+u1yffnJV8tudtLgohRF7R+lYsgOM4JwDCy0o8pZRoNqMris5PrSIOuVfaJMrXf+yl1ly/5c3xq0qiMUh/iVaS9fKU86e0f8r4tNbBP6wpqsEZlXsiLckcevLp+42DAKSt0dhVtj2tg4d9v7EX3UstnoNWb10V/S2Ad6G3HYZ6pnXwCd9vXIj0eZ5lX8MRgDe2RwYGre+fNanJn1LOuJTqudm5WdLeocg72XFUWmX+VbZsmXpjrVZ7a840TruwMP+xMFwqVVxVKVUvsBsTPG/sja5bS6updQDHUXXXrb0ofSHpMoE4NtdbG1dh+IWokrQOHkH6YoYqLTAZGK2DGMCrsH77VP87gDesU1t9N0L3xA0AOt/fs4bjBylrIVDhle4d0no/K7noCAC0Dn6C1vD7MPwaWq+9tTIA3qB1MPQvNf2SmnxKqbYp5ZxaZI5jvT75zq1bt/3d+Hj95LxfODk5dfH4+OT/zkvkrI0fm5+f/YsiPZMHPs6KIg+RUk6OjY2/Pqv3VUqnNjk5dcGWLdv+Zmys/rr8eacJwjC8rWTII4dD7rQO0nq6jvb9xvEDjaQitA4WAbwMwHvQe8Hs/QDeDuBVWgdlS98NW+XvCa2DbguLbm0fH7a0IXeL7CH0LGmPO933G4U7nIZgKAuPtA6aAH4RwDvR+2v4IQAv0Tr49LoFVkGpiZfrekdJKTPnhC5LEouxsfprp6e337Rt286/3LJl+lVKeQdLKWpCwBFCjtXrk+fu2HHQh6emtl0ppczsnjUmntu/f/a/x3Fcem/0KAq/KYQsMAUgkRMTE++ent75Ac+rHSkElBBCOY4zNTGx5aJt23a+e9u2nf+xdeu2a+r1/MSzPU1gjzHhyO5EwCF3GqBRKa8zUFoHVuvgTwAcA+CPARTdAviHAP4IwLFaBx/sYXFJFYzKPdFZUqkqvVNpvZH3aB30mgilJZ8egDN6bLPvtA6ux5BqY7Zfw3+K1tarf4zi+87fDOB3AJygdbDhSit16tqDJYQU27fv/L3x8fqfl5jK2X5sa7GPMeZBIZJ9SSKaQiQ1KdWJUkovr1fQcRzs37//ffv2Pfm+sr2eADA2Nva07dsP+jEgVbEV8gLWxo9bax8CYAGx1XHk0cuJd9EQWvvPm2/s2fP4z0RRVIVvwaUVST7Z60k0WL7fOAStwuFHAZhCa7HRAlq9nA+gVcfzJ0MLkIgy+X7jMLQWFzXQeg2PofUankUrOb1D66DUjoujrmvPppTCcRz5siKJV+fK8uX/36q3uTJPSXITOcdxsLS0cPXc3MyHe0k8AaDZbD60tLT0L+Pj9dcWayGBlPJgKZ2Dl/8NFE86l7Vqksa74jh///kqYq8nUTW1i1iXmvtORNWhdfAogFLlKDe6rsPuUjqeUt5F+fM97UIUhfcDSUqZpWTFTzYhBMIwunl2dva1vewR/9OYEoTh0r+Vz11XxymEQN7Wnyt/rzHR960d3eLyRERERP3WNfn0PO8Ix+lWr3glgTA0t+zbN3PpwsL8e4smaV1bEgJh2Lxu794nXtpsLq7528HS0uIVxoRfydllMycmiTCMvjc3t/9349juyd/fPlkKw6jQ/vOjikPuREREtFZdszPX9Z6T13MoBGBt/KMwbN49OzvzocXFhQ/n7XveNQDpoNlc/Ke9e5+8NAyb3XYIKM0YE+7bN/MGY8JdvSTFUkqE4cL/m5nZ/aLFxfnPA1ZmPR2t35EExoSltxitAg65ExER0aCsyhbbdTt/pshCI2vNvUmSWGutmZl58vf279/3llaB9ayET+Cn55OF2dm9r96zZ/frjYlme/sTums2l57Ys2f3JYuLi5cBKDB8LtrzNu2jMzNPXvLkk7tfH0XhPs+rPVtKNb3cRtqPtXg8iqK96/k3EBEREW00qxYcCSGk53mvzHugtWYhiqLrludJWmuTffv2frTZXPrm1NTWvwZkw3GcpwvR6g5t5ajJHiB+2Fo82Wwu/tvc3OwnbE6l+bWIovCJPXse/7mJickXT0xseQcgD5VS+FLKyeVk1FobxrF9IEniR8Nw6Z9nZ/d9IkmSp2KSUm43xlyR9XukBJaWmldYG5crDTBCOORORERE62FVQlGrjR9y0EGHamvjzDH0KIp+tG/fngvDsNm1rqVS7o5abewMpdwTgSQ2xtwbRVEQReEDSTKc7Scdx5nyvLFjXVc9Qwh1qBDJfBg272g2m3fEsVnXntdRUXTIncknERERrYdVPZ+eVzsNSDITz1Z5JbvH2vjJtGuMiZ40JroKwFXrEOe6iON4dnFx/pbFRdwy7FiIiIiINqNVSabneS/Lm++ZJAniOL4jjuOUEks0CtjrSURERIN2QPIppRCe552b9yBrbWhMeGWvheCJiIiIaHM6IPlUytsqxPJOP+mSJAmjKErb85U2EPZ6EhER0Xo6IPl0XfcoIDko6wHtmpb74zjmVlEjjLU9iYiIaBg6ks/aOYCo5z3ImOi2OO59C0wiIiIi2pyeSj6FEMJ1vWfmFWO31tooir7Wz/qcVA0cciciIqL19lTy6TjumJTOsctF47tZTkyNMbf2PzTqFw65ExER0bA8lXwqpXZKKU7Ke4C1diGOzYP9DYuIiIiINqKVyeeRUsrDsqonJQkQx9H3jYkeG0h0tO5Y25OIiIiG6ank0/O8k4XI3NgIQAJjoquttc0+x0VEREREG5AEAMdxlFLuWdk14wVayWd8J5Bkb4FEI429nkRERNQv7eRTjTuOc372YiMgSWDjOP4R9zUaTVxoRERERMO23PO5VUrn+LzdMuM4vi+Oox8NJDIiIiIi2nAUALhu7QQpJeI4vXRnkiQwJroxjuO5gUVH66pzOL1bTyiH3ImIiKiflJRCuK57bt5QuhACcRzfa62NBhMa9VuRZJSIiIhoPUkhpHQc9xVJzhoiaxMYY+5M8i6kkcVeTyIiIuo36Thq3HXdM/Lne5pHjInuHFBcRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERt/x/hi3G8aNM23wAAAABJRU5ErkJggg==";
 const pdfPal = (light) => light
   ? { bg: [255, 255, 255], text: [28, 28, 30], muted: [112, 112, 118], hair: [222, 222, 224], logo: PD_LOGO_DARK_B64 }
@@ -3435,10 +3436,10 @@ function VoiceSplitBuilder({ currentDays, onApply, aiPlatform }) {
     <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 12, padding: 14 }}>
       <div className="flex items-center gap-3">
         <button onClick={SR ? toggle : undefined} aria-label={listening ? "Stop recording" : "Record your split"} disabled={!SR}
-          style={{ width: 52, height: 52, borderRadius: 99, flexShrink: 0, border: "none", cursor: SR ? "pointer" : "default", background: listening ? "#fff" : RED,
+          style={{ width: 52, height: 52, borderRadius: 99, flexShrink: 0, border: "none", cursor: SR ? "pointer" : "default", background: listening ? "#fff" : SATIN,
             display: "flex", alignItems: "center", justifyContent: "center", opacity: SR ? 1 : 0.4,
             boxShadow: listening ? "0 0 0 6px rgba(226,4,41,0.35), 0 0 0 12px rgba(226,4,41,0.15)" : "0 4px 14px rgba(226,4,41,0.4)", transition: "box-shadow .3s ease" }}>
-          {listening ? <span style={{ width: 16, height: 16, borderRadius: 3, background: RED }} /> : <Mic size={22} color="#fff" />}
+          {listening ? <span style={{ width: 16, height: 16, borderRadius: 3, background: SATIN }} /> : <Mic size={22} color="#fff" />}
         </button>
         <div style={{ minWidth: 0 }}>
           <div style={{ ...fontDisplay, color: PAPER, fontSize: 14, letterSpacing: "0.08em" }} className="uppercase">{listening ? "Listening… tap to stop" : "Talk through your split"}</div>
@@ -3725,7 +3726,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
                           </span>
                           {target && (
                             <button onClick={() => setLogDk(target.k)} className="uppercase"
-                              style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", color: "#fff", background: RED, border: "none", borderRadius: 99, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}>
+                              style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", color: "#fff", background: SATIN, border: "none", borderRadius: 99, padding: "6px 10px", cursor: "pointer", flexShrink: 0 }}>
                               Log {target.i === 0 ? "today" : target.d.toLocaleDateString("en-US", { weekday: "short", month: "numeric", day: "numeric" })}
                             </button>
                           )}
@@ -3858,7 +3859,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
               const on = (m === "White") === splitPdfLight;
               return (
                 <button key={m} onClick={() => setSplitPdfLight(m === "White")} className="uppercase"
-                  style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? RED : "transparent", color: on ? "#fff" : MUTED }}>
+                  style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? SATIN : "transparent", color: on ? "#fff" : MUTED }}>
                   {m}
                 </button>
               );
@@ -4261,7 +4262,7 @@ Format: start with a 2-sentence overview including a daily calorie and protein t
                 const on = (m === "White") === dietPdfLight;
                 return (
                   <button key={m} onClick={() => setDietPdfLight(m === "White")} className="uppercase"
-                    style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? RED : "transparent", color: on ? "#fff" : MUTED }}>
+                    style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? SATIN : "transparent", color: on ? "#fff" : MUTED }}>
                     {m}
                   </button>
                 );
@@ -4534,13 +4535,13 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
         <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
           {[["list", "Track"], ["calendar", "Calendar"], ["photos", "Photos"]].map(([id, lab]) => (
             <button key={id} onClick={() => setView(id)} className="uppercase"
-              style={{ ...fontDisplay, fontSize: 10.5, letterSpacing: "0.12em", padding: "8px 14px", border: "none", cursor: "pointer", background: view === id ? RED : "transparent", color: view === id ? "#fff" : MUTED }}>
+              style={{ ...fontDisplay, fontSize: 10.5, letterSpacing: "0.12em", padding: "8px 14px", border: "none", cursor: "pointer", background: view === id ? SATIN : "transparent", color: view === id ? "#fff" : MUTED }}>
               {lab}
             </button>
           ))}
         </div>
         <button onClick={() => setShowAdd(true)} aria-label="Add a commitment" title="Add a commitment"
-          style={{ background: RED, border: "none", borderRadius: 99, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, boxShadow: "0 3px 10px rgba(217,4,41,0.35)" }}>
+          style={{ background: SATIN, border: "none", borderRadius: 99, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, boxShadow: "0 3px 10px rgba(232,64,47,0.35)" }}>
           <Plus size={18} color="#fff" strokeWidth={2.5} />
         </button>
       </div>
@@ -4671,7 +4672,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
                   <button onClick={() => toggle(c.id)}
                     style={{
                       width: 26, height: 26, borderRadius: 8, flexShrink: 0,
-                      background: done ? RED : "transparent", border: `2px solid ${done ? RED : MUTED}`,
+                      background: done ? SATIN : "transparent", border: `2px solid ${done ? RED : MUTED}`,
                       cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                     }}>
                     {done && <Check size={14} color={PAPER} />}
@@ -4714,7 +4715,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
               <div style={{ paddingLeft: 38, marginTop: 10 }}>
                 <button onClick={() => setCommitments(commitments.map((x) => x.id === c.id ? { ...x, cal: { start: "09:00", mins: "90", color: "red", ...(x.cal || {}), on: !x.cal?.on } } : x))}
                   className="flex items-center gap-2" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-                  <div style={{ width: 36, height: 20, borderRadius: 99, position: "relative", transition: "background .15s", background: c.cal?.on ? RED : SURFACE2, border: `1px solid ${c.cal?.on ? RED : LINE}` }}>
+                  <div style={{ width: 36, height: 20, borderRadius: 99, position: "relative", transition: "background .15s", background: c.cal?.on ? SATIN : SURFACE2, border: `1px solid ${c.cal?.on ? RED : LINE}` }}>
                     <div style={{ width: 14, height: 14, borderRadius: 99, background: PAPER, position: "absolute", top: 2, left: c.cal?.on ? 18 : 2, transition: "left .15s" }} />
                   </div>
                   <CalendarDays size={13} color={c.cal?.on ? RED : MUTED} />
@@ -4766,7 +4767,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
                   style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                   <div style={{
                     width: 36, height: 20, borderRadius: 99, position: "relative", transition: "background .15s",
-                    background: rOn ? RED : SURFACE2, border: `1px solid ${rOn ? RED : LINE}`,
+                    background: rOn ? SATIN : SURFACE2, border: `1px solid ${rOn ? RED : LINE}`,
                   }}>
                     <div style={{
                       width: 14, height: 14, borderRadius: 99, background: PAPER, position: "absolute", top: 2,
@@ -4972,10 +4973,10 @@ function ChatsPane({ profile, chats, setChats, registered }) {
           const on = picked.includes(n);
           return (
             <button key={n} onClick={() => setPicked(on ? picked.filter((x) => x !== n) : [...picked, n])}
-              className="flex items-center gap-3 w-full" style={{ background: on ? "rgba(217,4,41,0.1)" : "none", border: "none", borderRadius: 12, padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
+              className="flex items-center gap-3 w-full" style={{ background: on ? "rgba(232,64,47,0.1)" : "none", border: "none", borderRadius: 12, padding: "8px 10px", cursor: "pointer", textAlign: "left" }}>
               <ChatAvatar name={n} size={34} />
               <span style={{ ...fontBody, color: PAPER, fontSize: 13.5, flex: 1 }}>{n}</span>
-              <span style={{ width: 20, height: 20, borderRadius: 99, border: `1.5px solid ${on ? RED : LINE}`, background: on ? RED : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ width: 20, height: 20, borderRadius: 99, border: `1.5px solid ${on ? RED : LINE}`, background: on ? SATIN : "transparent", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 {on && <Check size={12} color="#fff" strokeWidth={3} />}
               </span>
             </button>
@@ -5036,7 +5037,7 @@ function ChatsPane({ profile, chats, setChats, registered }) {
               <div style={{ maxWidth: "78%", position: "relative" }}>
                 {!mine && <div style={{ ...fontBody, color: MUTED, fontSize: 10, margin: "0 0 2px 10px" }}>{m.from}</div>}
                 <button onClick={(e) => { e.stopPropagation(); setReactFor(reactFor === m.id ? null : m.id); }}
-                  style={{ display: "block", textAlign: "left", width: "100%", background: mine ? RED : SURFACE2, color: mine ? "#fff" : PAPER, border: "none", borderRadius: 18, padding: m.photo ? 4 : "9px 13px", cursor: "pointer" }}>
+                  style={{ display: "block", textAlign: "left", width: "100%", background: mine ? SATIN : SURFACE2, color: mine ? "#fff" : PAPER, border: "none", borderRadius: 18, padding: m.photo ? 4 : "9px 13px", cursor: "pointer" }}>
                   {m.photo && (m.video
                     ? <video src={m.photo} controls playsInline style={{ maxWidth: "100%", borderRadius: 15, display: "block" }} />
                     : <img src={m.photo} alt="attachment" style={{ maxWidth: "100%", borderRadius: 15, display: "block" }} />)}
@@ -5070,7 +5071,7 @@ function ChatsPane({ profile, chats, setChats, registered }) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) { sendMsg({ text: draft.trim() }); setDraft(""); } }} />
         <button onClick={() => { if (draft.trim()) { sendMsg({ text: draft.trim() }); setDraft(""); } }} aria-label="Send"
-          style={{ background: draft.trim() ? RED : SURFACE2, border: "none", borderRadius: 99, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, transition: "background .15s" }}>
+          style={{ background: draft.trim() ? SATIN : SURFACE2, border: "none", borderRadius: 99, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, transition: "background .15s" }}>
           <Send size={15} color={draft.trim() ? "#fff" : MUTED} style={{ marginLeft: -2, marginTop: 1 }} />
         </button>
       </div>
@@ -5080,14 +5081,14 @@ function ChatsPane({ profile, chats, setChats, registered }) {
   /* ---- chat list ---- */
   return (
     <div className="space-y-4">
-      <div style={{ background: "rgba(217,4,41,0.08)", border: `1px dashed rgba(217,4,41,0.4)`, borderRadius: 12, padding: "9px 12px", ...fontBody, color: MUTED, fontSize: 11, lineHeight: 1.5 }}>
+      <div style={{ background: "rgba(232,64,47,0.08)", border: `1px dashed rgba(232,64,47,0.4)`, borderRadius: 12, padding: "9px 12px", ...fontBody, color: MUTED, fontSize: 11, lineHeight: 1.5 }}>
         Heads up: until accounts launch, messages save on this device only — the other person sees them when real accounts arrive. The full experience is ready and waiting.
       </div>
       <Card style={{ padding: 14 }}>
         <div className="flex items-center justify-between">
           <Eyebrow>Messages</Eyebrow>
           <button onClick={() => setComposeOpen(true)} aria-label="New message" title="New message"
-            style={{ background: RED, border: "none", borderRadius: 99, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 3px 10px rgba(217,4,41,0.35)" }}>
+            style={{ background: SATIN, border: "none", borderRadius: 99, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 3px 10px rgba(232,64,47,0.35)" }}>
             <Pencil size={14} color="#fff" />
           </button>
         </div>
@@ -5156,7 +5157,7 @@ function GroupsTab({ profile, posts, setPosts, interests, setInterests, chats, s
       <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden", width: "fit-content" }}>
         {[["feed", "Feed"], ["chats", "Chats"]].map(([id, lab]) => (
           <button key={id} onClick={() => setGview(id)} className="uppercase"
-            style={{ ...fontDisplay, fontSize: 10.5, letterSpacing: "0.12em", padding: "8px 18px", border: "none", cursor: "pointer", background: gview === id ? RED : "transparent", color: gview === id ? "#fff" : MUTED }}>
+            style={{ ...fontDisplay, fontSize: 10.5, letterSpacing: "0.12em", padding: "8px 18px", border: "none", cursor: "pointer", background: gview === id ? SATIN : "transparent", color: gview === id ? "#fff" : MUTED }}>
             {lab}
           </button>
         ))}
@@ -5180,7 +5181,7 @@ function GroupsTab({ profile, posts, setPosts, interests, setInterests, chats, s
             const on = activeTopics.includes(k);
             return (
               <button key={k} onClick={() => toggleTopic(k)}
-                style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 99, cursor: "pointer", background: on ? RED : "transparent", color: on ? PAPER : MUTED, border: `1px solid ${on ? RED : LINE}` }} className="uppercase">
+                style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 99, cursor: "pointer", background: on ? SATIN : "transparent", color: on ? PAPER : MUTED, border: `1px solid ${on ? RED : LINE}` }} className="uppercase">
                 {k}
               </button>
             );
@@ -5339,7 +5340,7 @@ Answer questions and give recommendations tied to their goals. Be direct, encour
           <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
             <div style={{
               maxWidth: "85%", padding: "10px 14px", borderRadius: 14,
-              background: m.role === "user" ? RED : SURFACE,
+              background: m.role === "user" ? SATIN : SURFACE,
               border: m.role === "user" ? "none" : `1px solid ${LINE}`,
               ...fontBody, color: PAPER, fontSize: 14, lineHeight: 1.55, whiteSpace: "pre-wrap",
             }}>
@@ -5529,7 +5530,7 @@ function LoginGate({ onLogin, onPin, onSite }) {
         <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, overflow: "hidden", marginTop: 22 }}>
           <div className="flex gap-1" style={{ padding: "10px 12px 0" }}>
             {PREVIEW_FRAMES.map((_, j) => (
-              <div key={j} style={{ flex: 1, height: 3, borderRadius: 99, background: j <= i ? RED : LINE, transition: "background .3s" }} />
+              <div key={j} style={{ flex: 1, height: 3, borderRadius: 99, background: j <= i ? SATIN : LINE, transition: "background .3s" }} />
             ))}
           </div>
           <div style={{ padding: 18 }}>
@@ -5537,7 +5538,7 @@ function LoginGate({ onLogin, onPin, onSite }) {
               <Icon size={16} color={RED} />
               <span style={{ ...fontDisplay, color: PAPER, fontSize: 15, letterSpacing: "0.08em" }} className="uppercase">{f.title}</span>
               <span className="flex items-center gap-1" style={{ ...fontMono, marginLeft: "auto", color: MUTED, fontSize: 10 }}>
-                <span style={{ width: 7, height: 7, borderRadius: 99, background: RED, display: "inline-block", animation: "pdblink 1.2s infinite" }} /> PREVIEW
+                <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, display: "inline-block", animation: "pdblink 1.2s infinite" }} /> PREVIEW
               </span>
             </div>
             <div className="mt-3 space-y-2" key={i} style={{ animation: "pdfade .45s ease" }}>
@@ -5574,7 +5575,7 @@ function LoginGate({ onLogin, onPin, onSite }) {
               onKeyDown={(e) => { if (e.key === "Enter" && pin.length === 4) { if (!onPin(pin)) setPinErr(true); } }}
               style={{ ...fontBody, flex: 1, background: SURFACE2, border: `1px solid ${pinErr ? RED : LINE}`, borderRadius: 12, padding: "12px 16px", fontSize: 15, color: PAPER, letterSpacing: "0.3em", textAlign: "center", outline: "none" }} />
             <button onClick={() => { if (pin.length === 4 && !onPin(pin)) setPinErr(true); }}
-              style={{ ...fontDisplay, background: RED, color: "#fff", border: "none", borderRadius: 12, padding: "12px 20px", fontSize: 12, letterSpacing: "0.1em", cursor: "pointer" }} className="uppercase">
+              style={{ ...fontDisplay, background: SATIN, color: "#fff", border: "none", borderRadius: 12, padding: "12px 20px", fontSize: 12, letterSpacing: "0.1em", cursor: "pointer" }} className="uppercase">
               Enter
             </button>
           </div>
@@ -5779,7 +5780,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
                     {[["monthly", `Monthly · $${money(p.monthly)}/mo`], ["pif", `Paid in full · $${money(p.pifMonthly)}/mo`]].map(([b, lab]) => (
                       <button key={b} onClick={() => pick(p.id, b)} className="uppercase"
                         style={{ flex: 1, ...fontDisplay, fontSize: 10.5, letterSpacing: "0.08em", padding: "8px 6px", border: "none", cursor: "pointer",
-                          background: billing === b ? RED : "transparent", color: billing === b ? "#fff" : MUTED }}>
+                          background: billing === b ? SATIN : "transparent", color: billing === b ? "#fff" : MUTED }}>
                         {lab}
                       </button>
                     ))}
@@ -5916,7 +5917,7 @@ function SiteMarquee() {
 }
 const SiteBtn = ({ children, onClick, href, solid = true, style }) => {
   const s = { ...fontBody, fontWeight: 700, fontSize: 15, padding: "14px 24px", borderRadius: 999, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none",
-    background: solid ? RED : "rgba(128,128,128,0.08)", color: solid ? "#fff" : PAPER, border: `1.5px solid ${solid ? RED : "rgba(128,128,128,0.45)"}`, ...style };
+    background: solid ? SATIN : "rgba(128,128,128,0.08)", color: solid ? "#fff" : PAPER, border: `1.5px solid ${solid ? RED : "rgba(128,128,128,0.45)"}`, ...style };
   const cls = `pd-btn ${solid ? "solid" : "ghost"}`;
   return href ? <a href={href} className={cls} style={s}>{children}</a> : <button onClick={onClick} className={cls} style={s}>{children}</button>;
 };
@@ -5982,7 +5983,7 @@ function MacroCalculator({ onOpenApp }) {
           <div className="grid grid-cols-3 gap-2">
             {[["lose", "Lose fat"], ["maintain", "Maintain"], ["gain", "Build muscle"]].map(([v, t]) => (
               <button key={v} onClick={() => setF({ ...f, goal: v })}
-                style={{ ...fontBody, fontWeight: 700, fontSize: 13.5, padding: "11px 6px", borderRadius: 10, cursor: "pointer", border: `1.5px solid ${f.goal === v ? RED : LINE}`, background: f.goal === v ? RED : "transparent", color: f.goal === v ? "#fff" : PAPER }}>{t}</button>
+                style={{ ...fontBody, fontWeight: 700, fontSize: 13.5, padding: "11px 6px", borderRadius: 10, cursor: "pointer", border: `1.5px solid ${f.goal === v ? RED : LINE}`, background: f.goal === v ? SATIN : "transparent", color: f.goal === v ? "#fff" : PAPER }}>{t}</button>
             ))}
           </div>
         </div>
@@ -6026,7 +6027,7 @@ function ApplyForm({ initialPlan }) {
     setMsg("Application copied — send it to Payton by text or DM and he'll reach out.");
   };
   return (
-    <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: "clamp(20px, 4vw, 34px)", maxWidth: 760, margin: "40px auto 0", boxShadow: "0 0 80px rgba(217,4,41,0.10)" }}>
+    <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: "clamp(20px, 4vw, 34px)", maxWidth: 760, margin: "40px auto 0", boxShadow: "0 0 80px rgba(232,64,47,0.10)" }}>
       <div className="grid md:grid-cols-2 gap-5">
         <label><span style={lab}>Your name</span><input style={box} value={a.name} onChange={up("name")} placeholder="First and last name" /></label>
         <label><span style={lab}>Phone or email</span><input style={box} value={a.contact} onChange={up("contact")} placeholder="How Payton can reach you" /></label>
@@ -6078,7 +6079,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
     <div className={badge ? "pd-lift pd-glow" : "pd-lift"} style={{ background: SURFACE, border: `1px solid ${badge ? RED : LINE}`, borderRadius: 22, padding: "clamp(22px, 3.5vw, 34px)", display: "flex", flexDirection: "column" }}>
       <div className="flex items-start justify-between gap-3">
         <div style={{ ...fontBody, color: RED, fontSize: 12.5, fontWeight: 700, letterSpacing: "0.1em" }} className="uppercase">{label}</div>
-        {badge && <span style={{ ...fontBody, color: RED, fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", border: `1px solid ${RED}`, borderRadius: 8, padding: "4px 10px", background: "rgba(217,4,41,0.10)", whiteSpace: "nowrap" }} className="uppercase">{badge}</span>}
+        {badge && <span style={{ ...fontBody, color: RED, fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", border: `1px solid ${RED}`, borderRadius: 8, padding: "4px 10px", background: "rgba(232,64,47,0.10)", whiteSpace: "nowrap" }} className="uppercase">{badge}</span>}
       </div>
       <h3 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: "clamp(30px, 4.5vw, 40px)", lineHeight: 1.05, margin: "18px 0 0" }} className="uppercase">{p.name}</h3>
       <div className="flex items-baseline gap-2 flex-wrap" style={{ marginTop: 14 }}>
@@ -6135,7 +6136,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
             <button onClick={() => onOpenApp()} className="flex items-center gap-1" style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: PAPER, background: "transparent", border: `1.5px solid ${LINE}`, borderRadius: 10, padding: "9px 13px", cursor: "pointer" }}>
               <Smartphone size={15} /> {signedIn ? "Open app" : "Log in"}
             </button>
-            <button onClick={() => apply("")} style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: "#fff", background: RED, border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}>
+            <button onClick={() => apply("")} style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: "#fff", background: SATIN, border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}>
               Apply<span className="hidden sm:inline"> for Coaching</span>
             </button>
           </div>
@@ -6147,8 +6148,8 @@ function MarketingSite({ onOpenApp, signedIn }) {
         <div className="grid md:grid-cols-2 gap-12 items-center" style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1 }}>
           <div className="pd-hero-in">
             <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: 18, display: "inline-flex", alignItems: "center", gap: 8,
-              border: "1px solid rgba(217,4,41,0.55)", background: "rgba(217,4,41,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: RED, boxShadow: "0 0 0 3px rgba(217,4,41,0.25)" }} /> Online coaching by Payton Dray
+              border: "1px solid rgba(232,64,47,0.55)", background: "rgba(232,64,47,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, boxShadow: "0 0 0 3px rgba(232,64,47,0.25)" }} /> Online coaching by Payton Dray
             </div>
             <h1 style={{ ...fontDisplay, fontWeight: 700, fontSize: "clamp(40px, 10.5vw, 80px)", lineHeight: 0.95, margin: 0, color: PAPER }} className="uppercase">
               Train harder.<br />Eat smarter.<br /><span style={{ color: RED }}>Stay accountable.</span>
@@ -6223,7 +6224,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
               <tr style={{ borderBottom: `1px solid ${LINE}` }}>
                 <th style={{ textAlign: "left", color: MUTED, fontWeight: 600, padding: "16px 12px" }}>Coaching feature</th>
                 {["One-Time", "Standard", "Pro", "Basic app"].map((h) => (
-                  <th key={h} style={{ color: h === "Pro" ? RED : PAPER, fontWeight: 700, padding: "16px 12px", background: h === "Pro" ? "rgba(217,4,41,0.07)" : "transparent" }}>{h}</th>
+                  <th key={h} style={{ color: h === "Pro" ? RED : PAPER, fontWeight: 700, padding: "16px 12px", background: h === "Pro" ? "rgba(232,64,47,0.07)" : "transparent" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -6232,7 +6233,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
                 <tr key={lab} style={{ borderBottom: `1px solid ${LINE}` }}>
                   <td style={{ color: MUTED, padding: "16px 12px", fontWeight: 500 }}>{lab}</td>
                   {vals.map((v, i) => (
-                    <td key={i} style={{ textAlign: "center", color: PAPER, padding: "16px 10px", fontWeight: 500, background: i === 2 ? "rgba(217,4,41,0.07)" : "transparent" }}>{v}</td>
+                    <td key={i} style={{ textAlign: "center", color: PAPER, padding: "16px 10px", fontWeight: 500, background: i === 2 ? "rgba(232,64,47,0.07)" : "transparent" }}>{v}</td>
                   ))}
                 </tr>
               ))}
@@ -6268,7 +6269,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
             <div style={{ ...fontBody, color: PAPER, fontSize: 18, fontWeight: 700 }}>pd / performance</div>
             <div style={{ ...fontBody, color: MUTED, fontSize: 14 }}>Health & Fitness</div>
           </div>
-          <button onClick={() => onOpenApp()} style={{ ...fontBody, fontWeight: 700, fontSize: 15, color: "#fff", background: RED, border: "none", borderRadius: 99, padding: "9px 20px", cursor: "pointer" }}>Open</button>
+          <button onClick={() => onOpenApp()} style={{ ...fontBody, fontWeight: 700, fontSize: 15, color: "#fff", background: SATIN, border: "none", borderRadius: 99, padding: "9px 20px", cursor: "pointer" }}>Open</button>
         </div>
         <div className="grid md:grid-cols-3 gap-10 pd-stg" style={{ marginTop: 48 }}>
           <PhoneShot src="./assets/shot-train.jpg" caption="Your training" />
@@ -6291,7 +6292,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
       {/* meet Payton */}
       <SiteSection id="about">
         <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div style={{ borderRadius: 22, overflow: "hidden", border: `1px solid ${LINE}`, aspectRatio: "4 / 5", maxHeight: 620, background: `radial-gradient(ellipse at 50% 30%, rgba(217,4,41,0.25), transparent 65%), ${SURFACE}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ borderRadius: 22, overflow: "hidden", border: `1px solid ${LINE}`, aspectRatio: "4 / 5", maxHeight: 620, background: `radial-gradient(ellipse at 50% 30%, rgba(232,64,47,0.25), transparent 65%), ${SURFACE}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {SITE_COACH_PHOTO
               ? <img src={SITE_COACH_PHOTO} alt="Payton Dray" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               : <div className="flex items-baseline gap-3">
@@ -6354,8 +6355,8 @@ function MarketingSite({ onOpenApp, signedIn }) {
               {["Nutrition, calories, and macros", "Training split and program design", "Fat loss, muscle gain, or recomposition", "Whether coaching is the right fit for you"].map((x) => <CheckLi key={x}>{x}</CheckLi>)}
             </ul>
           </div>
-          <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: 28, boxShadow: "0 0 70px rgba(217,4,41,0.10)" }}>
-            <div style={{ width: 52, height: 52, borderRadius: 99, background: "rgba(217,4,41,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><CalendarDays size={24} color={RED} /></div>
+          <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: 28, boxShadow: "0 0 70px rgba(232,64,47,0.10)" }}>
+            <div style={{ width: 52, height: 52, borderRadius: 99, background: "rgba(232,64,47,0.15)", display: "flex", alignItems: "center", justifyContent: "center" }}><CalendarDays size={24} color={RED} /></div>
             <h3 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 32, margin: "18px 0 4px" }} className="uppercase">Consultation call</h3>
             <p style={{ ...fontBody, color: MUTED, fontSize: 15, margin: 0 }}>{CONSULT.minutes} minutes, one-on-one with Payton over video call.</p>
             <div className="flex items-center justify-between" style={{ borderTop: `1px solid ${LINE}`, marginTop: 20, paddingTop: 16 }}>
@@ -6752,12 +6753,14 @@ export default function App() {
         /* dark palette — light is its exact RGB inversion (red accent stays) */
         .pd-dark {
           --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#26262B;
-          --paper:#F7F7F4; --muted:#B4B4BC; --red:#D90429;
+          --paper:#F7F7F4; --muted:#B4B4BC; --red:#EC4733;
+          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F5937B 42%, #E6472F 56%, #F27C62 72%, #CB2B20 100%);
           --ink-glass:rgba(10,10,11,0.95); --ink-glass2:rgba(10,10,11,0.96);
         }
         .pd-light {
           --ink:#F5F5F4; --surface:#EBEBE9; --surface2:#E4E4E1; --line:#D9D9D4;
-          --paper:#0A0A0D; --muted:#4C4C46; --red:#D90429;
+          --paper:#0A0A0D; --muted:#4C4C46; --red:#DB3524;
+          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F5937B 42%, #E6472F 56%, #F27C62 72%, #CB2B20 100%);
           --ink-glass:rgba(245,245,244,0.95); --ink-glass2:rgba(245,245,244,0.96);
         }
         * { box-sizing: border-box; }
@@ -6783,12 +6786,12 @@ export default function App() {
         /* ---- background: faint red + white blotches, slowly drifting, with a little film grain ---- */
         .pd-blot { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
         .pd-blot i { position: absolute; border-radius: 50%; will-change: transform; animation: pdBlobA 40s ease-in-out infinite alternate; }
-        .pd-blot i:nth-child(1) { width: 70vmax; height: 56vmax; left: -22vmax; top: -24vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.30), rgba(217,4,41,0.10) 55%, rgba(217,4,41,0)); animation-duration: 44s; }
+        .pd-blot i:nth-child(1) { width: 70vmax; height: 56vmax; left: -22vmax; top: -24vmax; background: radial-gradient(closest-side, rgba(232,64,47,0.30), rgba(232,64,47,0.10) 55%, rgba(232,64,47,0)); animation-duration: 44s; }
         .pd-blot i:nth-child(2) { width: 46vmax; height: 40vmax; right: -12vmax; top: 6vh; background: radial-gradient(closest-side, rgba(255,255,255,0.14), rgba(255,255,255,0.04) 55%, rgba(255,255,255,0)); animation-name: pdBlobB; animation-duration: 38s; animation-delay: -9s; }
-        .pd-blot i:nth-child(3) { width: 64vmax; height: 52vmax; right: -24vmax; bottom: -28vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.26), rgba(217,4,41,0.08) 55%, rgba(217,4,41,0)); animation-name: pdBlobB; animation-duration: 50s; animation-delay: -21s; }
+        .pd-blot i:nth-child(3) { width: 64vmax; height: 52vmax; right: -24vmax; bottom: -28vmax; background: radial-gradient(closest-side, rgba(232,64,47,0.26), rgba(232,64,47,0.08) 55%, rgba(232,64,47,0)); animation-name: pdBlobB; animation-duration: 50s; animation-delay: -21s; }
         .pd-blot i:nth-child(4) { width: 38vmax; height: 34vmax; left: 22vw; top: 42vh; background: radial-gradient(closest-side, rgba(255,255,255,0.10), rgba(255,255,255,0)); animation-duration: 56s; animation-delay: -14s; }
         .pd-blot i:nth-child(5) { width: 34vmax; height: 30vmax; left: -10vmax; bottom: -6vh; background: radial-gradient(closest-side, rgba(255,255,255,0.09), rgba(255,255,255,0)); animation-name: pdBlobB; animation-duration: 46s; animation-delay: -30s; }
-        .pd-blot i:nth-child(6) { width: 42vmax; height: 36vmax; left: 46vw; top: -20vmax; background: radial-gradient(closest-side, rgba(217,4,41,0.14), rgba(217,4,41,0)); animation-duration: 60s; animation-delay: -5s; }
+        .pd-blot i:nth-child(6) { width: 42vmax; height: 36vmax; left: 46vw; top: -20vmax; background: radial-gradient(closest-side, rgba(232,64,47,0.14), rgba(232,64,47,0)); animation-duration: 60s; animation-delay: -5s; }
         .pd-blot::after { content: ""; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay;
           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
         .pd-light .pd-blot { opacity: 0.7; }
@@ -6797,7 +6800,7 @@ export default function App() {
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
 
         /* ---- website ---- */
-        .pd-mq { background: #D90429; overflow: hidden; position: relative; z-index: 2;
+        .pd-mq { background: linear-gradient(110deg, #C3241B 0%, #E2402D 18%, #F5937B 30%, #E6472F 42%, #D3301F 55%, #F27C62 68%, #E2402D 82%, #C3241B 100%); background-size: 220% 100%; animation: pdSheen 14s ease-in-out infinite alternate; overflow: hidden; position: relative; z-index: 2;
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
         .pd-mq-track { display: flex; width: max-content; animation: pdMq 42s linear infinite; }
         .pd-mq:hover .pd-mq-track { animation-play-state: paused; }
@@ -6807,15 +6810,18 @@ export default function App() {
         .pd-btn { position: relative; overflow: hidden; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease; }
         .pd-btn:hover { transform: translateY(-2px); }
         .pd-btn:active { transform: translateY(0) scale(.98); }
-        .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(217,4,41,0.42); }
-        .pd-btn.ghost:hover { border-color: #D90429 !important; }
+        .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(232,64,47,0.42); }
+        .pd-btn.ghost:hover { border-color: #E8402F !important; }
+        @keyframes pdSheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+        .pd-satin-move { background-size: 200% 100% !important; transition: background-position .6s ease; }
+        .pd-satin-move:hover { background-position: 100% 50% !important; }
         .pd-btn.solid::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
           background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transition: left .55s ease; }
         .pd-btn.solid:hover::after { left: 125%; }
         .pd-lift { transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease; }
-        .pd-lift:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(0,0,0,0.32), 0 0 0 1px rgba(217,4,41,0.4); }
+        .pd-lift:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(0,0,0,0.32), 0 0 0 1px rgba(232,64,47,0.4); }
         .pd-glow { animation: pdGlow 3.6s ease-in-out infinite; }
-        @keyframes pdGlow { 0%, 100% { box-shadow: 0 0 40px rgba(217,4,41,0.10); } 50% { box-shadow: 0 0 70px rgba(217,4,41,0.28); } }
+        @keyframes pdGlow { 0%, 100% { box-shadow: 0 0 40px rgba(232,64,47,0.10); } 50% { box-shadow: 0 0 70px rgba(232,64,47,0.28); } }
         .pd-float { animation: pdFloat 6.5s ease-in-out infinite; }
         .pd-float.late { animation-delay: -3.2s; }
         @keyframes pdFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
@@ -6854,7 +6860,7 @@ export default function App() {
       <header className="sticky top-0" style={{ background: "var(--ink-glass)", backdropFilter: "blur(8px)", borderBottom: `1px solid ${LINE}`, zIndex: 50 }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ position: "relative" }}>
         <button onClick={() => setShowMenu(true)} aria-label="Open menu" title="Menu"
-          style={{ background: "rgba(217,4,41,0.08)", border: "1px solid rgba(217,4,41,0.35)", borderRadius: 12, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
+          style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 12, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
           <Menu size={18} color={RED} />
         </button>
         {!IS_PHONE && (
@@ -6872,12 +6878,12 @@ export default function App() {
         <div className="flex items-center gap-2">
           <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            style={{ background: "rgba(217,4,41,0.08)", border: "1px solid rgba(217,4,41,0.35)", borderRadius: 99, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
+            style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 99, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
             {theme === "dark" ? <Sun size={14} color={RED} /> : <Moon size={14} color={RED} />}
           </button>
           {session && (
             <button onClick={() => setShowAccount((v) => !v)} aria-label="Account menu" title={profile.name || "Account"}
-              style={{ width: 32, height: 32, borderRadius: 99, overflow: "hidden", border: `1.5px solid ${showAccount ? RED : "rgba(217,4,41,0.45)"}`, background: SURFACE2, cursor: "pointer", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              style={{ width: 32, height: 32, borderRadius: 99, overflow: "hidden", border: `1.5px solid ${showAccount ? RED : "rgba(232,64,47,0.45)"}`, background: SURFACE2, cursor: "pointer", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               {profile.avatar
                 ? <img src={profile.avatar} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 : <span style={{ ...fontDisplay, color: RED, fontSize: 13 }}>{(profile.name || "A")[0].toUpperCase()}</span>}
@@ -6888,7 +6894,7 @@ export default function App() {
       </header>
 
       {trainerMode && (
-        <div className="flex items-center justify-center gap-2" style={{ background: RED, padding: "5px 10px" }}>
+        <div className="flex items-center justify-center gap-2" style={{ background: SATIN, padding: "5px 10px" }}>
           <Unlock size={12} color="#fff" />
           <span style={{ ...fontDisplay, color: "#fff", fontSize: 10, letterSpacing: "0.16em" }} className="uppercase">
             Trainer mode — dashed red cards are visible only to you
@@ -6927,7 +6933,7 @@ export default function App() {
             </button>
             <div style={{ borderTop: `1px solid ${LINE}`, margin: "14px 0" }} />
             <button onClick={() => { setShowCoach(true); setShowMenu(false); }} className="flex items-center gap-3 w-full"
-              style={{ background: RED, border: "none", borderRadius: 12, cursor: "pointer", padding: "11px 12px", textAlign: "left" }}>
+              style={{ background: SATIN, border: "none", borderRadius: 12, cursor: "pointer", padding: "11px 12px", textAlign: "left" }}>
               <MessageCircle size={15} color="#fff" />
               <span style={{ ...fontDisplay, fontSize: 12, letterSpacing: "0.12em", color: "#fff" }} className="uppercase">AI Coach</span>
             </button>
@@ -6937,7 +6943,7 @@ export default function App() {
               <span style={{ ...fontDisplay, fontSize: 12, letterSpacing: "0.12em", color: PAPER }} className="uppercase">Ask {aiPlatform.name}</span>
             </button>
             <button onClick={() => { toggleTrainer(); setShowMenu(false); }} className="flex items-center gap-3 w-full mt-2"
-              style={{ background: trainerMode ? RED : SURFACE2, border: `1px solid ${trainerMode ? RED : LINE}`, borderRadius: 12, cursor: "pointer", padding: "11px 12px", textAlign: "left" }}>
+              style={{ background: trainerMode ? SATIN : SURFACE2, border: `1px solid ${trainerMode ? RED : LINE}`, borderRadius: 12, cursor: "pointer", padding: "11px 12px", textAlign: "left" }}>
               {trainerMode ? <Unlock size={15} color="#fff" /> : <Lock size={15} color={RED} />}
               <span style={{ ...fontDisplay, fontSize: 12, letterSpacing: "0.12em", color: trainerMode ? "#fff" : PAPER }} className="uppercase">{trainerMode ? "Exit trainer mode" : "Trainer / Trainee sign-in"}</span>
             </button>
@@ -7070,8 +7076,8 @@ export default function App() {
           aria-label="Open messages" title="Messages"
           className="active:scale-95"
           style={{ position: "fixed", zIndex: 51, right: "max(16px, calc((100vw - 560px) / 2 + 12px))", bottom: "calc(88px + env(safe-area-inset-bottom))",
-            width: 54, height: 54, borderRadius: 99, background: RED, border: "none", cursor: "pointer",
-            display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 18px rgba(217,4,41,0.45)", transition: "transform .08s ease" }}>
+            width: 54, height: 54, borderRadius: 99, background: SATIN, border: "none", cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 18px rgba(232,64,47,0.45)", transition: "transform .08s ease" }}>
           <MessageCircle size={24} color="#fff" strokeWidth={2.3} />
         </button>
       )}
@@ -7081,20 +7087,20 @@ export default function App() {
       <nav aria-label="Primary" className="fixed left-0 right-0 flex justify-center"
         style={{ bottom: "calc(10px + env(safe-area-inset-bottom))", zIndex: 50, pointerEvents: "none", padding: "0 10px" }}>
         <div className="flex w-full items-center"
-          style={{ maxWidth: 560, pointerEvents: "auto", background: "var(--ink-glass2)", backdropFilter: "blur(14px)", border: `1px solid rgba(217,4,41,0.28)`, borderRadius: 32, padding: "7px 8px", boxShadow: "0 8px 28px rgba(0,0,0,0.45)" }}>
+          style={{ maxWidth: 560, pointerEvents: "auto", background: "var(--ink-glass2)", backdropFilter: "blur(14px)", border: `1px solid rgba(232,64,47,0.28)`, borderRadius: 32, padding: "7px 8px", boxShadow: "0 8px 28px rgba(0,0,0,0.45)" }}>
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
             const isYou = t.id === "profile" && profile.avatar;
             return (
               <button key={t.id} onClick={() => setTab(t.id)} className="flex-1 flex flex-col items-center"
-                style={{ background: active ? "rgba(217,4,41,0.16)" : "none", border: "none", cursor: "pointer", padding: "7px 2px 6px", minWidth: 0, borderRadius: 24, transition: "background .15s" }}>
+                style={{ background: active ? "rgba(232,64,47,0.16)" : "none", border: "none", cursor: "pointer", padding: "7px 2px 6px", minWidth: 0, borderRadius: 24, transition: "background .15s" }}>
                 {isYou ? (
                   <span style={{ width: 22, height: 22, borderRadius: 99, overflow: "hidden", border: `1.5px solid ${active ? RED : LINE}`, display: "flex" }}>
                     <img src={profile.avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </span>
                 ) : (
-                  <Icon size={21} className={active ? "pd-pop" : undefined} color={active ? RED : MUTED} strokeWidth={active ? 2.5 : 2} fill={active ? "rgba(217,4,41,0.22)" : "none"} />
+                  <Icon size={21} className={active ? "pd-pop" : undefined} color={active ? RED : MUTED} strokeWidth={active ? 2.5 : 2} fill={active ? "rgba(232,64,47,0.22)" : "none"} />
                 )}
                 <span style={{ ...fontDisplay, fontSize: 9, letterSpacing: "0.06em", fontWeight: active ? 700 : 400, color: active ? RED : MUTED, marginTop: 3, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} className="uppercase">{t.id === "profile" ? "You" : t.label}</span>
               </button>
