@@ -968,7 +968,7 @@ const SnapThumb = ({ x, size = 26 }) => x.video ? (
 );
 
 /* green completion checkbox — sits next to every camera */
-const GREEN = "#22c55e";
+const GREEN = "var(--green)";
 function DoneBox({ id, isDone, toggleDone }) {
   const on = isDone(id);
   return (
@@ -6752,14 +6752,14 @@ export default function App() {
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Great+Vibes&display=swap');
         /* dark palette — light is its exact RGB inversion (red accent stays) */
         .pd-dark {
-          --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#26262B;
-          --paper:#F7F7F4; --muted:#B4B4BC; --red:#EC4733;
-          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F5937B 42%, #E6472F 56%, #F27C62 72%, #CB2B20 100%);
-          --ink-glass:rgba(10,10,11,0.95); --ink-glass2:rgba(10,10,11,0.96);
+          --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,236,230,0.24);
+          --paper:#FFFFFF; --muted:#FFDCD3; --red:#FFE0D5; --green:#C6F6D5;
+          --satin: linear-gradient(118deg, #4E070B 0%, #7D1015 26%, #A82A25 44%, #7A0F14 60%, #962220 76%, #4A060A 100%);
+          --ink-glass:rgba(196,48,34,0.94); --ink-glass2:rgba(170,38,27,0.96);
         }
         .pd-light {
           --ink:#F5F5F4; --surface:#EBEBE9; --surface2:#E4E4E1; --line:#D9D9D4;
-          --paper:#0A0A0D; --muted:#4C4C46; --red:#DB3524;
+          --paper:#0A0A0D; --muted:#4C4C46; --red:#DB3524; --green:#22c55e;
           --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F5937B 42%, #E6472F 56%, #F27C62 72%, #CB2B20 100%);
           --ink-glass:rgba(245,245,244,0.95); --ink-glass2:rgba(245,245,244,0.96);
         }
@@ -6794,6 +6794,16 @@ export default function App() {
         .pd-blot i:nth-child(6) { width: 42vmax; height: 36vmax; left: 46vw; top: -20vmax; background: radial-gradient(closest-side, rgba(232,64,47,0.14), rgba(232,64,47,0)); animation-duration: 60s; animation-delay: -5s; }
         .pd-blot::after { content: ""; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay;
           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #BF2B1D 0%, #D6402D 16%, #E7573F 27%, #CC3626 38%, #B92A1C 50%, #DE4A34 63%, #EA6249 72%, #CF3727 84%, #B5281B 100%);
+          background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
+        .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,214,200,0.20), rgba(255,214,200,0.06) 55%, rgba(255,214,200,0)); }
+        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(90,6,6,0.30), rgba(90,6,6,0.08) 55%, rgba(90,6,6,0)); }
+        .pd-dark .pd-blot::after { opacity: 0.12; }
+        @keyframes pdSatin { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+        .pd-dark .pd-mq { background: linear-gradient(110deg, #4E070B 0%, #7D1015 20%, #A82A25 34%, #7A0F14 48%, #5A0A0E 60%, #962220 74%, #7D1015 88%, #4E070B 100%); background-size: 220% 100%; }
+        .pd-dark .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
+        .pd-dark .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
+        .pd-dark .pd-lift:hover { box-shadow: 0 22px 44px rgba(80,6,6,0.35), 0 0 0 1px rgba(255,255,255,0.35); }
         .pd-light .pd-blot { opacity: 0.7; }
         .pd-light .pd-blot::after { mix-blend-mode: multiply; opacity: 0.06; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
