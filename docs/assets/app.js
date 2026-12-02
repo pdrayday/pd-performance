@@ -258,6 +258,12 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.25) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.01) 100%); }
         .pd-silver { --sheen: linear-gradient(118deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 22%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.06) 58%, rgba(255,255,255,0.65) 78%, rgba(255,255,255,0.15) 100%); }
         [style*="background: var(--surface)"], [style*="background: var(--surface2)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
+        /* sections are see-through satin glass over the satin background */
+        .pd-light { --glass: rgba(150,26,16,0.26); --glass2: rgba(120,18,10,0.28); }
+        .pd-dark { --glass: rgba(24,24,28,0.34); --glass2: rgba(10,10,12,0.36); }
+        .pd-silver { --glass: rgba(255,255,255,0.32); --glass2: rgba(255,255,255,0.40); }
+        [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
+        [style*="background: var(--surface2)"] { background-color: var(--glass2) !important; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
 
