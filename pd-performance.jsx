@@ -6838,6 +6838,16 @@ export default function App() {
         [style*="var(--satin)"] { box-shadow: 0 6px 18px rgba(60,4,6,0.22); }
         .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(60,4,6,0.35) !important; }
         .pd-light .pd-lift:hover { box-shadow: 0 22px 44px rgba(80,6,6,0.35), 0 0 0 1px rgba(255,255,255,0.4); }
+        /* ---- solid backgrounds, satin on everything else ---- */
+        .pd-light .pd-blot { background: linear-gradient(118deg, #C73223 0%, #CE3727 35%, #D23A2A 52%, #CB3526 72%, #C43122 100%) !important; }
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #09090A 0%, #0F0F11 40%, #131315 55%, #0C0C0E 100%) !important; }
+        .pd-silver .pd-blot { background: linear-gradient(118deg, #D5D5D8 0%, #DBDBDE 40%, #E0E0E3 55%, #D7D7DA 100%) !important; }
+        .pd-blot i { opacity: 0.35; }
+        .pd-blot::before { display: none !important; }
+        .pd-light, .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.10) 22%, rgba(255,255,255,0.02) 36%, rgba(0,0,0,0.08) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0) 100%); }
+        .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.25) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.01) 100%); }
+        .pd-silver { --sheen: linear-gradient(118deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 22%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.06) 58%, rgba(255,255,255,0.65) 78%, rgba(255,255,255,0.15) 100%); }
+        [style*="background: var(--surface)"], [style*="background: var(--surface2)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
 
