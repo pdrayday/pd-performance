@@ -6755,13 +6755,13 @@ export default function App() {
         .pd-light {
           --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30);
           --paper:#FFFFFF; --muted:#FFE1D9; --red:#FFE6DD; --green:#C6F6D5;
-          --satin: linear-gradient(118deg, #4E070B 0%, #7D1015 26%, #A82A25 44%, #7A0F14 60%, #962220 76%, #4A060A 100%);
+          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#B3261C;
           --ink-glass:rgba(198,50,36,0.94); --ink-glass2:rgba(172,40,28,0.96);
         }
         .pd-dark {
           --ink:#4E090D; --surface:#5E0C12; --surface2:#4A080D; --line:rgba(255,214,204,0.18);
           --paper:#FFFFFF; --muted:#F3CBC3; --red:#FF8C76; --green:#B9F2C8;
-          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F08A72 42%, #E6472F 56%, #EE7258 72%, #CB2B20 100%);
+          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#6A0D12;
           --ink-glass:rgba(66,8,12,0.94); --ink-glass2:rgba(56,7,10,0.96);
         }
         * { box-sizing: border-box; }
@@ -6799,15 +6799,23 @@ export default function App() {
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-light .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,232,224,0.30), rgba(255,232,224,0.09) 55%, rgba(255,232,224,0)); }
         .pd-light .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(90,6,6,0.26), rgba(90,6,6,0.07) 55%, rgba(90,6,6,0)); }
-        .pd-dark .pd-blot { background: linear-gradient(118deg, #34050A 0%, #4E090D 16%, #6E1419 27%, #520A0F 38%, #3C060A 50%, #5E0E13 63%, #7A1B20 72%, #4C080D 84%, #32050A 100%);
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #2C0408 0%, #4E090D 13%, #8A2228 24%, #5A0B10 34%, #34050A 46%, #5E0E13 58%, #962C30 68%, #6A1015 77%, #3E070B 88%, #2A0407 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
-        .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,140,118,0.13), rgba(255,140,118,0.04) 55%, rgba(255,140,118,0)); }
+        .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,150,128,0.20), rgba(255,150,128,0.06) 55%, rgba(255,150,128,0)); }
+        .pd-dark .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none;
+          background: linear-gradient(118deg, transparent 14%, rgba(255,175,155,0.13) 22%, rgba(255,200,185,0.05) 26%, transparent 33%, transparent 50%, rgba(255,175,155,0.10) 58%, rgba(255,200,185,0.04) 62%, transparent 69%, transparent 80%, rgba(255,175,155,0.08) 86%, transparent 92%);
+          animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
+        @keyframes pdFold { from { transform: translateX(-7%) translateY(2%); } to { transform: translateX(7%) translateY(-2%); } }
         .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(15,0,2,0.40), rgba(15,0,2,0.12) 55%, rgba(15,0,2,0)); }
         .pd-blot::after { opacity: 0.12; }
         @keyframes pdSatin { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
         .pd-light .pd-mq { background: linear-gradient(110deg, #4E070B 0%, #7D1015 20%, #A82A25 34%, #7A0F14 48%, #5A0A0E 60%, #962220 74%, #7D1015 88%, #4E070B 100%); background-size: 220% 100%; }
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
+        [style*="var(--satin)"], [style*="var(--satin)"] * { color: var(--on-satin) !important; }
+        [style*="var(--satin)"] svg { stroke: var(--on-satin); }
+        [style*="var(--satin)"] { box-shadow: 0 6px 18px rgba(60,4,6,0.22); }
+        .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(60,4,6,0.35) !important; }
         .pd-light .pd-lift:hover { box-shadow: 0 22px 44px rgba(80,6,6,0.35), 0 0 0 1px rgba(255,255,255,0.4); }
         .pd-dark .pd-lift:hover { box-shadow: 0 22px 44px rgba(10,0,2,0.5), 0 0 0 1px rgba(255,140,118,0.45); }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
