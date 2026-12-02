@@ -6676,8 +6676,8 @@ export default function App() {
   /* declare color-scheme so browsers with forced/auto dark mode don't re-invert the light theme */
   useEffect(() => {
     try {
-      document.documentElement.style.colorScheme = "dark";
-      document.body.style.background = theme === "light" ? "#C63224" : "#3E070B";
+      document.documentElement.style.colorScheme = theme === "silver" ? "only light" : "dark";
+      document.body.style.background = theme === "light" ? "#C63224" : theme === "silver" ? "#DCDCDF" : "#0B0B0C";
     } catch {}
   }, [theme]);
 
@@ -6747,7 +6747,7 @@ export default function App() {
   ];
 
   return (
-    <div className={theme === "light" ? "pd-light" : "pd-dark"} style={{ background: INK, minHeight: "100vh", position: "relative", ...fontBody }}>
+    <div className={theme === "light" ? "pd-light" : theme === "silver" ? "pd-silver" : "pd-dark"} style={{ background: INK, minHeight: "100vh", position: "relative", ...fontBody }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Great+Vibes&display=swap');
         /* dark palette — light is its exact RGB inversion (red accent stays) */
@@ -6759,10 +6759,16 @@ export default function App() {
           --ink-glass:rgba(198,50,36,0.94); --ink-glass2:rgba(172,40,28,0.96);
         }
         .pd-dark {
-          --ink:#4E090D; --surface:#5E0C12; --surface2:#4A080D; --line:rgba(255,214,204,0.18);
-          --paper:#FFFFFF; --muted:#F3CBC3; --red:#FF8C76; --green:#B9F2C8;
-          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#6A0D12;
-          --ink-glass:rgba(66,8,12,0.94); --ink-glass2:rgba(56,7,10,0.96);
+          --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
+          --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#9BEDB3;
+          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#B3261C;
+          --ink-glass:rgba(12,12,13,0.94); --ink-glass2:rgba(10,10,11,0.96);
+        }
+        .pd-silver {
+          --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
+          --paper:#121214; --muted:#4A4A52; --red:#C8261D; --green:#15803D;
+          --satin: linear-gradient(118deg, #050506 0%, #2A2A2F 24%, #4A4A52 40%, #1C1C20 56%, #36363C 72%, #08080A 100%); --on-satin:#FFFFFF;
+          --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
         * { box-sizing: border-box; }
         @keyframes pdfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -6799,25 +6805,39 @@ export default function App() {
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-light .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,232,224,0.30), rgba(255,232,224,0.09) 55%, rgba(255,232,224,0)); }
         .pd-light .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(90,6,6,0.26), rgba(90,6,6,0.07) 55%, rgba(90,6,6,0)); }
-        .pd-dark .pd-blot { background: linear-gradient(118deg, #2C0408 0%, #4E090D 13%, #8A2228 24%, #5A0B10 34%, #34050A 46%, #5E0E13 58%, #962C30 68%, #6A1015 77%, #3E070B 88%, #2A0407 100%);
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #030304 0%, #111114 13%, #2E2E34 24%, #151518 34%, #060607 46%, #18181C 58%, #34343B 68%, #1A1A1E 77%, #0A0A0C 88%, #030304 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
-        .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,150,128,0.20), rgba(255,150,128,0.06) 55%, rgba(255,150,128,0)); }
-        .pd-dark .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none;
-          background: linear-gradient(118deg, transparent 14%, rgba(255,175,155,0.13) 22%, rgba(255,200,185,0.05) 26%, transparent 33%, transparent 50%, rgba(255,175,155,0.10) 58%, rgba(255,200,185,0.04) 62%, transparent 69%, transparent 80%, rgba(255,175,155,0.08) 86%, transparent 92%);
-          animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
+        .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0)); }
+        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.20), rgba(214,40,30,0.06) 55%, rgba(214,40,30,0)); }
+        .pd-dark .pd-blot::before, .pd-silver .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
+        .pd-dark .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.07) 22%, rgba(255,255,255,0.02) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.055) 58%, transparent 66%, transparent 80%, rgba(255,90,70,0.05) 86%, transparent 92%); }
+        .pd-silver .pd-blot { background: linear-gradient(118deg, #C9C9CD 0%, #E4E4E7 14%, #F7F7F8 25%, #D6D6DA 36%, #C4C4C9 48%, #E0E0E3 60%, #FAFAFB 70%, #D2D2D6 82%, #C2C2C7 100%);
+          background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
+        .pd-silver .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.55), rgba(255,255,255,0.15) 55%, rgba(255,255,255,0)); }
+        .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.12), rgba(200,38,29,0.04) 55%, rgba(200,38,29,0)); }
+        .pd-silver .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.45) 22%, rgba(255,255,255,0.12) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.35) 58%, transparent 66%, transparent 80%, rgba(200,38,29,0.05) 86%, transparent 92%); }
+        .pd-silver .pd-blot::after { mix-blend-mode: multiply; opacity: 0.05; }
+        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #050506 0%, #232327 20%, #3E3E45 34%, #16161A 48%, #0A0A0C 60%, #2E2E34 74%, #1A1A1E 88%, #050506 100%); background-size: 220% 100%; }
+        .pd-dark .pd-mq-item b, .pd-silver .pd-mq-item b { color: #FF5B47; }
+        .pd-silver .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(10,10,13,0.35) !important; background: rgba(255,255,255,0.45) !important; }
+        .pd-silver .pd-btn.ghost:hover { border-color: #C8261D !important; }
+        .pd-silver .pd-lift:hover { box-shadow: 0 22px 44px rgba(0,0,0,0.14), 0 0 0 1px rgba(200,38,29,0.4); }
+        .pd-dark .pd-lift:hover { box-shadow: 0 22px 44px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,91,71,0.45); }
         @keyframes pdFold { from { transform: translateX(-7%) translateY(2%); } to { transform: translateX(7%) translateY(-2%); } }
-        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(15,0,2,0.40), rgba(15,0,2,0.12) 55%, rgba(15,0,2,0)); }
         .pd-blot::after { opacity: 0.12; }
         @keyframes pdSatin { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
         .pd-light .pd-mq { background: linear-gradient(110deg, #4E070B 0%, #7D1015 20%, #A82A25 34%, #7A0F14 48%, #5A0A0E 60%, #962220 74%, #7D1015 88%, #4E070B 100%); background-size: 220% 100%; }
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
+        .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+        .pd-swatch[data-t="light"] { background: linear-gradient(135deg, #C3241B, #F08A72 45%, #E2402D 60%, #B5281B); }
+        .pd-swatch[data-t="dark"] { background: linear-gradient(135deg, #050506, #4A4A52 45%, #16161A 62%, #D6281E 100%); }
+        .pd-swatch[data-t="silver"] { background: linear-gradient(135deg, #C4C4C9, #FFFFFF 45%, #D6D6DA 62%, #C8261D 100%); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.2); }
         [style*="var(--satin)"], [style*="var(--satin)"] * { color: var(--on-satin) !important; }
         [style*="var(--satin)"] svg { stroke: var(--on-satin); }
         [style*="var(--satin)"] { box-shadow: 0 6px 18px rgba(60,4,6,0.22); }
         .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(60,4,6,0.35) !important; }
         .pd-light .pd-lift:hover { box-shadow: 0 22px 44px rgba(80,6,6,0.35), 0 0 0 1px rgba(255,255,255,0.4); }
-        .pd-dark .pd-lift:hover { box-shadow: 0 22px 44px rgba(10,0,2,0.5), 0 0 0 1px rgba(255,140,118,0.45); }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
 
@@ -6898,11 +6918,18 @@ export default function App() {
           <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 400, letterSpacing: "0.18em" }}>PERFORMANCE</span>
         </h1>
         <div className="flex items-center gap-2">
-          <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 99, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
-            {theme === "dark" ? <Sun size={14} color={RED} /> : <Moon size={14} color={RED} />}
-          </button>
+          {(() => {
+            const order = ["light", "dark", "silver"];
+            const names = { light: "Coral satin", dark: "Black satin", silver: "Silver satin" };
+            const cur = order.includes(theme) ? theme : "light";
+            const next = order[(order.indexOf(cur) + 1) % order.length];
+            return (
+              <button onClick={() => setTheme(next)} title={`Theme: ${names[cur]} — tap for ${names[next]}`} aria-label={`Theme: ${names[cur]}. Switch to ${names[next]}`}
+                style={{ background: "transparent", border: `1px solid ${LINE}`, borderRadius: 99, padding: 5, cursor: "pointer", display: "flex", alignItems: "center" }}>
+                <span className="pd-swatch" data-t={cur} />
+              </button>
+            );
+          })()}
           {session && (
             <button onClick={() => setShowAccount((v) => !v)} aria-label="Account menu" title={profile.name || "Account"}
               style={{ width: 32, height: 32, borderRadius: 99, overflow: "hidden", border: `1.5px solid ${showAccount ? RED : "rgba(232,64,47,0.45)"}`, background: SURFACE2, cursor: "pointer", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
