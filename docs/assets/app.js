@@ -177,7 +177,7 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
           --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
           --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#9BEDB3;
           --satin: #FFFFFF; --on-satin:#B3261C;
-          --ink-glass:rgba(110,16,11,0.90); --ink-glass2:rgba(88,12,9,0.94);
+          --ink-glass:rgba(40,12,11,0.92); --ink-glass2:rgba(30,10,9,0.95);
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
@@ -221,10 +221,10 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         .pd-light .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,232,224,0.30), rgba(255,232,224,0.09) 55%, rgba(255,232,224,0)); }
         .pd-light .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(8,2,2,0.42), rgba(8,2,2,0.12) 55%, rgba(8,2,2,0)); }
         .pd-light .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.10) 22%, rgba(255,255,255,0.03) 26%, transparent 33%, transparent 48%, rgba(0,0,0,0.16) 54%, transparent 60%, rgba(255,255,255,0.08) 70%, transparent 78%); }
-        .pd-dark .pd-blot { background: linear-gradient(118deg, #B5241A 0%, #5E0F0A 9%, #141417 18%, #2E2E34 27%, #121215 36%, #4A0C08 44%, #B8231A 50%, #5A0E0A 56%, #101012 65%, #34343B 73%, #151518 81%, #4E0D09 90%, #A81E14 100%);
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #6E1510 0%, #2A0A08 9%, #121215 18%, #2E2E34 27%, #111114 36%, #1C0907 44%, #7A1610 50%, #240907 56%, #0E0E10 65%, #34343B 73%, #141417 81%, #1E0806 90%, #5E120D 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0)); }
-        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.34), rgba(214,40,30,0.10) 55%, rgba(214,40,30,0)); }
+        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.20), rgba(214,40,30,0.06) 55%, rgba(214,40,30,0)); }
         .pd-dark .pd-blot::before, .pd-silver .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
         .pd-dark .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.07) 22%, rgba(255,255,255,0.02) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.055) 58%, transparent 66%, transparent 80%, rgba(255,90,70,0.05) 86%, transparent 92%); }
         .pd-silver .pd-blot { background: linear-gradient(118deg, #D0463A 0%, #E9A79D 9%, #F7F7F8 18%, #D6D6DA 27%, #F4F4F5 36%, #E39488 44%, #CB3326 50%, #E59A8F 56%, #FAFAFB 65%, #D2D2D6 73%, #F5F5F6 81%, #E08A7E 90%, #C42C20 100%);
@@ -268,7 +268,7 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         button[style*="background: var(--surface"], a[style*="background: var(--surface"], input[style*="background: var(--surface"], select[style*="background: var(--surface"], textarea[style*="background: var(--surface"] { background-image: none !important; }
         /* sections are see-through satin glass over the satin background */
         .pd-light { --glass: rgba(40,8,6,0.30); --glass2: rgba(20,4,4,0.32); }
-        .pd-dark { --glass: rgba(70,10,8,0.34); --glass2: rgba(40,6,6,0.38); }
+        .pd-dark { --glass: rgba(30,18,18,0.36); --glass2: rgba(22,14,14,0.40); }
         .pd-silver { --glass: rgba(255,240,238,0.50); --glass2: rgba(255,246,244,0.58); }
         [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
         /* small tiles, pills, chips and fields: flat solid fill, no satin */
