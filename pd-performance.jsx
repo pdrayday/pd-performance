@@ -1876,7 +1876,7 @@ function AvatarCropper({ src, onCancel, onSave }) {
         <div className="flex items-center gap-3 mt-4">
           <button onClick={() => setZoom(z - 0.25)} aria-label="Zoom out" style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><ZoomOut size={18} color={PAPER} /></button>
           <input type="range" min="1" max="5" step="0.01" value={z} onChange={(e) => setZoom(parseFloat(e.target.value))} aria-label="Zoom"
-            style={{ flex: 1, accentColor: "#E20429" }} />
+            style={{ flex: 1, accentColor: "#CF3727" }} />
           <button onClick={() => setZoom(z + 0.25)} aria-label="Zoom in" style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}><ZoomIn size={18} color={PAPER} /></button>
         </div>
         <div className="flex gap-2 mt-4">
@@ -2507,7 +2507,7 @@ const last7Dates = () => [...Array(7)].map((_, i) => { const d = new Date(); d.s
 
 /* ---------- commitment calendar (Google-style week view) ---------- */
 const CAL_COLORS = {
-  red: { bg: "#E20429", fg: "#ffffff" },
+  red: { bg: "#CF3727", fg: "#ffffff" },
   pink: { bg: "#f58fb0", fg: "#2b0812" },
   white: { bg: "#f6f4ef", fg: "#141414" },
   grey: { bg: "#8f8f8f", fg: "#ffffff" },
@@ -6316,7 +6316,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <SiteH2 center accent="the app">Inside</SiteH2>
         <SiteLead center>Your coaching dashboard — workouts, meals, check-ins, accountability, and messaging in one place.</SiteLead>
         <div className="flex items-center gap-4" style={{ maxWidth: 420, margin: "32px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 14 }}>
-          <img src="./icon-192.png" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
+          <img src="./icon-192.png?v=5" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...fontBody, color: PAPER, fontSize: 18, fontWeight: 700 }}>pd / performance</div>
             <div style={{ ...fontBody, color: MUTED, fontSize: 14 }}>Health & Fitness</div>
@@ -6510,6 +6510,14 @@ export default function App() {
   const [showMenu, setShowMenu] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [theme, setThemeState] = useState("light");
+  useEffect(() => {
+    try {
+      const c = theme === "silver" ? "#DCDCDF" : theme === "dark" ? "#120C0B" : "#1A0606";
+      let m = document.querySelector('meta[name="theme-color"]');
+      if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+      m.setAttribute("content", c);
+    } catch (e) {}
+  }, [theme]);
   const [session, setSessionState] = useState(null);
   const [dailyLog, setDailyLogState] = useState({});
   const [snaps, setSnapsState] = useState([]);
@@ -6817,8 +6825,8 @@ export default function App() {
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
-          --paper:#121214; --muted:#4A4A52; --red:#C8261D; --green:#15803D;
-          --satin: #D42D20; --on-satin:#FFFFFF;
+          --paper:#121214; --muted:#4A4A52; --red:#C42F22; --green:#15803D;
+          --satin: #CF3727; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
         * { box-sizing: border-box; }
@@ -6883,9 +6891,9 @@ export default function App() {
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
         /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
-        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#E8402F; --green:#22c55e;
+        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#D6402D; --green:#22c55e;
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
-          --satin: #E8402F; }
+          --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
         .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
         .pd-swatch[data-t="light"] { background: linear-gradient(135deg, #C3241B, #F08A72 38%, #E2402D 58%, #160404 100%); }
