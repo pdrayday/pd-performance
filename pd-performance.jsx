@@ -6091,7 +6091,20 @@ function ApplyForm({ initialPlan }) {
   );
 }
 
-function MarketingSite({ onOpenApp, signedIn }) {
+function ThemeSwatch({ theme, setTheme }) {
+  const order = ["light", "dark", "silver"];
+  const names = { light: "Coral satin", dark: "Black satin", silver: "Silver satin" };
+  const cur = order.includes(theme) ? theme : "light";
+  const next = order[(order.indexOf(cur) + 1) % order.length];
+  return (
+    <button onClick={() => setTheme(next)} title={`Theme: ${names[cur]} — tap for ${names[next]}`} aria-label={`Theme: ${names[cur]}. Switch to ${names[next]}`}
+      style={{ background: "transparent", border: `1px solid ${LINE}`, borderRadius: 99, padding: 5, cursor: "pointer", display: "flex", alignItems: "center", flexShrink: 0 }}>
+      <span className="pd-swatch" data-t={cur} />
+    </button>
+  );
+}
+
+function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
   const [applyPlan, setApplyPlan] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
   const std = PLANS.find((p) => p.id === "standard"), pro = PLANS.find((p) => p.id === "pro");
@@ -6170,6 +6183,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
             <button style={navLink} onClick={() => go("apply")}>Contact</button>
           </nav>
           <div className="flex items-center gap-2">
+            {setTheme && <ThemeSwatch theme={theme} setTheme={setTheme} />}
             <button onClick={() => onOpenApp()} className="flex items-center gap-1" style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: PAPER, background: "transparent", border: `1.5px solid ${LINE}`, borderRadius: 10, padding: "9px 13px", cursor: "pointer" }}>
               <Smartphone size={15} /> Go to app
             </button>
@@ -6944,7 +6958,7 @@ export default function App() {
       `}</style>
 
       <Blotches />
-      {showSite ? <MarketingSite signedIn={!!session} onOpenApp={(to) => {
+      {showSite ? <MarketingSite signedIn={!!session} theme={theme} setTheme={setTheme} onOpenApp={(to) => {
         setShowSite(false);
         if (["train", "fuel", "track", "profile"].includes(to)) { setTab(to); setPage("home"); }
         else if (to === "pricing" || to === "faq") setPage(to);
@@ -6972,18 +6986,7 @@ export default function App() {
           <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 400, letterSpacing: "0.18em" }}>PERFORMANCE</span>
         </h1>
         <div className="flex items-center gap-2">
-          {(() => {
-            const order = ["light", "dark", "silver"];
-            const names = { light: "Coral satin", dark: "Black satin", silver: "Silver satin" };
-            const cur = order.includes(theme) ? theme : "light";
-            const next = order[(order.indexOf(cur) + 1) % order.length];
-            return (
-              <button onClick={() => setTheme(next)} title={`Theme: ${names[cur]} — tap for ${names[next]}`} aria-label={`Theme: ${names[cur]}. Switch to ${names[next]}`}
-                style={{ background: "transparent", border: `1px solid ${LINE}`, borderRadius: 99, padding: 5, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                <span className="pd-swatch" data-t={cur} />
-              </button>
-            );
-          })()}
+          <ThemeSwatch theme={theme} setTheme={setTheme} />
           {session && (
             <button onClick={() => setShowAccount((v) => !v)} aria-label="Account menu" title={profile.name || "Account"}
               style={{ width: 32, height: 32, borderRadius: 99, overflow: "hidden", border: `1.5px solid ${showAccount ? RED : "rgba(232,64,47,0.45)"}`, background: SURFACE2, cursor: "pointer", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
