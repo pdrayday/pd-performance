@@ -264,14 +264,16 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         .pd-light, .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.13) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.10) 56%, rgba(255,255,255,0.10) 76%, rgba(255,255,255,0) 100%); }
         .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.25) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.01) 100%); }
         .pd-silver { --sheen: linear-gradient(118deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 22%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.06) 58%, rgba(255,255,255,0.65) 78%, rgba(255,255,255,0.15) 100%); }
-        [style*="background: var(--surface)"], [style*="background: var(--surface2)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
+        [style*="background: var(--surface)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
         button[style*="background: var(--surface"], a[style*="background: var(--surface"], input[style*="background: var(--surface"], select[style*="background: var(--surface"], textarea[style*="background: var(--surface"] { background-image: none !important; }
         /* sections are see-through satin glass over the satin background */
         .pd-light { --glass: rgba(40,8,6,0.30); --glass2: rgba(20,4,4,0.32); }
         .pd-dark { --glass: rgba(70,10,8,0.34); --glass2: rgba(40,6,6,0.38); }
         .pd-silver { --glass: rgba(255,240,238,0.50); --glass2: rgba(255,246,244,0.58); }
         [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
-        [style*="background: var(--surface2)"] { background-color: var(--glass2) !important; }
+        /* small tiles, pills, chips and fields: flat solid fill, no satin */
+        .pd-light { --flat2: #3A0E0B; } .pd-dark { --flat2: #1C1C1F; } .pd-silver { --flat2: #F2F2F4; } .pd-classic { --flat2: #1B1B1E; }
+        [style*="background: var(--surface2)"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
 
