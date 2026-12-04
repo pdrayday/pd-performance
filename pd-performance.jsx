@@ -3,7 +3,7 @@ import {
   User, Dumbbell, Utensils, CheckSquare, MessageCircle, Lock, Unlock,
   Play, Plus, Trash2, ChevronRight, Flame, Sparkles, CreditCard, Users,
   RefreshCw, Check, X, Video, Settings, Camera, Heart, ImagePlus, Scale, Bell, CalendarDays,
-  Sun, Moon, Link2, Download, Menu, ClipboardList, Pencil, Send, ChevronUp, ChevronDown, RotateCcw, GripVertical, ZoomIn, ZoomOut, ChevronLeft, Mic,
+  Sun, Moon, Link2, Download, Menu, ClipboardList, Pencil, Send, ChevronUp, ChevronDown, RotateCcw, GripVertical, ZoomIn, ZoomOut, ChevronLeft, Mic, Globe,
   ArrowUpRight, Smartphone, Calculator
 } from "lucide-react";
 import { jsPDF } from "jspdf";
@@ -498,6 +498,16 @@ Drop roughly 200 calories, mostly from carbs — keep protein identical.
 ${(prefs.allergies || []).length ? `Strictly excluded (allergies): ${prefs.allergies.join(", ")}. ` : ""}${prefs.schedule ? `Schedule note: ${prefs.schedule} — prep meals the night before where that bites. ` : ""}Weigh in weekly and adjust portions by the trend, not by a single day.`;
 }
 
+const GOAL_OPTIONS = [
+  "Lose fat", "Build muscle", "Recomposition (lose fat + build muscle)", "Get stronger",
+  "Hyrox/CrossFit & endurance performance", "Improve cardio & conditioning", "Athletic performance & speed",
+  "Mobility & injury prevention", "General health & strength",
+];
+/* "Lose fat and build muscle" — primary goal first, then the second one */
+const goalText = (profile, fallback = "general fitness") => {
+  const g = [profile && profile.goal, profile && profile.goal2].filter(Boolean);
+  return g.length ? g.join(" (top priority) and ") : fallback;
+};
 function localBmiInsight(bmi, cat, goal, picCount, h, w) {
   const parts = [`Your BMI comes out to ${bmi.toFixed(1)} at ${Math.floor(h / 12)}'${Math.round(h % 12)}\" and ${w} lb — the ${cat.toLowerCase()}.`];
   parts.push(
@@ -512,6 +522,10 @@ function localBmiInsight(bmi, cat, goal, picCount, h, w) {
     "Recomposition (lose fat + build muscle)": "For recomposition, keep calories near maintenance, protein high (about 1g per lb), and let training quality drive the change.",
     "Hyrox/CrossFit & endurance performance": "For Hyrox/CrossFit performance, prioritize your engine work and fuel it — carbs around sessions, and don't skimp on sleep.",
     "General health & strength": "For general health and strength, consistency is the whole game — hit your sessions, walk daily, and sleep 7+ hours.",
+    "Get stronger": "For strength, keep your main lifts heavy in the 3–6 rep range, rest fully between sets, and eat at maintenance or slightly above.",
+    "Improve cardio & conditioning": "For conditioning, add 2–3 cardio sessions a week mixing easy zone-2 work with short intervals, and fuel them with carbs.",
+    "Athletic performance & speed": "For athletic performance, train explosively — jumps, sprints and fast concentric reps — and recover hard between sessions.",
+    "Mobility & injury prevention": "For mobility and injury prevention, warm up thoroughly, train full range of motion, and add 10 minutes of mobility work most days.",
   }[goal] || "Pick a specific goal in your profile and the recommendations here get sharper.";
   parts.push(rec);
   parts.push("This is an estimate from your numbers, not a medical measurement.");
@@ -1968,7 +1982,7 @@ function BodyCompCard({ profile }) {
     const pics = [bmiPhotos.front, bmiPhotos.back, bmiPhotos.side].filter(Boolean);
     try {
       const prompt = `You are an encouraging but honest personal-training assistant doing a body-composition check-in.
-Client stats: height ${Math.floor(h / 12)}'${Math.round(h % 12)}\", weight ${w} lb, BMI ${bmi.toFixed(1)} (${bmiCat}). Goal: ${profile.goal || "general fitness"}. Trains 6 days/week (push/pull split with an optional Hyrox/CrossFit-style conditioning day).
+Client stats: height ${Math.floor(h / 12)}'${Math.round(h % 12)}\", weight ${w} lb, BMI ${bmi.toFixed(1)} (${bmiCat}). Goal: ${goalText(profile)}. Trains 6 days/week (push/pull split with an optional Hyrox/CrossFit-style conditioning day).
 ${pics.length > 0 ? `${pics.length} physique photo${pics.length > 1 ? "s are" : " is"} attached (from the front/back/side set). Use them to give a visual estimate of body-fat percentage range and where they carry muscle vs fat, and explain how that changes the BMI interpretation (muscular people often read 'overweight' on BMI).` : "No photos attached — interpret the BMI number alone and note its limits."}
 In 4-5 short sentences: give your assessment, then one concrete recommendation toward their goal. Plain language, no headers or bullet points. Note this is a visual estimate, not a medical measurement.`;
       const content = [...pics.map(dataUrlToImageBlock), { type: "text", text: prompt }];
@@ -2229,16 +2243,39 @@ function ProfileTab({ profile, setProfile, posts, setPosts }) {
           </Field>
         </div>
         <div className="mt-3">
-          <Field label="Primary goal">
-            <select style={inputStyle} value={draft.goal} onChange={(e) => setDraft({ ...draft, goal: e.target.value })}>
-              <option value="">Choose a goal</option>
-              <option>Lose fat</option>
-              <option>Build muscle</option>
-              <option>Recomposition (lose fat + build muscle)</option>
-              <option>Hyrox/CrossFit & endurance performance</option>
-              <option>General health & strength</option>
-            </select>
-          </Field>
+          <div role="group" aria-label="Your top 2 goals">
+            <div style={{ ...fontBody, color: MUTED, fontSize: 12, marginBottom: 6 }}>Your top 2 goals</div>
+            {(() => {
+              const picks = [draft.goal, draft.goal2].filter(Boolean);
+              const toggle = (g) => {
+                let next = picks.includes(g) ? picks.filter((x) => x !== g) : picks.length < 2 ? [...picks, g] : [picks[0], g];
+                setDraft({ ...draft, goal: next[0] || "", goal2: next[1] || "" });
+              };
+              const opts = [...GOAL_OPTIONS, ...picks.filter((x) => !GOAL_OPTIONS.includes(x))];
+              return (
+                <div>
+                  <div style={{ ...fontBody, color: MUTED, fontSize: 11.5, marginBottom: 8 }}>
+                    Tap up to two — first tap is your #1 priority. {picks.length === 2 ? "Tap another to swap out #2." : ""}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {opts.map((g) => {
+                      const i = picks.indexOf(g);
+                      const on = i >= 0;
+                      return (
+                        <button key={g} type="button" onClick={() => toggle(g)} aria-pressed={on}
+                          style={{ ...fontBody, fontSize: 13, fontWeight: on ? 700 : 500, padding: "8px 12px", borderRadius: 99, cursor: "pointer",
+                            display: "inline-flex", alignItems: "center", gap: 6,
+                            background: on ? SATIN : "transparent", color: on ? "#fff" : PAPER, border: `1px solid ${on ? "transparent" : LINE}` }}>
+                          {on && <span style={{ width: 18, height: 18, borderRadius: 99, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, border: "1.5px solid currentColor" }}>{i + 1}</span>}
+                          {g}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
         <div className="mt-4">
           <Btn onClick={save}>{saved ? <Check size={14} /> : null}{saved ? "Saved" : "Save profile"}</Btn>
@@ -3551,7 +3588,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
       const txt = await askClaude([
         {
           role: "user",
-          content: `Create a weekly training split. Constraints: ${bDays} days per week, about ${bMins} minutes per session, main focus: ${bFocus}. Client goal: ${profile.goal || "general fitness"}. Respond ONLY with valid JSON, no markdown fences, in this shape: {"days":[{"day":"Monday","focus":"...","notes":"one short sentence"}], "summary":"2 sentence plain-language explanation of why this split fits"}. Include all 7 days of the week, marking non-training days as "Rest".`,
+          content: `Create a weekly training split. Constraints: ${bDays} days per week, about ${bMins} minutes per session, main focus: ${bFocus}. Client goal: ${goalText(profile)}. Respond ONLY with valid JSON, no markdown fences, in this shape: {"days":[{"day":"Monday","focus":"...","notes":"one short sentence"}], "summary":"2 sentence plain-language explanation of why this split fits"}. Include all 7 days of the week, marking non-training days as "Rest".`,
         },
       ], 1200);
       const clean = txt.replace(/```json|```/g, "").trim();
@@ -3666,7 +3703,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
               </select>
             </Field>
             <div className="flex gap-3 flex-wrap">
-              <Btn onClick={() => window.open(aiLink(profile.aiPlatform, `Act as my PD Performance coach and build me a complete weekly training split.\nRequirements: ${bDays} training days per week, about ${bMins} minutes per session, main focus: ${bFocus}, goal: ${profile.goal || "general fitness"}.\nFor every training day list the exercises in order with sets x reps, which pairs to superset (the first exercise of each session is always solo, no superset), rest times, and a one-line form cue per exercise. Include warm-up cardio before every session (1 mile easy run or 15 min stair stepper) and abs at the end of every session except leg days. Then explain in 2-3 sentences why this split fits me.\nAfter all of that, output the split one more time as a single JSON code block in exactly this shape, covering all 7 days with rest days as focus "Rest": {"summary":"why this split fits","days":[{"day":"Monday","focus":"...","notes":"one short line"}]}.\nFinish your answer by telling me to copy that JSON block, open my app at https://pdrayday.github.io/pd-performance/ on the Train tab, tap "Refresh from AI", paste it, and hit "Apply to app".`), "_blank")}>
+              <Btn onClick={() => window.open(aiLink(profile.aiPlatform, `Act as my PD Performance coach and build me a complete weekly training split.\nRequirements: ${bDays} training days per week, about ${bMins} minutes per session, main focus: ${bFocus}, goals: ${goalText(profile)}.\nFor every training day list the exercises in order with sets x reps, which pairs to superset (the first exercise of each session is always solo, no superset), rest times, and a one-line form cue per exercise. Include warm-up cardio before every session (1 mile easy run or 15 min stair stepper) and abs at the end of every session except leg days. Then explain in 2-3 sentences why this split fits me.\nAfter all of that, output the split one more time as a single JSON code block in exactly this shape, covering all 7 days with rest days as focus "Rest": {"summary":"why this split fits","days":[{"day":"Monday","focus":"...","notes":"one short line"}]}.\nFinish your answer by telling me to copy that JSON block, open my app at https://pdrayday.github.io/pd-performance/ on the Train tab, tap "Refresh from AI", paste it, and hit "Apply to app".`), "_blank")}>
                 <PlatformLogo s={14} /> Build my split with AI
               </Btn>
               <Btn variant="ghost" onClick={buildSplit} disabled={building}>
@@ -3687,7 +3724,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
             </button>
           )}
         </div>
-        <div className="mt-2">
+        <div className="mt-2 pd-classic">
           <DragList items={activeSplit} mode="swap" handle keyOf={(d) => d.day} onMove={swapDays} render={(d) => {
             const open = openDay === d.day;
             const dayVideos = videos.filter((v) => v.day === d.src);
@@ -3948,7 +3985,7 @@ function CardioAbsCard({ snaps, addSnap, isDone, toggleDone, noteGet, noteSet })
           </div>
         </div>
       ) : (
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 space-y-2 pd-classic">
           {(ca.items || []).length === 0 && <p style={{ ...fontBody, color: MUTED, fontSize: 12.5, margin: 0 }}>Nothing here yet — tap Edit to add cardio, abs, mobility, or anything you do every session.</p>}
           {(ca.items || []).map((x) => (
             <div key={x.id} style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px" }}>
@@ -4066,7 +4103,7 @@ function DietTab({ profile, dietPrefs, setDietPrefs, dietPlan, setDietPlan, snap
         {
           role: "user",
           content: `You are a nutrition coach. Build a simple weekly diet plan in plain language.
-Client: goal ${profile.goal || "general fitness"}, weight ${profile.weightLb || "?"} lb, trains 6 days/week (push/pull split, optional Hyrox/CrossFit-style conditioning day).
+Client: goals ${goalText(profile)}, weight ${profile.weightLb || "?"} lb, trains 6 days/week (push/pull split, optional Hyrox/CrossFit-style conditioning day).
 Diet goal: ${prefs.dietGoal}. ${mealLine}
 Foods they like: ${prefs.likes || "no preference"}.
 Foods to avoid (dislikes): ${prefs.dislikes || "none"}.
@@ -5510,13 +5547,13 @@ function LoginGate({ onLogin, onPin, onSite }) {
   return (
     <div className="fixed inset-0 overflow-y-auto" style={{ background: INK, zIndex: 80 }}>
       <Blotches />
-      {onSite && !IS_PHONE && (
+      {onSite && (
         <button onClick={onSite} className="flex items-center gap-1"
-          style={{ ...fontBody, fontWeight: 600, fontSize: 14, color: PAPER, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 13px", cursor: "pointer", position: "absolute", top: 16, left: 16 }}>
+          style={{ ...fontBody, fontWeight: 600, fontSize: 14, color: PAPER, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 13px", cursor: "pointer", position: "absolute", top: 16, left: 16, zIndex: 2 }}>
           <ChevronLeft size={16} /> Back to website
         </button>
       )}
-      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%", position: "relative", zIndex: 1 }}>
+      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%", position: "relative", zIndex: 1, paddingTop: onSite ? 72 : undefined }}>
         <div className="flex items-baseline gap-2 justify-center">
           <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, textTransform: "lowercase" }}>pd</span>
           <span style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
@@ -6134,7 +6171,7 @@ function MarketingSite({ onOpenApp, signedIn }) {
           </nav>
           <div className="flex items-center gap-2">
             <button onClick={() => onOpenApp()} className="flex items-center gap-1" style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: PAPER, background: "transparent", border: `1.5px solid ${LINE}`, borderRadius: 10, padding: "9px 13px", cursor: "pointer" }}>
-              <Smartphone size={15} /> {signedIn ? "Open app" : "Log in"}
+              <Smartphone size={15} /> Go to app
             </button>
             <button onClick={() => apply("")} style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: "#fff", background: SATIN, border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}>
               Apply<span className="hidden sm:inline"> for Coaching</span>
@@ -6414,7 +6451,7 @@ const siteFromUrl = () => {
     if (q.has("site")) return true;
     if (q.has("app") || q.has("client")) return false;
     if (window.storage) return false;
-    return !IS_PHONE;
+    return true;
   } catch (e) { return false; }
 };
 /* move between website and app with real browser history, so Back always works */
@@ -6422,8 +6459,7 @@ const pushRoute = (toSite) => {
   try {
     const u = new URL(location.href);
     u.searchParams.delete("site"); u.searchParams.delete("app");
-    if (toSite && IS_PHONE) u.searchParams.set("site", "");
-    if (!toSite && !IS_PHONE) u.searchParams.set("app", "");
+    if (!toSite) u.searchParams.set("app", "");
     const href = u.pathname + u.search.replace(/=(&|$)/g, "$1") + u.hash;
     if (href !== location.pathname + location.search + location.hash) history.pushState({ pdSite: toSite }, "", href);
   } catch (e) {}
@@ -6767,7 +6803,7 @@ export default function App() {
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
           --paper:#121214; --muted:#4A4A52; --red:#C8261D; --green:#15803D;
-          --satin: linear-gradient(118deg, #050506 0%, #2A2A2F 24%, #4A4A52 40%, #1C1C20 56%, #36363C 72%, #08080A 100%); --on-satin:#FFFFFF;
+          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F08A72 42%, #E6472F 56%, #EE7258 72%, #CB2B20 100%); --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
         * { box-sizing: border-box; }
@@ -6829,6 +6865,11 @@ export default function App() {
         .pd-light .pd-mq { background: linear-gradient(110deg, #4E070B 0%, #7D1015 20%, #A82A25 34%, #7A0F14 48%, #5A0A0E 60%, #962220 74%, #7D1015 88%, #4E070B 100%); background-size: 220% 100%; }
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
+        /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
+        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#E8402F; --green:#22c55e;
+          --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
+          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F08A72 42%, #E6472F 56%, #EE7258 72%, #CB2B20 100%); }
+        .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
         .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
         .pd-swatch[data-t="light"] { background: linear-gradient(135deg, #C3241B, #F08A72 45%, #E2402D 60%, #B5281B); }
         .pd-swatch[data-t="dark"] { background: linear-gradient(135deg, #050506, #4A4A52 45%, #16161A 62%, #D6281E 100%); }
@@ -6916,12 +6957,14 @@ export default function App() {
           style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 12, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
           <Menu size={18} color={RED} />
         </button>
-        {!IS_PHONE && (
-          <button onClick={() => setShowSite(true)} className="hidden md:flex items-center gap-1"
-            style={{ ...fontBody, fontWeight: 600, fontSize: 13.5, color: PAPER, background: "none", border: `1px solid ${LINE}`, borderRadius: 10, padding: "7px 11px", cursor: "pointer", position: "absolute", left: 64 }}>
-            <ChevronLeft size={15} /> Website
-          </button>
-        )}
+        <button onClick={() => setShowSite(true)} aria-label="Back to website" title="Back to website" className="hidden md:flex items-center gap-1"
+          style={{ ...fontBody, fontWeight: 600, fontSize: 13.5, color: PAPER, background: "none", border: `1px solid ${LINE}`, borderRadius: 10, padding: "7px 11px", cursor: "pointer", position: "absolute", left: 64 }}>
+          <ChevronLeft size={15} /> Website
+        </button>
+        <button onClick={() => setShowSite(true)} aria-label="Back to website" title="Back to website" className="flex md:hidden items-center justify-center"
+          style={{ width: 34, height: 34, background: "transparent", border: `1px solid ${LINE}`, borderRadius: 12, cursor: "pointer", position: "absolute", left: 62, padding: 0 }}>
+          <Globe size={16} color={PAPER} />
+        </button>
         <h1 onClick={() => setPage("home")} className="flex items-baseline gap-2" aria-label="PD Performance — online personal training"
           style={{ margin: 0, position: "absolute", left: "50%", transform: "translateX(-50%)", cursor: "pointer", whiteSpace: "nowrap" }}>
           <span className="brand-a" style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, letterSpacing: "0.04em", textTransform: "lowercase" }}>pd</span>
@@ -6988,7 +7031,7 @@ export default function App() {
             <button onClick={() => { setShowSite(true); setShowMenu(false); try { window.scrollTo(0, 0); } catch (e) {} }}
               className="flex items-center justify-between w-full"
               style={{ ...fontDisplay, fontSize: 13, letterSpacing: "0.14em", background: "none", border: "none", borderLeft: "3px solid transparent", borderRadius: 10, cursor: "pointer", padding: "11px 12px", color: PAPER, textAlign: "left" }}>
-              <span className="uppercase">Website</span>
+              <span className="uppercase">Back to website</span>
               <ArrowUpRight size={14} color={MUTED} />
             </button>
             <div style={{ borderTop: `1px solid ${LINE}`, margin: "14px 0" }} />
@@ -7055,7 +7098,7 @@ export default function App() {
       )}
 
       {/* content */}
-      <main className="px-4 pt-5 mx-auto" style={{ maxWidth: page === "home" && tab === "fuel" ? 980 : 640, paddingBottom: 118, position: "relative", zIndex: 1 }}>
+      <main className="px-4 pt-5 mx-auto" style={{ maxWidth: page === "home" && tab === "fuel" ? 980 : 640, paddingBottom: 176, position: "relative", zIndex: 1 }}>
         {!loaded ? (
           <div className="flex items-center gap-2 justify-center pt-16" style={{ ...fontMono, color: MUTED, fontSize: 13 }}>
             <RefreshCw size={14} className="animate-spin" /> loading…
