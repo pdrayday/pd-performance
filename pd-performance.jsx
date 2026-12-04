@@ -624,8 +624,9 @@ const SPLIT = [
 ];
 
 /* Pricing — every plan includes the app; the difference is how much direct access to Payton you get.
-   Coaching plans bill month-to-month, or paid in full for 6 months at a lower monthly rate. */
-const PIF_MONTHS = 6;
+   Coaching plans bill month-to-month, or paid in full for 90 days at a lower total. */
+const PIF_MONTHS = 3;
+const PIF_LABEL = "90 days";
 const PLANS = [
   {
     id: "basic",
@@ -663,8 +664,8 @@ const PLANS = [
     id: "standard",
     name: "Standard Coaching",
     sub: "Ongoing coaching",
-    monthly: 250,
-    pifMonthly: 200,
+    monthly: 350,
+    pifTotal: 1000,
     features: [
       "Everything in One-Time — month after month",
       "Messaging with a response within 24–48 hrs",
@@ -677,8 +678,8 @@ const PLANS = [
     id: "pro",
     name: "Pro Coaching",
     sub: "High access · high accountability",
-    monthly: 350,
-    pifMonthly: 300,
+    monthly: 425,
+    pifTotal: 1200,
     features: [
       "Everything in Standard",
       "Priority messaging — same-day response (within 24 hrs)",
@@ -694,7 +695,7 @@ const money = (n) => (n % 1 ? n.toFixed(2) : n.toLocaleString("en-US"));
 const planCharge = (p, billing) => {
   if (!p) return null;
   if (p.flat) return { amount: p.price, label: p.id === "basic" ? "one-time" : "flat · one month" };
-  if (billing === "pif") return { amount: p.pifMonthly * PIF_MONTHS, label: `paid in full · ${PIF_MONTHS} months ($${money(p.pifMonthly)}/mo)` };
+  if (billing === "pif") return { amount: p.pifTotal, label: `paid in full · ${PIF_LABEL}` };
   return { amount: p.monthly, label: "per month · cancel anytime" };
 };
 const ADDON = { name: "In-person training session", price: 100, note: "Add to One-Time or any coaching plan · one-on-one with Payton each week" };
@@ -812,7 +813,7 @@ const clientPinLogin = (pin, extraClients) => {
 };
 
 /* ---------- SEO / GEO content (rendered in footer + JSON-LD) ---------- */
-const SEO_DESC = "PD Performance is an online personal training program: a customizable muscle-building split, an optional Hyrox/CrossFit-style conditioning day, AI-built custom workout splits and diet plans, accountability tracking, and optional in-person coaching. Get the app and AI coach for a one-time $4.99, or work with Payton directly — one month for $300, or ongoing coaching from $200/month.";
+const SEO_DESC = "PD Performance is an online personal training program: a customizable muscle-building split, an optional Hyrox/CrossFit-style conditioning day, AI-built custom workout splits and diet plans, accountability tracking, and optional in-person coaching. Get the app and AI coach for a one-time $4.99, or work with Payton directly — one month for $300, or ongoing coaching from $350/month.";
 const FAQS = [
   {
     q: "What is PD Performance?",
@@ -820,7 +821,7 @@ const FAQS = [
   },
   {
     q: "How much does online personal training with PD Performance cost?",
-    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $300 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $250/month, or $200/month when you pay 6 months in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $350/month, or $300/month paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $100/month.",
+    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $300 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $425/month, or $1,200 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $100/month.",
   },
   {
     q: "Do I get a custom workout and diet plan?",
@@ -5685,7 +5686,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
   const pick = (id, b) => setPlan({ id, billing: b || billing, addon: profile.addon });
   const payVenmo = () => {
     const handle = trainerCfg.venmo || "your-trainer";
-    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 6 mo)" : " (monthly)"}${addonOn ? " + in-person training" : ""}`);
+    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 90 days)" : " (monthly)"}${addonOn ? " + in-person training" : ""}`);
     window.open(`https://venmo.com/u/${handle}?txn=pay&amount=${dueNow}&note=${note}`, "_blank");
   };
   const payStripe = () => {
@@ -5715,7 +5716,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
   const priceLine = (p) => p.flat
     ? <><span style={{ ...fontMono, fontSize: 22 }}>${money(p.price)}</span><div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>{p.per}</div></>
     : <><span style={{ ...fontMono, fontSize: 22 }}>${money(p.monthly)}</span><span style={{ ...fontBody, color: MUTED, fontSize: 11 }}>/mo</span>
-        <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>or ${money(p.pifMonthly)}/mo paid in full</div></>;
+        <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>or ${money(p.pifTotal)} for {PIF_LABEL} paid in full</div></>;
   return (
     <div className="space-y-5">
       <Card>
@@ -5746,7 +5747,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
         <div style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px", marginTop: 14 }}>
           <div style={{ ...fontDisplay, color: RED, fontSize: 11, letterSpacing: "0.14em" }} className="uppercase">Monthly or paid in full</div>
           <p style={{ ...fontBody, color: PAPER, fontSize: 12.5, lineHeight: 1.6, margin: "4px 0 0" }}>
-            Coaching plans bill month-to-month and you can cancel anytime. Or pay for {PIF_MONTHS} months up front and your monthly rate drops — Standard goes from $250 to $200 a month, Pro from $350 to $300.
+            Coaching plans bill month-to-month and you can cancel anytime. Or pay for 90 days up front and save — Standard is $1,000 for 90 days (vs $1,050 month to month), Pro is $1,200 (vs $1,275).
           </p>
         </div>
       </Card>
@@ -5763,7 +5764,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
                   <th key={p.id} style={{ ...fontDisplay, color: plan?.id === p.id ? RED : PAPER, fontSize: 10, letterSpacing: "0.04em", padding: "8px 2px", fontWeight: 600 }} className="uppercase">
                     {p.name.replace(" Coaching", "")}
                     <div style={{ ...fontMono, color: MUTED, fontSize: 10, letterSpacing: 0, fontWeight: 400, marginTop: 2, textTransform: "none" }}>
-                      {p.flat ? `$${money(p.price)}` : `from $${p.pifMonthly}`}
+                      {p.flat ? `$${money(p.price)}` : `$${money(p.monthly)}/mo`}
                     </div>
                   </th>
                 ))}
@@ -5814,7 +5815,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
                 {p.store && <p style={{ ...fontBody, color: MUTED, fontSize: 11, margin: "8px 0 0" }}>{p.store}</p>}
                 {active && !p.flat && (
                   <div className="flex mt-3" onClick={(e) => e.stopPropagation()} style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
-                    {[["monthly", `Monthly · $${money(p.monthly)}/mo`], ["pif", `Paid in full · $${money(p.pifMonthly)}/mo`]].map(([b, lab]) => (
+                    {[["monthly", `Monthly · $${money(p.monthly)}/mo`], ["pif", `Paid in full · $${money(p.pifTotal)} / ${PIF_LABEL}`]].map(([b, lab]) => (
                       <button key={b} onClick={() => pick(p.id, b)} className="uppercase"
                         style={{ flex: 1, ...fontDisplay, fontSize: 10.5, letterSpacing: "0.08em", padding: "8px 6px", border: "none", cursor: "pointer",
                           background: billing === b ? SATIN : "transparent", color: billing === b ? "#fff" : MUTED }}>
@@ -5825,7 +5826,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
                 )}
                 {active && !p.flat && billing === "pif" && (
                   <p style={{ ...fontBody, color: GREEN, fontSize: 11.5, margin: "8px 0 0" }}>
-                    ${money(p.pifMonthly * PIF_MONTHS)} for {PIF_MONTHS} months — you save ${money((p.monthly - p.pifMonthly) * PIF_MONTHS)}.
+                    ${money(p.pifTotal)} for {PIF_LABEL} — you save ${money(p.monthly * PIF_MONTHS - p.pifTotal)}.
                   </p>
                 )}
                 {active && (
@@ -5917,7 +5918,7 @@ const COACHING_FAQ = [
   { q: "Will my training and nutrition still be personalized on Standard?", a: "Yes. Every coaching plan gets a program and nutrition plan written for you. Standard just reviews and adjusts it twice a month instead of weekly." },
   { q: "Can I upgrade from Standard to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. You can switch plans whenever you like." },
   { q: "How do check-ins work?", a: "On your check-in Monday you fill out a short check-in in the app — weight, sleep, energy, wins and struggles, plus photos. Payton reviews it and adjusts your training and nutrition from there." },
-  { q: "What does paying in full get me?", a: "A lower monthly rate. Pay for 6 months up front and Standard drops from $250 to $200 a month, Pro from $350 to $300. Month-to-month plans can be cancelled anytime." },
+  { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,200 instead of $1,275. Month-to-month plans can be cancelled anytime." },
   { q: "What's the $4.99 Basic plan?", a: "The app on its own, with the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your questions. There's no direct access to Payton and no community chat." },
   { q: "Which option is right for me?", a: "If you're self-motivated and want a professional plan with regular check-ins, start with Standard. If you want someone in your corner every week, go Pro. Not sure yet? Book a consultation call or try One-Time for a month." },
   { q: "How do I get started?", a: "Apply below. Payton reviews every application personally and reaches out to set up your plan and get you into the app." },
@@ -6135,7 +6136,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       <div className="flex items-baseline gap-2 flex-wrap" style={{ marginTop: 14 }}>
         <span style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 40, lineHeight: 1 }}>${money(p.monthly)}</span>
         <span style={{ ...fontBody, color: MUTED, fontSize: 15 }}>/month</span>
-        <span style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 600, marginLeft: 6 }}>or ${money(p.pifMonthly)}/mo paid in full</span>
+        <span style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 600, marginLeft: 6 }}>or ${money(p.pifTotal)} for {PIF_LABEL} paid in full</span>
       </div>
       <p style={{ ...fontBody, color: MUTED, fontSize: 15.5, lineHeight: 1.65, marginTop: 14 }}>{desc}</p>
       <h4 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 18, margin: "18px 0 12px" }} className="uppercase">What's included</h4>
@@ -6161,7 +6162,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
     ["Messaging", "24–48 hrs", "24–48 hrs", "Same day", no],
     ["Community chat", yes, yes, yes, no],
     ["In-person sessions", "Add-on", "Add-on", "Priority booking", no],
-    ["Price", "$300 · 1 month", "$250/mo · $200 PIF", "$350/mo · $300 PIF", "$4.99 once"],
+    ["Price", "$300 · 1 month", "$350/mo · $1,000 / 90 days", "$425/mo · $1,200 / 90 days", "$4.99 once"],
   ];
   const navLink = { ...fontBody, color: PAPER, fontSize: 14.5, fontWeight: 500, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" };
 
@@ -6762,7 +6763,7 @@ export default function App() {
           offers: PLANS.flatMap((p) => p.flat
             ? [{ "@type": "Offer", name: `${p.name} — ${p.sub}`, price: String(p.price), priceCurrency: "USD" }]
             : [{ "@type": "Offer", name: `${p.name} — monthly`, price: String(p.monthly), priceCurrency: "USD" },
-               { "@type": "Offer", name: `${p.name} — ${PIF_MONTHS} months paid in full`, price: String(p.pifMonthly * PIF_MONTHS), priceCurrency: "USD" }]),
+               { "@type": "Offer", name: `${p.name} — ${PIF_LABEL} paid in full`, price: String(p.pifTotal), priceCurrency: "USD" }]),
         },
         {
           "@type": "FAQPage",
@@ -6805,19 +6806,19 @@ export default function App() {
         .pd-light {
           --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30);
           --paper:#FFFFFF; --muted:#FFE1D9; --red:#FFE6DD; --green:#C6F6D5;
-          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#B3261C;
+          --satin: #FFFFFF; --on-satin:#B3261C;
           --ink-glass:rgba(24,6,6,0.88); --ink-glass2:rgba(18,4,4,0.92);
         }
         .pd-dark {
           --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
           --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#9BEDB3;
-          --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#B3261C;
+          --satin: #FFFFFF; --on-satin:#B3261C;
           --ink-glass:rgba(110,16,11,0.90); --ink-glass2:rgba(88,12,9,0.94);
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
           --paper:#121214; --muted:#4A4A52; --red:#C8261D; --green:#15803D;
-          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F08A72 42%, #E6472F 56%, #EE7258 72%, #CB2B20 100%); --on-satin:#FFFFFF;
+          --satin: #D42D20; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
         * { box-sizing: border-box; }
@@ -6884,7 +6885,7 @@ export default function App() {
         /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
         .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#E8402F; --green:#22c55e;
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
-          --satin: linear-gradient(118deg, #C3241B 0%, #E2402D 24%, #F08A72 42%, #E6472F 56%, #EE7258 72%, #CB2B20 100%); }
+          --satin: #E8402F; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
         .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
         .pd-swatch[data-t="light"] { background: linear-gradient(135deg, #C3241B, #F08A72 38%, #E2402D 58%, #160404 100%); }
@@ -6900,6 +6901,7 @@ export default function App() {
         .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.25) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.01) 100%); }
         .pd-silver { --sheen: linear-gradient(118deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 22%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.06) 58%, rgba(255,255,255,0.65) 78%, rgba(255,255,255,0.15) 100%); }
         [style*="background: var(--surface)"], [style*="background: var(--surface2)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
+        button[style*="background: var(--surface"], a[style*="background: var(--surface"], input[style*="background: var(--surface"], select[style*="background: var(--surface"], textarea[style*="background: var(--surface"] { background-image: none !important; }
         /* sections are see-through satin glass over the satin background */
         .pd-light { --glass: rgba(40,8,6,0.30); --glass2: rgba(20,4,4,0.32); }
         .pd-dark { --glass: rgba(70,10,8,0.34); --glass2: rgba(40,6,6,0.38); }
@@ -6925,9 +6927,6 @@ export default function App() {
         @keyframes pdSheen { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
         .pd-satin-move { background-size: 200% 100% !important; transition: background-position .6s ease; }
         .pd-satin-move:hover { background-position: 100% 50% !important; }
-        .pd-btn.solid::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transition: left .55s ease; }
-        .pd-btn.solid:hover::after { left: 125%; }
         .pd-lift { transition: transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease, border-color .28s ease; }
         .pd-lift:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(0,0,0,0.32), 0 0 0 1px rgba(232,64,47,0.4); }
         .pd-glow { animation: pdGlow 3.6s ease-in-out infinite; }
