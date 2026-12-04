@@ -649,7 +649,7 @@ const PLANS = [
     id: "onetime",
     name: "One-Time",
     sub: "One month with Payton",
-    price: 300,
+    price: 500,
     per: "flat · one month, doesn't renew",
     flat: true,
     features: [
@@ -813,7 +813,7 @@ const clientPinLogin = (pin, extraClients) => {
 };
 
 /* ---------- SEO / GEO content (rendered in footer + JSON-LD) ---------- */
-const SEO_DESC = "PD Performance is an online personal training program: a customizable muscle-building split, an optional Hyrox/CrossFit-style conditioning day, AI-built custom workout splits and diet plans, accountability tracking, and optional in-person coaching. Get the app and AI coach for a one-time $4.99, or work with Payton directly — one month for $300, or ongoing coaching from $350/month.";
+const SEO_DESC = "PD Performance is an online personal training program: a customizable muscle-building split, an optional Hyrox/CrossFit-style conditioning day, AI-built custom workout splits and diet plans, accountability tracking, and optional in-person coaching. Get the app and AI coach for a one-time $4.99, or work with Payton directly — one month for $500, or ongoing coaching from $350/month.";
 const FAQS = [
   {
     q: "What is PD Performance?",
@@ -821,7 +821,7 @@ const FAQS = [
   },
   {
     q: "How much does online personal training with PD Performance cost?",
-    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $300 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $425/month, or $1,200 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $100/month.",
+    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $425/month, or $1,200 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $100/month.",
   },
   {
     q: "Do I get a custom workout and diet plan?",
@@ -5734,7 +5734,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
         <div className="mt-3 space-y-3">
           {[
             ["Basic · $4.99 one-time", "You get the app and the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your training and nutrition questions. You run it yourself — there's no direct access to Payton and no community chat."],
-            ["One-Time · $300 for one month", "A month working directly with Payton. He writes your personalized training program and nutrition plan, checks in with you weekly, and answers your messages. You're in the community chat. It doesn't renew — after the month you keep the app and AI coach."],
+            ["One-Time · $500 for one month", "A month working directly with Payton. He writes your personalized training program and nutrition plan, checks in with you weekly, and answers your messages. You're in the community chat. It doesn't renew — after the month you keep the app and AI coach."],
             ["Standard Coaching · ongoing", "Everything in One-Time, month after month. Check-ins on the 1st and 3rd Monday, a monthly 15-minute call, and your program and nutrition updated twice a month from your check-ins."],
             ["Pro Coaching · high accountability", "The closest Payton works with anyone. Weekly check-ins every Monday, a weekly 15-minute call, same-day messaging, your plan updated every week, and priority scheduling for in-person sessions."],
           ].map(([t, d]) => (
@@ -6162,7 +6162,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
     ["Messaging", "24–48 hrs", "24–48 hrs", "Same day", no],
     ["Community chat", yes, yes, yes, no],
     ["In-person sessions", "Add-on", "Add-on", "Priority booking", no],
-    ["Price", "$300 · 1 month", "$350/mo · $1,000 / 90 days", "$425/mo · $1,200 / 90 days", "$4.99 once"],
+    ["Price", "$500 · 1 month", "$350/mo · $1,000 / 90 days", "$425/mo · $1,200 / 90 days", "$4.99 once"],
   ];
   const navLink = { ...fontBody, color: PAPER, fontSize: 14.5, fontWeight: 500, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" };
 
