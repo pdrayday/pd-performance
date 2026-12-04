@@ -177,7 +177,7 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
           --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
           --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#9BEDB3;
           --satin: linear-gradient(118deg, #FFFFFF 0%, #F5E6E2 20%, #FFFFFF 38%, #F1DDD7 56%, #FFFFFF 74%, #F6E8E4 100%); --on-satin:#B3261C;
-          --ink-glass:rgba(12,12,13,0.94); --ink-glass2:rgba(10,10,11,0.96);
+          --ink-glass:rgba(110,16,11,0.90); --ink-glass2:rgba(88,12,9,0.94);
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
@@ -221,20 +221,21 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         .pd-light .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,232,224,0.30), rgba(255,232,224,0.09) 55%, rgba(255,232,224,0)); }
         .pd-light .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(8,2,2,0.42), rgba(8,2,2,0.12) 55%, rgba(8,2,2,0)); }
         .pd-light .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.10) 22%, rgba(255,255,255,0.03) 26%, transparent 33%, transparent 48%, rgba(0,0,0,0.16) 54%, transparent 60%, rgba(255,255,255,0.08) 70%, transparent 78%); }
-        .pd-dark .pd-blot { background: linear-gradient(118deg, #030304 0%, #111114 13%, #2E2E34 24%, #151518 34%, #060607 46%, #18181C 58%, #34343B 68%, #1A1A1E 77%, #0A0A0C 88%, #030304 100%);
+        .pd-dark .pd-blot { background: linear-gradient(118deg, #B5241A 0%, #5E0F0A 9%, #141417 18%, #2E2E34 27%, #121215 36%, #4A0C08 44%, #B8231A 50%, #5A0E0A 56%, #101012 65%, #34343B 73%, #151518 81%, #4E0D09 90%, #A81E14 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-dark .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0)); }
-        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.20), rgba(214,40,30,0.06) 55%, rgba(214,40,30,0)); }
+        .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.34), rgba(214,40,30,0.10) 55%, rgba(214,40,30,0)); }
         .pd-dark .pd-blot::before, .pd-silver .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
         .pd-dark .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.07) 22%, rgba(255,255,255,0.02) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.055) 58%, transparent 66%, transparent 80%, rgba(255,90,70,0.05) 86%, transparent 92%); }
-        .pd-silver .pd-blot { background: linear-gradient(118deg, #C9C9CD 0%, #E4E4E7 14%, #F7F7F8 25%, #D6D6DA 36%, #C4C4C9 48%, #E0E0E3 60%, #FAFAFB 70%, #D2D2D6 82%, #C2C2C7 100%);
+        .pd-silver .pd-blot { background: linear-gradient(118deg, #D0463A 0%, #E9A79D 9%, #F7F7F8 18%, #D6D6DA 27%, #F4F4F5 36%, #E39488 44%, #CB3326 50%, #E59A8F 56%, #FAFAFB 65%, #D2D2D6 73%, #F5F5F6 81%, #E08A7E 90%, #C42C20 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-silver .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.55), rgba(255,255,255,0.15) 55%, rgba(255,255,255,0)); }
-        .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.12), rgba(200,38,29,0.04) 55%, rgba(200,38,29,0)); }
+        .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.26), rgba(200,38,29,0.08) 55%, rgba(200,38,29,0)); }
         .pd-silver .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.45) 22%, rgba(255,255,255,0.12) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.35) 58%, transparent 66%, transparent 80%, rgba(200,38,29,0.05) 86%, transparent 92%); }
         .pd-silver .pd-blot::after { mix-blend-mode: multiply; opacity: 0.05; }
-        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #050506 0%, #232327 20%, #3E3E45 34%, #16161A 48%, #0A0A0C 60%, #2E2E34 74%, #1A1A1E 88%, #050506 100%); background-size: 220% 100%; }
-        .pd-dark .pd-mq-item b, .pd-silver .pd-mq-item b, .pd-light .pd-mq-item b { color: #FF5B47; }
+        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #8E1A12 0%, #C3241B 20%, #E2402D 34%, #F08A72 44%, #D6402D 56%, #B5281B 74%, #C93424 88%, #8E1A12 100%); background-size: 220% 100%; }
+        .pd-light .pd-mq-item b { color: #FF5B47; }
+        .pd-dark .pd-mq-item b, .pd-silver .pd-mq-item b { color: #FFFFFF; }
         .pd-silver .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(10,10,13,0.35) !important; background: rgba(255,255,255,0.45) !important; }
         .pd-silver .pd-btn.ghost:hover { border-color: #C8261D !important; }
         .pd-silver .pd-lift:hover { box-shadow: 0 22px 44px rgba(0,0,0,0.14), 0 0 0 1px rgba(200,38,29,0.4); }
@@ -266,8 +267,8 @@ ${t.note.trim()?`About me: ${t.note.trim()}`:""}`.trim();if(jA.phone){window.loc
         [style*="background: var(--surface)"], [style*="background: var(--surface2)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
         /* sections are see-through satin glass over the satin background */
         .pd-light { --glass: rgba(40,8,6,0.30); --glass2: rgba(20,4,4,0.32); }
-        .pd-dark { --glass: rgba(24,24,28,0.34); --glass2: rgba(10,10,12,0.36); }
-        .pd-silver { --glass: rgba(255,255,255,0.32); --glass2: rgba(255,255,255,0.40); }
+        .pd-dark { --glass: rgba(70,10,8,0.34); --glass2: rgba(40,6,6,0.38); }
+        .pd-silver { --glass: rgba(255,240,238,0.50); --glass2: rgba(255,246,244,0.58); }
         [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
         [style*="background: var(--surface2)"] { background-color: var(--glass2) !important; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
