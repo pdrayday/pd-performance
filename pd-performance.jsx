@@ -989,7 +989,7 @@ function DoneBox({ id, isDone, toggleDone }) {
   return (
     <button onClick={() => toggleDone(id)} title={on ? "Completed — tap to undo" : "Mark as completed"} aria-label={on ? "Completed — tap to undo" : "Mark as completed"}
       className={on ? "pd-donebox on" : "pd-donebox"}
-      style={{ background: on ? "rgba(34,197,94,0.15)" : SURFACE2, border: `1.5px solid ${on ? GREEN : LINE}`, borderRadius: 7, width: 26, height: 26, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, padding: 0, transition: "border-color .12s, background .12s" }}>
+      style={{ background: on ? "rgba(22,163,74,0.15)" : SURFACE2, border: `1.5px solid ${on ? GREEN : LINE}`, borderRadius: 7, width: 26, height: 26, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, padding: 0, transition: "border-color .12s, background .12s" }}>
       <Check size={15} className={on ? "pd-check" : undefined} color={on ? GREEN : MUTED} strokeWidth={on ? 3 : 2} style={{ opacity: on ? 1 : 0.4 }} />
     </button>
   );
@@ -1439,7 +1439,7 @@ function MealSwap({ note, onSave, onClear }) {
     setTxt(""); setOpen(false); setBusy(false);
   };
   if (note) return (
-    <div className="mt-2" style={{ border: `1px solid ${GREEN}`, background: "rgba(34,197,94,0.08)", borderRadius: 8, padding: "8px 10px" }}>
+    <div className="mt-2" style={{ border: `1px solid ${GREEN}`, background: "rgba(22,163,74,0.08)", borderRadius: 8, padding: "8px 10px" }}>
       <div className="flex items-start justify-between gap-2">
         <div style={{ minWidth: 0 }}>
           <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600 }}>Ate instead: <span style={{ fontWeight: 400 }}>{note.text}</span></div>
@@ -5966,7 +5966,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 78;
+const SHOT_V = 79;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -6819,19 +6819,19 @@ export default function App() {
         /* light = coral satin, dark = deep wine satin — white type on both */
         .pd-light {
           --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30);
-          --paper:#FFFFFF; --muted:#FFE1D9; --red:#FFE6DD; --green:#C6F6D5;
+          --paper:#FFFFFF; --muted:#FFE1D9; --red:#FFE6DD; --green:#16A34A;
           --satin: #FFFFFF; --on-satin:#B3261C;
           --ink-glass:rgba(24,6,6,0.88); --ink-glass2:rgba(18,4,4,0.92);
         }
         .pd-dark {
           --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
-          --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#9BEDB3;
+          --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#16A34A;
           --satin: #FFFFFF; --on-satin:#B3261C;
           --ink-glass:rgba(40,12,11,0.92); --ink-glass2:rgba(30,10,9,0.95);
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
-          --paper:#121214; --muted:#4A4A52; --red:#C42F22; --green:#15803D;
+          --paper:#121214; --muted:#4A4A52; --red:#C42F22; --green:#16A34A;
           --satin: #CF3727; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
@@ -6897,7 +6897,7 @@ export default function App() {
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
         /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
-        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#D6402D; --green:#22c55e;
+        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#D6402D; --green:#16A34A;
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
           --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -6970,7 +6970,7 @@ export default function App() {
         .pd-check { animation: pdCheck .42s cubic-bezier(.3,1.6,.5,1) both; }
         @keyframes pdCheck { 0% { transform: scale(.4) rotate(-12deg); opacity: .2; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
         .pd-donebox.on { animation: pdRing .5s ease-out; }
-        @keyframes pdRing { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); } 100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
+        @keyframes pdRing { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.55); } 100% { box-shadow: 0 0 0 10px rgba(22,163,74,0); } }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .pd-rv-on .pd-rv, .pd-rv-on .pd-rv .pd-stg > * { opacity: 1 !important; transform: none !important; } }
       `}</style>
 
