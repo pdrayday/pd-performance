@@ -5966,13 +5966,19 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-function PhoneShot({ src, caption, tilt = 0, float }) {
+const SHOT_V = 78;
+const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
+function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
+  const cur = theme === "dark" || theme === "silver" ? theme : "light";
   return (
     <figure className={float ? `pd-float${float === "late" ? " late" : ""}` : undefined} style={{ margin: 0, textAlign: "center" }}>
       <div style={{ width: "100%", maxWidth: 290, margin: "0 auto", borderRadius: 38, padding: 9, background: "#000", border: "1.5px solid #2c2c31",
         boxShadow: "0 30px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset", transform: tilt ? `rotate(${tilt}deg)` : undefined }}>
-        <div style={{ borderRadius: 30, overflow: "hidden", aspectRatio: "390 / 780", background: "#0A0A0B" }}>
-          <img src={src} alt={caption || "pd / performance app"} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", display: "block" }} />
+        <div style={{ position: "relative", borderRadius: 30, overflow: "hidden", aspectRatio: "390 / 780", background: "#0A0A0B" }}>
+          {["light", "dark", "silver"].map((t) => (
+            <img key={t} src={shotSrc(shot, t)} alt={t === cur ? (caption || "pd / performance app") : ""} aria-hidden={t === cur ? undefined : "true"} loading="lazy"
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", display: "block", opacity: t === cur ? 1 : 0, transition: "opacity .45s ease" }} />
+          ))}
         </div>
       </div>
       {caption && <figcaption style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 22, marginTop: 18 }} className="uppercase">{caption}</figcaption>}
@@ -6218,8 +6224,8 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
             </div>
           </div>
           <div className="flex justify-center gap-5 items-end">
-            <div style={{ width: "min(290px, 72vw)" }}><PhoneShot src="./assets/shot-train.jpg" float /></div>
-            <div className="hidden lg:block" style={{ width: 220, marginBottom: -30 }}><PhoneShot src="./assets/shot-track.jpg" tilt={4} float="late" /></div>
+            <div style={{ width: "min(290px, 72vw)" }}><PhoneShot shot="train" theme={theme} float /></div>
+            <div className="hidden lg:block" style={{ width: 220, marginBottom: -30 }}><PhoneShot shot="track" theme={theme} tilt={4} float="late" /></div>
           </div>
         </div>
       </section>
@@ -6324,9 +6330,9 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
           <button onClick={() => onOpenApp()} style={{ ...fontBody, fontWeight: 700, fontSize: 15, color: "#fff", background: SATIN, border: "none", borderRadius: 99, padding: "9px 20px", cursor: "pointer" }}>Open</button>
         </div>
         <div className="grid md:grid-cols-3 gap-10 pd-stg" style={{ marginTop: 48 }}>
-          <PhoneShot src="./assets/shot-train.jpg" caption="Your training" />
-          <PhoneShot src="./assets/shot-fuel.jpg" caption="Your nutrition" />
-          <PhoneShot src="./assets/shot-track.jpg" caption="Your accountability" />
+          <PhoneShot shot="train" theme={theme} caption="Your training" />
+          <PhoneShot shot="fuel" theme={theme} caption="Your nutrition" />
+          <PhoneShot shot="track" theme={theme} caption="Your accountability" />
         </div>
         <div className="grid md:grid-cols-3 gap-4 pd-stg" style={{ marginTop: 48 }}>
           {[[Smartphone, "Put it on your phone", "On iPhone, open this site in Safari, tap Share, then “Add to Home Screen.” It opens full-screen like any other app."],
