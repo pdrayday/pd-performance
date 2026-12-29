@@ -5550,11 +5550,11 @@ function LoginGate({ onLogin, onPin, onSite }) {
       <Blotches />
       {onSite && (
         <button onClick={onSite} className="flex items-center gap-1"
-          style={{ ...fontBody, fontWeight: 600, fontSize: 14, color: PAPER, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 13px", cursor: "pointer", position: "absolute", top: 16, left: 16, zIndex: 2 }}>
+          style={{ ...fontBody, fontWeight: 600, fontSize: 14, color: PAPER, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 13px", cursor: "pointer", position: "absolute", top: "calc(16px + env(safe-area-inset-top))", left: 16, zIndex: 2 }}>
           <ChevronLeft size={16} /> Back to website
         </button>
       )}
-      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%", position: "relative", zIndex: 1, paddingTop: onSite ? 72 : undefined }}>
+      <div className="mx-auto px-5 py-8 flex flex-col" style={{ maxWidth: 420, minHeight: "100%", position: "relative", zIndex: 1, paddingTop: onSite ? "calc(72px + env(safe-area-inset-top))" : "calc(32px + env(safe-area-inset-top))" }}>
         <div className="flex items-baseline gap-2 justify-center">
           <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, textTransform: "lowercase" }}>pd</span>
           <span style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
@@ -6175,7 +6175,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
   return (
     <div style={{ color: PAPER, minHeight: "100vh", position: "relative", zIndex: 1 }}>
       {/* nav */}
-      <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}` }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}`, paddingTop: "env(safe-area-inset-top)" }}>
         <div className="flex items-center justify-between gap-3" style={{ maxWidth: 1180, margin: "0 auto", padding: "12px 20px" }}>
           <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pd / performance — top of page" className="flex items-baseline gap-2" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
             <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 24, fontWeight: 500, textTransform: "lowercase" }}>pd</span>
@@ -6322,7 +6322,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <SiteH2 center accent="the app">Inside</SiteH2>
         <SiteLead center>Your coaching dashboard — workouts, meals, check-ins, accountability, and messaging in one place.</SiteLead>
         <div className="flex items-center gap-4" style={{ maxWidth: 420, margin: "32px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 14 }}>
-          <img src="./icon-192.png?v=5" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
+          <img src="./icon-192.png?v=6" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...fontBody, color: PAPER, fontSize: 18, fontWeight: 700 }}>pd / performance</div>
             <div style={{ ...fontBody, color: MUTED, fontSize: 14 }}>Health & Fitness</div>
@@ -6982,7 +6982,7 @@ export default function App() {
         try { window.scrollTo(0, 0); } catch (e) {}
       }} /> : <>
       {/* header — menu left, brand centered, theme + avatar right */}
-      <header className="sticky top-0" style={{ background: "var(--ink-glass)", backdropFilter: "blur(8px)", borderBottom: `1px solid ${LINE}`, zIndex: 50 }}>
+      <header className="sticky top-0" style={{ background: "var(--ink-glass)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", borderBottom: `1px solid ${LINE}`, zIndex: 50, paddingTop: "env(safe-area-inset-top)" }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ position: "relative" }}>
         <button onClick={() => setShowMenu(true)} aria-label="Open menu" title="Menu"
           style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 12, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
@@ -7029,7 +7029,7 @@ export default function App() {
       {showMenu && (
         <div onClick={() => setShowMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 90, background: "rgba(0,0,0,0.58)" }}>
           <div onClick={(e) => e.stopPropagation()}
-            style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 286, background: SURFACE, borderRight: `1px solid ${LINE}`, padding: "18px 16px", overflowY: "auto", display: "flex", flexDirection: "column" }}>
+            style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 286, background: SURFACE, borderRight: `1px solid ${LINE}`, padding: "calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))", overflowY: "auto", display: "flex", flexDirection: "column" }}>
             <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
               <span className="flex items-baseline gap-1">
                 <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 21, fontWeight: 400, textTransform: "lowercase" }}>pd</span>
