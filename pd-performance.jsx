@@ -678,8 +678,8 @@ const PLANS = [
     id: "pro",
     name: "Pro Coaching",
     sub: "High access · high accountability",
-    monthly: 425,
-    pifTotal: 1200,
+    monthly: 500,
+    pifTotal: 1400,
     features: [
       "Everything in Standard",
       "Priority messaging — same-day response (within 24 hrs)",
@@ -698,7 +698,7 @@ const planCharge = (p, billing) => {
   if (billing === "pif") return { amount: p.pifTotal, label: `paid in full · ${PIF_LABEL}` };
   return { amount: p.monthly, label: "per month · cancel anytime" };
 };
-const ADDON = { name: "In-person training session", price: 100, note: "Add to One-Time or any coaching plan · one-on-one with Payton each week" };
+const ADDON = { name: "In-person training session", price: 250, note: "Add to One-Time or any coaching plan · one-on-one with Payton" };
 
 /* ---------- AI platform logos (tiny inline SVGs) ---------- */
 const GoogleLogo = ({ s = 14 }) => (
@@ -821,7 +821,7 @@ const FAQS = [
   },
   {
     q: "How much does online personal training with PD Performance cost?",
-    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $425/month, or $1,200 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $100/month.",
+    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $500/month, or $1,400 for 90 days paid in full. In-person training can be added to One-Time or any coaching plan for $250 per session.",
   },
   {
     q: "Do I get a custom workout and diet plan?",
@@ -5686,7 +5686,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
   const pick = (id, b) => setPlan({ id, billing: b || billing, addon: profile.addon });
   const payVenmo = () => {
     const handle = trainerCfg.venmo || "your-trainer";
-    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 90 days)" : " (monthly)"}${addonOn ? " + in-person training" : ""}`);
+    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 90 days)" : " (monthly)"}${addonOn ? " + 1 in-person session" : ""}`);
     window.open(`https://venmo.com/u/${handle}?txn=pay&amount=${dueNow}&note=${note}`, "_blank");
   };
   const payStripe = () => {
@@ -5747,7 +5747,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
         <div style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px", marginTop: 14 }}>
           <div style={{ ...fontDisplay, color: RED, fontSize: 11, letterSpacing: "0.14em" }} className="uppercase">Monthly or paid in full</div>
           <p style={{ ...fontBody, color: PAPER, fontSize: 12.5, lineHeight: 1.6, margin: "4px 0 0" }}>
-            Coaching plans bill month-to-month and you can cancel anytime. Or pay for 90 days up front and save — Standard is $1,000 for 90 days (vs $1,050 month to month), Pro is $1,200 (vs $1,275).
+            Coaching plans bill month-to-month and you can cancel anytime. Or pay for 90 days up front and save — Standard is $1,000 for 90 days (vs $1,050 month to month), Pro is $1,400 (vs $1,500).
           </p>
         </div>
       </Card>
@@ -5845,7 +5845,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
               <div style={{ ...fontBody, color: PAPER, fontSize: 13, fontWeight: 600 }}>{ADDON.name}</div>
               <div style={{ ...fontBody, color: MUTED, fontSize: 12 }}>{selected && selected.noAddon ? "Not available on Basic — pick One-Time or a coaching plan" : ADDON.note}</div>
             </div>
-            <div style={{ ...fontMono, color: addonOn ? RED : PAPER, fontSize: 16, whiteSpace: "nowrap" }}>+${ADDON.price}/mo</div>
+            <div style={{ ...fontMono, color: addonOn ? RED : PAPER, fontSize: 16, whiteSpace: "nowrap" }}>+${ADDON.price}/session</div>
           </div>
           {addonOn && (
             <div className="mt-3">
@@ -5873,7 +5873,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
               <Eyebrow>Due now</Eyebrow>
               <div className="text-right">
                 <div style={{ ...fontMono, color: PAPER, fontSize: 28 }}>${money(dueNow)}</div>
-                <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>{selected.name} · {charge.label}{addonOn ? ` + $${ADDON.price} in-person (monthly)` : ""}</div>
+                <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>{selected.name} · {charge.label}{addonOn ? ` + $${ADDON.price} for 1 in-person session` : ""}</div>
               </div>
             </div>
             <div className="flex gap-3 mt-3 flex-wrap">
@@ -5918,7 +5918,7 @@ const COACHING_FAQ = [
   { q: "Will my training and nutrition still be personalized on Standard?", a: "Yes. Every coaching plan gets a program and nutrition plan written for you. Standard just reviews and adjusts it twice a month instead of weekly." },
   { q: "Can I upgrade from Standard to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. You can switch plans whenever you like." },
   { q: "How do check-ins work?", a: "On your check-in Monday you fill out a short check-in in the app — weight, sleep, energy, wins and struggles, plus photos. Payton reviews it and adjusts your training and nutrition from there." },
-  { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,200 instead of $1,275. Month-to-month plans can be cancelled anytime." },
+  { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,400 instead of $1,500. Month-to-month plans can be cancelled anytime." },
   { q: "What's the $4.99 Basic plan?", a: "The app on its own, with the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your questions. There's no direct access to Payton and no community chat." },
   { q: "Which option is right for me?", a: "If you're self-motivated and want a professional plan with regular check-ins, start with Standard. If you want someone in your corner every week, go Pro. Not sure yet? Book a consultation call or try One-Time for a month." },
   { q: "How do I get started?", a: "Apply below. Payton reviews every application personally and reaches out to set up your plan and get you into the app." },
@@ -6168,7 +6168,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
     ["Messaging", "24–48 hrs", "24–48 hrs", "Same day", no],
     ["Community chat", yes, yes, yes, no],
     ["In-person sessions", "Add-on", "Add-on", "Priority booking", no],
-    ["Price", "$500 · 1 month", "$350/mo · $1,000 / 90 days", "$425/mo · $1,200 / 90 days", "$4.99 once"],
+    ["Price", "$500 · 1 month", "$350/mo · $1,000 / 90 days", "$500/mo · $1,400 / 90 days", "$4.99 once"],
   ];
   const navLink = { ...fontBody, color: PAPER, fontSize: 14.5, fontWeight: 500, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" };
 
@@ -6268,7 +6268,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
           ))}
         </div>
         <p style={{ ...fontBody, color: MUTED, fontSize: 14.5, textAlign: "center", marginTop: 22 }}>
-          Add weekly in-person training to One-Time or any coaching plan for ${ADDON.price}/month.
+          Add in-person training to One-Time or any coaching plan for ${ADDON.price} per session.
         </p>
       </SiteSection>
 
