@@ -698,7 +698,7 @@ const planCharge = (p, billing) => {
   if (billing === "pif") return { amount: p.pifTotal, label: `paid in full · ${PIF_LABEL}` };
   return { amount: p.monthly, label: "per month · cancel anytime" };
 };
-const ADDON = { name: "In-person training session", price: 250, note: "Add to One-Time or any coaching plan · one-on-one with Payton" };
+const ADDON = { name: "Weekly in-person training", price: 250, note: "Add to One-Time or any coaching plan · one-on-one with Payton each week" };
 
 /* ---------- AI platform logos (tiny inline SVGs) ---------- */
 const GoogleLogo = ({ s = 14 }) => (
@@ -821,7 +821,7 @@ const FAQS = [
   },
   {
     q: "How much does online personal training with PD Performance cost?",
-    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $500/month, or $1,400 for 90 days paid in full. In-person training can be added to One-Time or any coaching plan for $250 per session.",
+    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $500/month, or $1,400 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $250/month.",
   },
   {
     q: "Do I get a custom workout and diet plan?",
@@ -5686,7 +5686,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
   const pick = (id, b) => setPlan({ id, billing: b || billing, addon: profile.addon });
   const payVenmo = () => {
     const handle = trainerCfg.venmo || "your-trainer";
-    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 90 days)" : " (monthly)"}${addonOn ? " + 1 in-person session" : ""}`);
+    const note = encodeURIComponent(`${selected.name}${selected.flat ? "" : billing === "pif" ? " (paid in full, 90 days)" : " (monthly)"}${addonOn ? " + weekly in-person training" : ""}`);
     window.open(`https://venmo.com/u/${handle}?txn=pay&amount=${dueNow}&note=${note}`, "_blank");
   };
   const payStripe = () => {
@@ -5845,7 +5845,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
               <div style={{ ...fontBody, color: PAPER, fontSize: 13, fontWeight: 600 }}>{ADDON.name}</div>
               <div style={{ ...fontBody, color: MUTED, fontSize: 12 }}>{selected && selected.noAddon ? "Not available on Basic — pick One-Time or a coaching plan" : ADDON.note}</div>
             </div>
-            <div style={{ ...fontMono, color: addonOn ? RED : PAPER, fontSize: 16, whiteSpace: "nowrap" }}>+${ADDON.price}/session</div>
+            <div style={{ ...fontMono, color: addonOn ? RED : PAPER, fontSize: 16, whiteSpace: "nowrap" }}>+${ADDON.price}/mo</div>
           </div>
           {addonOn && (
             <div className="mt-3">
@@ -5873,7 +5873,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
               <Eyebrow>Due now</Eyebrow>
               <div className="text-right">
                 <div style={{ ...fontMono, color: PAPER, fontSize: 28 }}>${money(dueNow)}</div>
-                <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>{selected.name} · {charge.label}{addonOn ? ` + $${ADDON.price} for 1 in-person session` : ""}</div>
+                <div style={{ ...fontBody, color: MUTED, fontSize: 11 }}>{selected.name} · {charge.label}{addonOn ? ` + $${ADDON.price} in-person (monthly)` : ""}</div>
               </div>
             </div>
             <div className="flex gap-3 mt-3 flex-wrap">
@@ -6268,7 +6268,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
           ))}
         </div>
         <p style={{ ...fontBody, color: MUTED, fontSize: 14.5, textAlign: "center", marginTop: 22 }}>
-          Add in-person training to One-Time or any coaching plan for ${ADDON.price} per session.
+          Add weekly in-person training to One-Time or any coaching plan for ${ADDON.price}/month.
         </p>
       </SiteSection>
 
