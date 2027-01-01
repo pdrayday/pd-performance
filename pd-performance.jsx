@@ -696,7 +696,7 @@ const planCharge = (p, billing) => {
   if (!p) return null;
   if (p.flat) return { amount: p.price, label: p.id === "basic" ? "one-time" : "flat · one month" };
   if (billing === "pif") return { amount: p.pifTotal, label: `paid in full · ${PIF_LABEL}` };
-  return { amount: p.monthly, label: "per month · cancel anytime" };
+  return { amount: p.monthly, label: "per month · 3-month minimum" };
 };
 const ADDON = { name: "Weekly in-person training", price: 250, note: "Add to One-Time or any coaching plan · one-on-one with Payton each week" };
 
@@ -821,7 +821,7 @@ const FAQS = [
   },
   {
     q: "How much does online personal training with PD Performance cost?",
-    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $500/month, or $1,400 for 90 days paid in full. Weekly in-person training can be added to One-Time or any coaching plan for $250/month.",
+    a: "Basic is a one-time $4.99: the full app with an AI coach that builds your splits and meal plans — no direct access to Payton and no community chat. One-Time is $500 for one month of direct coaching with a personalized program and nutrition plan. Standard Coaching is $350/month, or $1,000 for 90 days paid in full; Pro Coaching (weekly check-ins, weekly calls, same-day messaging) is $500/month, or $1,400 for 90 days paid in full. Both coaching plans have a 3-month minimum, then continue month to month. Weekly in-person training can be added to One-Time or any coaching plan for $250/month.",
   },
   {
     q: "Do I get a custom workout and diet plan?",
@@ -5711,6 +5711,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
     ["Plan updates", "AI", "Once", "2×/mo", "Weekly"],
     ["Replies", no, "24–48h", "24–48h", "Same day"],
     ["In-person add-on", no, yes, yes, yes],
+    ["Minimum", "None", "1 mo", "3 mo", "3 mo"],
   ];
   const cellText = { ...fontBody, color: PAPER, fontSize: 10.5, textAlign: "center", padding: "8px 2px", lineHeight: 1.25 };
   const priceLine = (p) => p.flat
@@ -5747,7 +5748,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
         <div style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px", marginTop: 14 }}>
           <div style={{ ...fontDisplay, color: RED, fontSize: 11, letterSpacing: "0.14em" }} className="uppercase">Monthly or paid in full</div>
           <p style={{ ...fontBody, color: PAPER, fontSize: 12.5, lineHeight: 1.6, margin: "4px 0 0" }}>
-            Coaching plans bill month-to-month and you can cancel anytime. Or pay for 90 days up front and save — Standard is $1,000 for 90 days (vs $1,050 month to month), Pro is $1,400 (vs $1,500).
+            Standard and Pro bill monthly with a 3-month minimum. After that you go month to month and can cancel anytime. Or pay for 90 days up front and save — Standard is $1,000 for 90 days (vs $1,050 month to month), Pro is $1,400 (vs $1,500).
           </p>
         </div>
       </Card>
@@ -5786,7 +5787,7 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
 
       <Card>
         <Eyebrow>Choose your plan</Eyebrow>
-        <p style={{ ...fontBody, color: MUTED, fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>Tap a plan to select it. You can switch anytime.</p>
+        <p style={{ ...fontBody, color: MUTED, fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>Tap a plan to select it. Standard and Pro have a 3-month minimum.</p>
         <div className="space-y-3 mt-3">
           {PLANS.map((p) => {
             const active = plan?.id === p.id;
@@ -5916,9 +5917,10 @@ const SITE_RESULTS = [];       // { name, quote, photo } — add real client res
 const COACHING_FAQ = [
   { q: "What's the difference between Standard and Pro Coaching?", a: "Both are fully personalized — your training program and nutrition plan are built by Payton around you. The difference is how closely we work together. Standard checks in twice a month with a monthly call; Pro checks in every week, has a weekly call, same-day messaging, and your plan updated every week." },
   { q: "Will my training and nutrition still be personalized on Standard?", a: "Yes. Every coaching plan gets a program and nutrition plan written for you. Standard just reviews and adjusts it twice a month instead of weekly." },
-  { q: "Can I upgrade from Standard to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. You can switch plans whenever you like." },
+  { q: "Can I upgrade from Standard to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. Moving from Pro down to Standard is available after your 3-month minimum." },
   { q: "How do check-ins work?", a: "On your check-in Monday you fill out a short check-in in the app — weight, sleep, energy, wins and struggles, plus photos. Payton reviews it and adjusts your training and nutrition from there." },
-  { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,400 instead of $1,500. Month-to-month plans can be cancelled anytime." },
+  { q: "Is there a minimum commitment?", a: "Yes. Standard and Pro both have a 3-month minimum, because real change takes time. After that you continue month to month and can cancel anytime. Paying for 90 days up front covers the minimum. If you only want a single month, choose One-Time." },
+  { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,400 instead of $1,500. It also covers the 3-month minimum. Monthly plans can be cancelled anytime after the first 3 months." },
   { q: "What's the $4.99 Basic plan?", a: "The app on its own, with the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your questions. There's no direct access to Payton and no community chat." },
   { q: "Which option is right for me?", a: "If you're self-motivated and want a professional plan with regular check-ins, start with Standard. If you want someone in your corner every week, go Pro. Not sure yet? Book a consultation call or try One-Time for a month." },
   { q: "How do I get started?", a: "Apply below. Payton reviews every application personally and reaches out to set up your plan and get you into the app." },
@@ -6144,6 +6146,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <span style={{ ...fontBody, color: MUTED, fontSize: 15 }}>/month</span>
         <span style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 600, marginLeft: 6 }}>or ${money(p.pifTotal)} for {PIF_LABEL} paid in full</span>
       </div>
+      <div style={{ ...fontBody, color: MUTED, fontSize: 14, marginTop: 6 }}>3-month minimum, then month to month</div>
       <p style={{ ...fontBody, color: MUTED, fontSize: 15.5, lineHeight: 1.65, marginTop: 14 }}>{desc}</p>
       <h4 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 18, margin: "18px 0 12px" }} className="uppercase">What's included</h4>
       <ul className="space-y-3" style={{ margin: 0, padding: 0, listStyle: "none" }}>{include.map((x) => <CheckLi key={x}>{x}</CheckLi>)}</ul>
@@ -6168,6 +6171,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
     ["Messaging", "24–48 hrs", "24–48 hrs", "Same day", no],
     ["Community chat", yes, yes, yes, no],
     ["In-person sessions", "Add-on", "Add-on", "Priority booking", no],
+    ["Minimum", "1 month", "3 months", "3 months", "None"],
     ["Price", "$500 · 1 month", "$350/mo · $1,000 / 90 days", "$500/mo · $1,400 / 90 days", "$4.99 once"],
   ];
   const navLink = { ...fontBody, color: PAPER, fontSize: 14.5, fontWeight: 500, background: "none", border: "none", cursor: "pointer", padding: "6px 2px" };
