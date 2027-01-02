@@ -1293,7 +1293,8 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
   const lastSaved = useRef(value || "");
   useEffect(() => { setTxt(value || ""); lastSaved.current = value || ""; setApplied(false); }, [dk, value]);
   const save = (v) => { if (v.trim() !== (lastSaved.current || "").trim()) { lastSaved.current = v; onSave(v.trim()); } };
-  const change = (v) => { setTxt(v); setApplied(false); clearTimeout(saveT.current); saveT.current = setTimeout(() => save(v), 600); };
+  const typed = useRef(false);
+  const change = (v) => { typed.current = true; setTxt(v); setApplied(false); clearTimeout(saveT.current); saveT.current = setTimeout(() => save(v), 600); };
   useEffect(() => () => clearTimeout(saveT.current), []);
 
   /* voice, Claude-style: tap the mic, a live waveform + running transcript show while you talk,
@@ -1391,11 +1392,29 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
   const prevItems = useRef(null);
   useEffect(() => {
     const prev = prevItems.current; prevItems.current = `${dk}#${itemsKey}`;
-    if (prev == null || prev === `${dk}#${itemsKey}` || !onApply || kind === "fuel" || !txt.trim()) return;
-    if (Object.keys(matches).length) onApply(matches);
+    if (prev == null || prev === `${dk}#${itemsKey}` || !prev.startsWith(`${dk}#`) || !onApply || kind === "fuel" || !txt.trim()) return;
+    const nm = Object.fromEntries(Object.entries(matches).filter(([id]) => !(id in manual)));
+    if (Object.keys(nm).length) onApply(nm);
   }, [itemsKey, dk]);
-  const statusOf = (it) => matches[it.id] || (isChecked && isChecked(it.id) ? "done" : null);
-  const pendingApply = kind !== "fuel" && items.some((it) => matches[it.id] && (matches[it.id] === "done") !== !!(isChecked && isChecked(it.id)));
+  /* tap any row to check / uncheck it yourself — that wins over what the note says, and it saves to the same
+     checklist the workout day / commitment uses, so it shows up checked there too */
+  const [manual, setManual] = useState({});
+  useEffect(() => { setManual({}); }, [dk]);
+  const noteMatches = Object.fromEntries(Object.entries(matches).filter(([id]) => !(id in manual)));
+  const statusOf = (it) => (it.id in manual ? (manual[it.id] ? "done" : null) : matches[it.id] || (isChecked && isChecked(it.id) ? "done" : null));
+  const pendingApply = kind !== "fuel" && items.some((it) => noteMatches[it.id] && (noteMatches[it.id] === "done") !== !!(isChecked && isChecked(it.id)));
+  /* what you type (or say) checks things off on its own a moment after you stop */
+  useEffect(() => {
+    if (!typed.current || kind === "fuel" || !onApply || !pendingApply) return;
+    const t = setTimeout(() => { onApply(noteMatches); }, 700);
+    return () => clearTimeout(t);
+  }, [txt]);
+  useEffect(() => { typed.current = false; }, [dk]);
+  const toggleItem = (it) => {
+    const next = statusOf(it) !== "done";
+    setManual((m) => ({ ...m, [it.id]: next }));
+    onApply && onApply({ [it.id]: next ? "done" : "missed" });
+  };
   const dayName = dayLabelOf(dk);
   const dateStr = new Date(dk + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
@@ -1518,23 +1537,24 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
       )}
 
       {/* train / track — what the text says you did */}
-      {kind !== "fuel" && hasContent && items.length > 0 && (
+      {kind !== "fuel" && items.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <div className="space-y-1">
             {items.map((it) => {
-              const m = matches[it.id]; const s = statusOf(it);
+              const m = it.id in manual ? null : matches[it.id]; const s = statusOf(it);
               return (
-                <div key={it.id} className="flex items-center gap-2" style={{ ...fontBody, fontSize: 13, color: s ? PAPER : MUTED, padding: "3px 0" }}>
+                <button type="button" key={it.id} onClick={() => toggleItem(it)} aria-pressed={s === "done"} title={s === "done" ? "Tap to uncheck" : "Tap to check off"}
+                  className="flex items-center gap-2 w-full" style={{ ...fontBody, fontSize: 13, color: s ? PAPER : MUTED, padding: "5px 0", background: "none", border: "none", cursor: "pointer", textAlign: "left" }}>
                   {s === "done" ? <Check size={15} color={GREEN} strokeWidth={3} /> : s === "missed" || m === "missed" ? <X size={15} color={RED} strokeWidth={3} /> : <span style={{ width: 15, height: 15, border: `1.5px solid ${LINE}`, borderRadius: 4, display: "inline-block", flexShrink: 0 }} />}
                   <span style={{ flex: 1, minWidth: 0 }}>{it.label}</span>
                   {m && <span style={{ ...fontBody, fontSize: 10.5, color: m === "done" ? GREEN : RED, fontWeight: 600 }}>{m === "done" ? "from your note" : "not done"}</span>}
-                </div>
+                </button>
               );
             })}
           </div>
           {pendingApply && onApply && (
             <div style={{ marginTop: 10 }}>
-              <Btn variant="ghost" onClick={() => { onApply(matches); setApplied(true); }}><Check size={14} color={GREEN} /> Check these off</Btn>
+              <Btn variant="ghost" onClick={() => { onApply(noteMatches); setApplied(true); }}><Check size={14} color={GREEN} /> Check these off</Btn>
             </div>
           )}
           {applied && !pendingApply && <p style={{ ...fontBody, color: GREEN, fontSize: 12, margin: "8px 0 0" }}>Checklist updated ✓</p>}
