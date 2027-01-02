@@ -6613,10 +6613,10 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       {/* nav */}
       <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}`, paddingTop: "env(safe-area-inset-top)" }}>
         <div className="flex items-center justify-between gap-3" style={{ maxWidth: 1180, margin: "0 auto", padding: "12px 20px" }}>
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pdray fitness — top of page" className="flex items-baseline gap-2" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pdray fitness — top of page" className="flex items-baseline gap-2 pd-hdr-logo" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
             <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 24, fontWeight: 500, textTransform: "lowercase" }}>pdray</span>
             <span style={{ color: RED, fontWeight: 700, fontSize: 20, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
-            <span style={{ ...fontDisplay, color: PAPER, fontSize: 17, fontWeight: 500, letterSpacing: "0.16em" }} className="hidden sm:inline">FITNESS</span>
+            <span style={{ ...fontDisplay, color: PAPER, fontSize: 17, fontWeight: 500, letterSpacing: "0.16em" }} className="pd-hdr-fit">FITNESS</span>
           </button>
           <nav className="hidden md:flex items-center gap-7" aria-label="Site">
             <button style={navLink} onClick={() => go("whats-included")}>Plans</button>
@@ -6627,10 +6627,10 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
           </nav>
           <div className="flex items-center gap-2">
             {setTheme && <ThemeSwatch theme={theme} setTheme={setTheme} />}
-            <button onClick={() => onOpenApp()} className="flex items-center gap-1" style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: PAPER, background: "transparent", border: `1.5px solid ${LINE}`, borderRadius: 10, padding: "9px 13px", cursor: "pointer" }}>
+            <button onClick={() => onOpenApp()} className="flex items-center gap-1 pd-hdr-btn" style={{ whiteSpace: "nowrap", ...fontBody, fontWeight: 700, fontSize: 14, color: PAPER, background: "transparent", border: `1.5px solid ${LINE}`, borderRadius: 10, padding: "9px 13px", cursor: "pointer" }}>
               <Smartphone size={15} /> Go to app
             </button>
-            <button onClick={() => apply("")} style={{ ...fontBody, fontWeight: 700, fontSize: 14, color: "#fff", background: SATIN, border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}>
+            <button onClick={() => apply("")} className="pd-hdr-btn" style={{ ...fontBody, whiteSpace: "nowrap", fontWeight: 700, fontSize: 14, color: "#fff", background: SATIN, border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}>
               Apply<span className="hidden sm:inline"> for Coaching</span>
             </button>
           </div>
@@ -6643,21 +6643,21 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <div className="grid md:grid-cols-2 items-center" style={{ maxWidth: 1180, width: "100%", margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1, gap: "clamp(20px, 4vw, 48px)" }}>
           <div className="pd-hero-in">
             <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: "clamp(10px, 2.2vh, 18px)", display: "inline-flex", alignItems: "center", gap: 8,
-              border: "1px solid rgba(232,64,47,0.55)", background: "rgba(232,64,47,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
+              border: "1px solid rgba(232,64,47,0.55)", background: "rgba(232,64,47,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase pd-hero-pill">
               <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, boxShadow: "0 0 0 3px rgba(232,64,47,0.25)" }} /> Personal training with Payton Dray
             </div>
             <h1 className="uppercase pd-hero-h1" style={{ ...fontDisplay, fontWeight: 700, lineHeight: 0.95, margin: 0, color: PAPER }}>
               Train harder.<br />Eat smarter.<br /><span style={{ color: RED }}>Stay accountable.</span>
             </h1>
-            <div style={{ ...fontDisplay, fontWeight: 600, color: RED, fontSize: "clamp(19px, min(3vw, 3.2vh), 26px)", marginTop: "clamp(8px, 1.6vh, 14px)" }}>Consistency beats complexity.</div>
+            <div className="pd-hero-tag" style={{ ...fontDisplay, fontWeight: 600, color: RED, fontSize: "clamp(19px, min(3vw, 3.2vh), 26px)", marginTop: "clamp(8px, 1.6vh, 14px)" }}>Consistency beats complexity.</div>
             <SiteLead style={{ marginTop: "clamp(8px, 1.6vh, 14px)", fontSize: "clamp(14.5px, min(2.2vw, 2.2vh), 17.5px)", lineHeight: 1.55 }}>I write your training and nutrition around the week you actually have, then check in to make sure it's working. The app tracks your lifts, meals and habits in between.</SiteLead>
-            <div className="flex flex-wrap gap-3" style={{ marginTop: "clamp(14px, 3vh, 28px)" }}>
+            <div className="flex flex-wrap gap-3 pd-hero-btns" style={{ marginTop: "clamp(14px, 3vh, 28px)" }}>
               <SiteBtn onClick={() => go("whats-included")}>See the Plans</SiteBtn>
               <SiteBtn solid={false} onClick={() => go("difference")}>Compare Them</SiteBtn>
             </div>
             <div className="flex flex-wrap pd-hero-links" style={{ marginTop: "clamp(2px, 1vh, 12px)", columnGap: 18, rowGap: 0 }}>
-              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Get Your Free Macros →</SiteBtn>
-              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 45-Minute Call</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} className="pd-hero-ic" /> Get Your Free Macros →</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} className="pd-hero-ic" /> Book a 45-Minute Call</SiteBtn>
             </div>
           </div>
           <div className="hidden md:flex justify-center gap-5 items-end">
@@ -7450,7 +7450,24 @@ export default function App() {
         @keyframes pdFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
         .pd-hero { padding: clamp(18px, 3.5vh, 56px) 0; }
         .pd-hero-h1 { font-size: clamp(32px, min(10.5vw, 6.9vh), 80px); }
-        @media (max-width: 767px) and (max-height: 620px) { .pd-hero-in p { font-size: 14px !important; line-height: 1.45 !important; } .pd-hero-links button { padding-top: 7px !important; padding-bottom: 7px !important; } }
+        @media (max-width: 639px) { .pd-hdr-logo { gap: 5px !important; flex-shrink: 0; } .pd-hdr-fit { font-size: clamp(12px, 3.7vw, 16px) !important; letter-spacing: .1em !important; } }
+        @media (max-width: 380px) { .pd-hdr-logo > span:first-child { font-size: 21px !important; } }
+        @media (max-width: 420px) { .pd-hdr-btn { padding-left: 10px !important; padding-right: 10px !important; font-size: 13.5px !important; } header .gap-2 { gap: 6px !important; } }
+        @media (max-width: 350px) { .pd-hdr-btn svg { display: none; } header > div { padding-left: 14px !important; padding-right: 14px !important; } }
+        @media (max-width: 370px) { .pd-hdr-btn { padding-left: 8px !important; padding-right: 8px !important; font-size: 13px !important; } }
+        /* phones: everything scales up to fill the screen (by width and by visible height), so there's little empty space */
+        @media (max-width: 767px) {
+          .pd-hero { padding: clamp(12px, 2.2svh, 26px) 0; }
+          .pd-hero-pill { font-size: clamp(10.5px, min(3.2vw, 1.75svh), 14px) !important; letter-spacing: .09em !important; white-space: nowrap; max-width: 100%; padding: .6em 1.1em !important; margin-bottom: clamp(10px, 2.6svh, 24px) !important; }
+          .pd-hero-h1 { font-size: clamp(34px, min(13.6vw, 7.3svh), 62px); line-height: .92 !important; }
+          .pd-hero-tag { font-size: clamp(19px, min(6.9vw, 3.6svh), 30px) !important; margin-top: clamp(8px, 2.1svh, 20px) !important; }
+          .pd-hero-in p { font-size: clamp(14px, min(4.6vw, 2.35svh), 19.5px) !important; line-height: 1.5 !important; margin-top: clamp(6px, 1.6svh, 16px) !important; }
+          .pd-hero-btns { margin-top: clamp(14px, 3.2svh, 30px) !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+          .pd-hero-btns > button { font-size: clamp(15px, min(4.5vw, 2.3svh), 19px) !important; padding: 0 10px !important; min-height: clamp(46px, 7.2svh, 62px); }
+          .pd-hero-links { margin-top: clamp(4px, 1.4svh, 14px) !important; flex-direction: column; }
+          .pd-hero-links button { font-size: clamp(15px, min(4.7vw, 2.4svh), 20px) !important; padding: clamp(6px, 1.3svh, 12px) 2px !important; justify-content: flex-start !important; }
+          .pd-hero-ic { width: 1.1em; height: 1.1em; }
+        }
         @media (min-width: 768px) { .pd-hero-h1 { font-size: clamp(44px, min(6.2vw, 9.2vh), 66px); } }
         .pd-hero-in > * { animation: pdUp .8s cubic-bezier(.2,.7,.2,1) both; }
         .pd-hero-in > *:nth-child(2) { animation-delay: .08s; } .pd-hero-in > *:nth-child(3) { animation-delay: .16s; }
