@@ -1,5 +1,5 @@
 {
-  "name": "PDray Performance",
+  "name": "PDray Fitness",
   "short_name": "pdray",
   "description": "Online personal training: custom workout splits, diet plans, and accountability.",
   "start_url": "./",
@@ -7,7 +7,7 @@
   "background_color": "#1A0606",
   "theme_color": "#1A0606",
   "icons": [
-    { "src": "./icon-192.png?v=10", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png?v=10", "sizes": "512x512", "type": "image/png" }
+    { "src": "./icon-192.png?v=11", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png?v=11", "sizes": "512x512", "type": "image/png" }
   ]
 }
