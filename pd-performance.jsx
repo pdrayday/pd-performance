@@ -6262,7 +6262,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 104;
+const SHOT_V = 105;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7208,8 +7208,8 @@ export default function App() {
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         /* accountability cards stand apart: white satin on coral, bright red on black, light red on silver */
         /* silver: soft light-red card so it stands out without shouting */
-        .pd-silver .pd-acct { --paper:#0B0B0D; --muted:#1A1A1D; --red:#0B0B0D; --line:rgba(120,20,14,0.28); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
-          background: linear-gradient(118deg, #EC9A8A 0%, #F3B5A9 24%, #E8887A 46%, #F2AFA2 62%, #EA9282 82%, #EFA597 100%) !important; border-color: rgba(200,38,29,0.38) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 26px rgba(160,30,20,0.22); }
+        .pd-silver .pd-acct { --paper:#C8261D; --muted:#B0271D; --red:#C8261D; --line:rgba(200,38,29,0.28); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
+          background: linear-gradient(118deg, #F6CBC2 0%, #FBE2DD 24%, #F3BEB3 46%, #FADAD4 62%, #F4C4BA 82%, #F8D3CC 100%) !important; border-color: rgba(200,38,29,0.45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 26px rgba(160,30,20,0.22); }
         .pd-silver .pd-acct, .pd-silver .pd-acct * { text-shadow: none !important; }
         .pd-silver .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
         /* black theme: red card, white type, black number boxes */
