@@ -6222,7 +6222,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 93;
+const SHOT_V = 94;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7165,13 +7165,19 @@ export default function App() {
         /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
         [style*="background: var(--surface"]:has([style*="position: fixed"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-        /* accountability cards stand apart: red satin on black & silver, black satin on coral */
-        .pd-dark .pd-acct, .pd-silver .pd-acct { --paper:#FFFFFF; --muted:#FFEDE9; --red:#FFFFFF; --line:rgba(255,255,255,0.38); --surface2:rgba(40,4,3,0.34); --satin:#FFFFFF; --on-satin:#B3261C; --flat2:#5A0E0A;
+        /* accountability cards stand apart: white satin on coral & black, red satin on silver */
+        .pd-silver .pd-acct { --paper:#FFFFFF; --muted:#FFEDE9; --red:#FFFFFF; --line:rgba(255,255,255,0.38); --surface2:rgba(40,4,3,0.34); --satin:#FFFFFF; --on-satin:#B3261C; --flat2:#5A0E0A;
           background: linear-gradient(118deg, #8E1A12 0%, #C3241B 20%, #E2402D 36%, #EE7D66 46%, #D6402D 58%, #B5281B 76%, #8E1A12 100%) !important; border-color: rgba(255,255,255,0.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(120,16,10,0.35); }
-        .pd-light .pd-acct { --paper:#FFFFFF; --muted:#C9C9CF; --red:#FF6B57; --line:rgba(255,255,255,0.16); --surface2:rgba(255,255,255,0.06); --satin:#FFFFFF; --on-satin:#B3261C; --flat2:#1A1A1E;
-          background: linear-gradient(118deg, #050506 0%, #232327 20%, #3E3E45 34%, #16161A 48%, #0A0A0C 60%, #2E2E34 74%, #1A1A1E 88%, #050506 100%) !important; border-color: rgba(255,255,255,0.14) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
-        .pd-dark .pd-acct, .pd-silver .pd-acct, .pd-silver .pd-acct *, .pd-dark .pd-acct * { text-shadow: 0 1px 2px rgba(60,6,4,0.45); }
-        .pd-light .pd-acct, .pd-light .pd-acct * { text-shadow: none; }
+        .pd-silver .pd-acct, .pd-silver .pd-acct * { text-shadow: 0 1px 2px rgba(60,6,4,0.45); }
+        .pd-light .pd-acct, .pd-dark .pd-acct { --paper:#2A0C09; --muted:#8A3A31; --red:#C8261D; --line:rgba(200,38,29,0.22); --surface2:#FFF4F2; --glass2:#FFF4F2; --glass:#FFFFFF; --flat2:#FFF4F2; --sheen:none; --satin:#CF3727; --on-satin:#FFFFFF;
+          background: linear-gradient(118deg, #ECECEE 0%, #FFFFFF 22%, #F5F5F7 38%, #FFFFFF 52%, #EAEAED 68%, #FFFFFF 84%, #F2F2F4 100%) !important; border-color: rgba(255,255,255,0.7) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(60,6,4,0.28); }
+        .pd-light .pd-acct, .pd-light .pd-acct *, .pd-dark .pd-acct, .pd-dark .pd-acct * { text-shadow: none !important; }
+        .pd-light .pd-acct [style*="rgb(234, 179, 8)"], .pd-dark .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
+        /* coral: the scrolling ticker is white satin with red type */
+        .pd-light .pd-mq { background: linear-gradient(110deg, #E6E6EA 0%, #FFFFFF 20%, #F3F3F5 34%, #FFFFFF 48%, #E4E4E8 60%, #FFFFFF 74%, #F0F0F3 88%, #E6E6EA 100%) !important; background-size: 220% 100% !important; }
+        .pd-light .pd-mq-item { color: #C8261D; }
+        .pd-light .pd-mq-item b { color: #E2402D !important; }
+        .pd-light .pd-mq, .pd-light .pd-mq * { text-shadow: none !important; }
         /* coral: red tab bar, active tab is a white pill with a red icon */
         .pd-light .pd-navbar { border-color: rgba(255,255,255,0.28) !important; box-shadow: 0 8px 26px rgba(90,10,6,0.45) !important; }
         .pd-light .pd-navbtn[data-on="1"] { background: #FFFFFF !important; text-shadow: none !important; box-shadow: 0 2px 8px rgba(90,10,6,0.3); }
