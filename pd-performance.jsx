@@ -6400,7 +6400,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 116;
+const SHOT_V = 117;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -6638,33 +6638,38 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       </header>
 
       {/* hero */}
-      <section style={{ padding: "clamp(48px, 9vw, 110px) 0 clamp(56px, 9vw, 110px)", position: "relative", overflow: "hidden" }}>
-        <div className="grid md:grid-cols-2 gap-12 items-center" style={{ maxWidth: 1180, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1 }}>
+      {/* the whole hero fits in one screen on phones and desktops: sizes scale with the screen height too */}
+      <section className="pd-hero" style={{ position: "relative", overflow: "hidden", minHeight: "calc(100svh - 66px)", display: "flex", alignItems: "center" }}>
+        <div className="grid md:grid-cols-2 items-center" style={{ maxWidth: 1180, width: "100%", margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1, gap: "clamp(20px, 4vw, 48px)" }}>
           <div className="pd-hero-in">
-            <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: 18, display: "inline-flex", alignItems: "center", gap: 8,
+            <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: "clamp(10px, 2.2vh, 18px)", display: "inline-flex", alignItems: "center", gap: 8,
               border: "1px solid rgba(232,64,47,0.55)", background: "rgba(232,64,47,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
               <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, boxShadow: "0 0 0 3px rgba(232,64,47,0.25)" }} /> Personal training with Payton Dray
             </div>
-            <h1 style={{ ...fontDisplay, fontWeight: 700, fontSize: "clamp(40px, 10.5vw, 80px)", lineHeight: 0.95, margin: 0, color: PAPER }} className="uppercase">
+            <h1 className="uppercase pd-hero-h1" style={{ ...fontDisplay, fontWeight: 700, lineHeight: 0.95, margin: 0, color: PAPER }}>
               Train harder.<br />Eat smarter.<br /><span style={{ color: RED }}>Stay accountable.</span>
             </h1>
-            <div style={{ ...fontDisplay, fontWeight: 600, color: RED, fontSize: "clamp(20px, 3vw, 26px)", marginTop: 14 }}>Consistency beats complexity.</div>
-            <SiteLead>I write your training and nutrition around the week you actually have, then check in to make sure it's working. The app tracks your lifts, meals and habits in between.</SiteLead>
-            <div className="flex flex-wrap gap-3" style={{ marginTop: 28 }}>
+            <div style={{ ...fontDisplay, fontWeight: 600, color: RED, fontSize: "clamp(19px, min(3vw, 3.2vh), 26px)", marginTop: "clamp(8px, 1.6vh, 14px)" }}>Consistency beats complexity.</div>
+            <SiteLead style={{ marginTop: "clamp(8px, 1.6vh, 14px)", fontSize: "clamp(14.5px, min(2.2vw, 2.2vh), 17.5px)", lineHeight: 1.55 }}>I write your training and nutrition around the week you actually have, then check in to make sure it's working. The app tracks your lifts, meals and habits in between.</SiteLead>
+            <div className="flex flex-wrap gap-3" style={{ marginTop: "clamp(14px, 3vh, 28px)" }}>
               <SiteBtn onClick={() => go("whats-included")}>See the Plans</SiteBtn>
               <SiteBtn solid={false} onClick={() => go("difference")}>Compare Them</SiteBtn>
             </div>
-            <div className="flex flex-wrap gap-3" style={{ marginTop: 12 }}>
+            <div className="flex flex-wrap pd-hero-links" style={{ marginTop: "clamp(2px, 1vh, 12px)", columnGap: 18, rowGap: 0 }}>
               <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Get Your Free Macros →</SiteBtn>
               <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 45-Minute Call</SiteBtn>
             </div>
           </div>
-          <div className="flex justify-center gap-5 items-end">
-            <div style={{ width: "min(290px, 72vw)" }}><PhoneShot shot="train" theme={theme} float /></div>
-            <div className="hidden lg:block" style={{ width: 220, marginBottom: -30 }}><PhoneShot shot="track" theme={theme} tilt={4} float="late" /></div>
+          <div className="hidden md:flex justify-center gap-5 items-end">
+            <div style={{ width: "min(290px, calc((100svh - 150px) / 2.08))" }}><PhoneShot shot="train" theme={theme} float /></div>
+            <div className="hidden lg:block" style={{ width: "min(220px, calc((100svh - 150px) / 2.74))", marginBottom: -30 }}><PhoneShot shot="track" theme={theme} tilt={4} float="late" /></div>
           </div>
         </div>
       </section>
+      {/* on phones the app preview sits right under the hero so the hero itself fits the screen */}
+      <div className="md:hidden flex justify-center" style={{ padding: "8px 20px 40px" }}>
+        <div style={{ width: "min(290px, 72vw)" }}><PhoneShot shot="train" theme={theme} float /></div>
+      </div>
       <SiteMarquee />
 
       {/* coaching levels */}
@@ -7443,6 +7448,10 @@ export default function App() {
         .pd-float { animation: pdFloat 6.5s ease-in-out infinite; }
         .pd-float.late { animation-delay: -3.2s; }
         @keyframes pdFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .pd-hero { padding: clamp(18px, 3.5vh, 56px) 0; }
+        .pd-hero-h1 { font-size: clamp(32px, min(10.5vw, 6.9vh), 80px); }
+        @media (max-width: 767px) and (max-height: 620px) { .pd-hero-in p { font-size: 14px !important; line-height: 1.45 !important; } .pd-hero-links button { padding-top: 7px !important; padding-bottom: 7px !important; } }
+        @media (min-width: 768px) { .pd-hero-h1 { font-size: clamp(44px, min(6.2vw, 9.2vh), 66px); } }
         .pd-hero-in > * { animation: pdUp .8s cubic-bezier(.2,.7,.2,1) both; }
         .pd-hero-in > *:nth-child(2) { animation-delay: .08s; } .pd-hero-in > *:nth-child(3) { animation-delay: .16s; }
         .pd-hero-in > *:nth-child(4) { animation-delay: .24s; } .pd-hero-in > *:nth-child(5) { animation-delay: .32s; } .pd-hero-in > *:nth-child(6) { animation-delay: .4s; }
