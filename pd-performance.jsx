@@ -2664,7 +2664,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
                   const col = CAL_COLORS[b.color || "red"];
                   const end = new Date(2000, 0, 1, hh, mm + (parseInt(b.mins, 10) || 60));
                   return (
-                    <button key={b.key}
+                    <button key={b.key} className="pd-calev" data-c={b.color || "red"}
                       onPointerDown={(ev) => ev.stopPropagation()}
                       onClick={() => (b.src === "commit" ? cycleCommit(b.ref) : setEditEv(b.ref))}
                       title={b.src === "commit" ? "Commitment — tap to change color" : "Tap to edit"}
@@ -6262,7 +6262,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 105;
+const SHOT_V = 106;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7238,6 +7238,9 @@ export default function App() {
         .pd-silver .pd-navbtn span { color: #C8261D !important; border-color: #C8261D !important; }
         .pd-silver .pd-navbtn[data-on="1"] svg { stroke: #A8201A; fill: rgba(200,38,29,0.16); }
         .pd-silver .pd-navbtn[data-on="1"] span { color: #A8201A !important; }
+        /* calendar blocks: crisp text, no glow; on coral the red blocks flip to white with red type */
+        .pd-calev, .pd-calev * { text-shadow: none !important; }
+        .pd-light .pd-calev[data-c="red"] { background: #FFFFFF !important; color: #C8261D !important; box-shadow: 0 1px 4px rgba(90,10,6,0.25); }
         /* while a pop-up is open, lift the page above the bottom tab bar and chat button so nothing covers it */
         main:has([style*="position: fixed"][style*="inset: 0"]) { z-index: 200 !important; }
         .pd-danger { color: #FF6B57 !important; }
