@@ -6613,8 +6613,10 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       {/* nav */}
       <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}`, paddingTop: "env(safe-area-inset-top)" }}>
         <div className="flex items-center justify-between gap-3" style={{ maxWidth: 1180, margin: "0 auto", padding: "12px 20px" }}>
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pdray performance — top of page" className="flex items-center" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
-            <Wordmark size={26} gap={4} />
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pdray performance — top of page" className="flex items-baseline gap-2" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+            <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 24, fontWeight: 500, textTransform: "lowercase" }}>pdray</span>
+            <span style={{ color: RED, fontWeight: 700, fontSize: 20, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
+            <span style={{ ...fontDisplay, color: PAPER, fontSize: 17, fontWeight: 500, letterSpacing: "0.16em" }} className="hidden sm:inline">PERFORMANCE</span>
           </button>
           <nav className="hidden md:flex items-center gap-7" aria-label="Site">
             <button style={navLink} onClick={() => go("whats-included")}>Plans</button>
@@ -7489,7 +7491,9 @@ export default function App() {
         </button>
         <h1 onClick={() => setPage("home")} className="flex items-baseline gap-2" aria-label="PDray Performance — online personal training"
           style={{ margin: 0, position: "absolute", left: "50%", transform: "translateX(-50%)", cursor: "pointer", whiteSpace: "nowrap" }}>
-          <Wordmark size={26} gap={4} />
+          <span className="brand-a" style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, letterSpacing: "0.04em", textTransform: "lowercase" }}>pdray</span>
+          <span className="brand-slash" style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
+          <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 400, letterSpacing: "0.18em" }}>PERFORMANCE</span>
         </h1>
         <div className="flex items-center gap-2">
           <ThemeSwatch theme={theme} setTheme={setTheme} />
@@ -7520,7 +7524,10 @@ export default function App() {
           <div onClick={(e) => e.stopPropagation()}
             style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 286, background: SURFACE, borderRight: `1px solid ${LINE}`, padding: "calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))", overflowY: "auto", display: "flex", flexDirection: "column" }}>
             <div className="flex items-center justify-between" style={{ marginBottom: 16 }}>
-              <Wordmark size={22} gap={3} />
+              <span className="flex items-baseline gap-1">
+                <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 21, fontWeight: 400, textTransform: "lowercase" }}>pdray</span>
+                <span style={{ color: RED, fontWeight: 700, fontSize: 17, transform: "skewX(-12deg)", display: "inline-block" }}>/</span>
+              </span>
               <button onClick={() => setShowMenu(false)} aria-label="Close menu" style={{ background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 99, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <X size={15} color={PAPER} />
               </button>
