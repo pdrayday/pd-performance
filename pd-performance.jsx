@@ -1290,6 +1290,36 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
   const change = (v) => { setTxt(v); setApplied(false); clearTimeout(saveT.current); saveT.current = setTimeout(() => save(v), 600); };
   useEffect(() => () => clearTimeout(saveT.current), []);
 
+  /* voice: tap the mic, say what you ate / did, and it types into the box (Chrome, Edge, Safari) */
+  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+  const [listening, setListening] = useState(false);
+  const [micErr, setMicErr] = useState("");
+  const rec = useRef(null), base = useRef(""), wantOn = useRef(false), txtRef = useRef(txt);
+  txtRef.current = txt;
+  const joinBase = () => { const t = txtRef.current.trim(); return t ? t + (/[,.;\n]$/.test(t) ? " " : kind === "fuel" ? ", " : ". ") : ""; };
+  const tidy = (said) => (kind === "fuel" ? said.replace(/\b(?!(?:and|with|plus|of|about|like|maybe|around|or)\b)([a-z]+)\s+(?=\d)/gi, "$1, ") : said); /* "steak 6 eggs" -> "steak, 6 eggs" */
+  const startMic = () => {
+    if (!SR) { setMicErr("Voice typing isn't available in this browser — try Chrome or Safari, or use your keyboard's mic."); return; }
+    setMicErr("");
+    const r = new SR();
+    r.lang = navigator.language || "en-US"; r.continuous = true; r.interimResults = true;
+    base.current = joinBase();
+    r.onresult = (e) => { let said = ""; for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript; change((base.current + tidy(said.trim())).replace(/[ \t]+/g, " ")); };
+    r.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { setMicErr("Microphone is blocked — allow mic access for this site in your browser settings."); wantOn.current = false; }
+      else if (e.error !== "no-speech" && e.error !== "aborted") setMicErr("Voice paused — tap the mic to keep going.");
+    };
+    r.onend = () => {
+      if (wantOn.current) { base.current = joinBase(); try { r.start(); return; } catch (x) {} }
+      setListening(false); save(txtRef.current);
+    };
+    rec.current = r; wantOn.current = true;
+    try { r.start(); setListening(true); } catch (x) { setMicErr("Couldn't start the mic — try again."); }
+  };
+  const stopMic = () => { wantOn.current = false; try { rec.current && rec.current.stop(); } catch (x) {} setListening(false); };
+  useEffect(() => () => { wantOn.current = false; try { rec.current && rec.current.abort(); } catch (x) {} }, []);
+  useEffect(() => { if (wantOn.current) stopMic(); }, [dk]);
+
   const food = kind === "fuel" ? analyzeFoods(txt) : null;
   const matches = kind !== "fuel" ? matchChecklist(txt, items) : {};
   const statusOf = (it) => matches[it.id] || (isChecked && isChecked(it.id) ? "done" : null);
@@ -1331,9 +1361,19 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
         <Eyebrow>{C.title}</Eyebrow>
         <span style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600, background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 99, padding: "3px 10px", whiteSpace: "nowrap" }}>{dayName}</span>
       </div>
-      <textarea value={txt} onChange={(e) => change(e.target.value)} onBlur={() => save(txt)} placeholder={C.ph} aria-label={C.title}
-        style={{ ...inputStyle, minHeight: 84, resize: "vertical", marginTop: 12, fontSize: 15, lineHeight: 1.5 }} />
-      {!hasContent && <p style={{ ...fontBody, color: MUTED, fontSize: 12.5, lineHeight: 1.5, margin: "8px 0 0" }}>{C.hint}</p>}
+      <div style={{ position: "relative", marginTop: 12 }}>
+        <textarea value={txt} onChange={(e) => change(e.target.value)} onBlur={() => save(txt)} placeholder={listening ? "Listening… say it like you'd text it" : C.ph} aria-label={C.title}
+          style={{ ...inputStyle, minHeight: 84, resize: "vertical", fontSize: 15, lineHeight: 1.5, paddingRight: 54 }} />
+        <button type="button" onClick={listening ? stopMic : startMic} aria-label={listening ? "Stop voice typing" : "Say it instead of typing"} title={listening ? "Stop" : "Say it instead of typing"}
+          className={listening ? "pd-mic-on" : undefined}
+          style={{ position: "absolute", right: 8, bottom: 10, width: 38, height: 38, borderRadius: 99, border: listening ? "none" : `1px solid ${LINE}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+            background: listening ? SATIN : SURFACE2, boxShadow: listening ? "0 0 0 4px rgba(232,64,47,0.25)" : "none", transition: "background .15s" }}>
+          {listening ? <span style={{ width: 12, height: 12, borderRadius: 3, background: "var(--on-satin)" }} /> : <Mic size={18} color={RED} />}
+        </button>
+      </div>
+      {listening && <p style={{ ...fontBody, color: RED, fontSize: 12, fontWeight: 600, margin: "6px 0 0" }}>● Listening — tap the square when you're done.</p>}
+      {micErr && <p style={{ ...fontBody, color: MUTED, fontSize: 12, margin: "6px 0 0" }}>{micErr}</p>}
+      {!hasContent && !listening && <p style={{ ...fontBody, color: MUTED, fontSize: 12.5, lineHeight: 1.5, margin: "8px 0 0" }}>{C.hint} Or tap the mic and just say it.</p>}
 
       {/* fuel — instant macro breakdown */}
       {kind === "fuel" && hasContent && (
@@ -7191,6 +7231,8 @@ export default function App() {
         .pd-light .pd-navbtn[data-on="1"] { background: #FFFFFF !important; text-shadow: none !important; box-shadow: 0 2px 8px rgba(90,10,6,0.3); }
         .pd-light .pd-navbtn[data-on="1"] svg { stroke: #C8261D; fill: rgba(200,38,29,0.14); }
         .pd-light .pd-navbtn[data-on="1"] span { color: #C8261D !important; border-color: #C8261D !important; }
+        @keyframes pdMicPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(232,64,47,0.30); } 50% { box-shadow: 0 0 0 9px rgba(232,64,47,0.10); } }
+        .pd-mic-on { animation: pdMicPulse 1.3s ease-in-out infinite; }
         /* while a pop-up is open, lift the page above the bottom tab bar and chat button so nothing covers it */
         main:has([style*="position: fixed"][style*="inset: 0"]) { z-index: 200 !important; }
         .pd-danger { color: #FF6B57 !important; }
