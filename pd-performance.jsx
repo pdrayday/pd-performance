@@ -2387,7 +2387,8 @@ function TriBanner({ label, day, week, month, caption }) {
   else if (w.start) notes.push(`Counting from ${fmtShort(w.start)}`);
   if ((w.skips || []).length) notes.push(`${w.skips.length} skipped stretch${w.skips.length > 1 ? "es" : ""}`);
   return (
-    <Card>
+    <>
+    <Card className="pd-acct">
       <div className="flex items-center justify-between gap-2">
         <Eyebrow>{label}</Eyebrow>
         <button onClick={() => setShowReset(true)} aria-label="Reset or skip days" title="Reset or skip days"
@@ -2401,8 +2402,9 @@ function TriBanner({ label, day, week, month, caption }) {
         <p style={{ ...fontBody, color: PAPER, fontSize: 11.5, marginTop: 8, marginBottom: 0, borderLeft: `2px solid ${RED}`, paddingLeft: 8 }}>{notes.join(" · ")}</p>
       )}
       {caption && <p style={{ ...fontBody, color: MUTED, fontSize: 11, marginTop: 8, marginBottom: 0 }}>{caption}</p>}
-      {showReset && <AcctResetPanel onClose={() => setShowReset(false)} />}
     </Card>
+    {showReset && <AcctResetPanel onClose={() => setShowReset(false)} />}
+    </>
   );
 }
 
@@ -3743,11 +3745,11 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
   const qlItems = trainItemsFor(qlWeekday, customSplit).map((id) => ({ id, label: itemLabel(id, qlWeekday) }));
   return (
     <div className="space-y-5">
+      <TriBanner label="Training accountability" day={trainPctOver(1)} week={trainPctOver(7)} month={trainPctOver(30)}
+        caption="Workouts checked off vs your split. 80% or higher glows green." />
       <QuickLog kind="train" dk={logDk} value={noteGet("quick", "train") || ""} onSave={(v) => noteSet("quick", "train", v)}
         items={qlItems} isChecked={isDone} phone={coachPhone}
         onApply={(m) => { const ch = {}; Object.entries(m).forEach(([id, st]) => { ch[id] = st === "done"; }); setDoneMany && setDoneMany(ch, logDk); }} />
-      <TriBanner label="Training accountability" day={trainPctOver(1)} week={trainPctOver(7)} month={trainPctOver(30)}
-        caption="Workouts checked off vs your split. 80% or higher glows green." />
       <LogDayPicker value={logDk} what="exercise" onChange={(o) => {
         setLogDk(o.k);
         setEditDay(null);
@@ -4229,17 +4231,19 @@ Format: start with a 2-sentence overview including a daily calorie and protein t
   const qlPlanLine = mealKeysList.length ? `Meals on plan checked off: ${mealKeysList.filter((k) => isDone(`meal:${k}`)).length}/${mealKeysList.length}` : "";
   return (
     <>
+    {mealKeysList.length > 0 && (
+      <div style={{ marginBottom: 20 }}>
+        <TriBanner label="Nutrition accountability" day={mealPctOver(1)} week={mealPctOver(7)} month={mealPctOver(30)}
+          caption="Meals checked off vs your plan. 80% or higher glows green." />
+      </div>
+    )}
     <div style={{ marginBottom: 20 }}>
       <QuickLog kind="fuel" dk={logDk} value={noteGet("quick", "fuel") || ""} onSave={(v) => noteSet("quick", "fuel", v)}
         target={qlTarget} planLine={qlPlanLine} phone={coachPhone} />
     </div>
     {mealKeysList.length > 0 && (
       <div style={{ marginBottom: 20 }}>
-        <TriBanner label="Nutrition accountability" day={mealPctOver(1)} week={mealPctOver(7)} month={mealPctOver(30)}
-          caption="Meals checked off vs your plan. 80% or higher glows green." />
-        <div style={{ marginTop: 20 }}>
-          <LogDayPicker value={logDk} what="meal" onChange={(o) => setLogDk(o.k)} />
-        </div>
+        <LogDayPicker value={logDk} what="meal" onChange={(o) => setLogDk(o.k)} />
       </div>
     )}
     <div className="fuel-cols">
@@ -4667,6 +4671,12 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
         if (dx > 80) setView("calendar");
         if (dx < -80) setView("list");
       }}>
+      {commitments.length > 0 && (
+        <div style={{ marginBottom: 18 }}>
+          <TriBanner label="Commitment accountability" day={overallOver(1)} week={overallOver(7)} month={overallOver(30)}
+            caption="All commitments combined. 80% or higher glows green." />
+        </div>
+      )}
       <div style={{ marginBottom: 18 }}>
         <QuickLog kind="track" dk={logDk} value={noteGet("quick", "track", logDk) || ""} onSave={(v) => noteSet("quick", "track", v, logDk)}
           items={commitments.map((c) => ({ id: c.id, label: c.text }))} phone={trainerPhone}
@@ -4756,8 +4766,6 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
       {/* accountability stats */}
       {commitments.length > 0 && (
         <>
-          <TriBanner label="Commitment accountability" day={overallOver(1)} week={overallOver(7)} month={overallOver(30)}
-            caption="All commitments combined. 80% or higher glows green." />
           <Card>
             <Eyebrow>By commitment</Eyebrow>
             <div className="mt-3 space-y-2">
@@ -7157,6 +7165,13 @@ export default function App() {
         /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
         [style*="background: var(--surface"]:has([style*="position: fixed"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        /* accountability cards stand apart: red satin on black & silver, black satin on coral */
+        .pd-dark .pd-acct, .pd-silver .pd-acct { --paper:#FFFFFF; --muted:#FFEDE9; --red:#FFFFFF; --line:rgba(255,255,255,0.38); --surface2:rgba(40,4,3,0.34); --satin:#FFFFFF; --on-satin:#B3261C; --flat2:#5A0E0A;
+          background: linear-gradient(118deg, #8E1A12 0%, #C3241B 20%, #E2402D 36%, #EE7D66 46%, #D6402D 58%, #B5281B 76%, #8E1A12 100%) !important; border-color: rgba(255,255,255,0.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(120,16,10,0.35); }
+        .pd-light .pd-acct { --paper:#FFFFFF; --muted:#C9C9CF; --red:#FF5B47; --line:rgba(255,255,255,0.16); --surface2:rgba(255,255,255,0.06); --satin:#FFFFFF; --on-satin:#B3261C; --flat2:#1A1A1E;
+          background: linear-gradient(118deg, #050506 0%, #232327 20%, #3E3E45 34%, #16161A 48%, #0A0A0C 60%, #2E2E34 74%, #1A1A1E 88%, #050506 100%) !important; border-color: rgba(255,255,255,0.14) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
+        .pd-dark .pd-acct, .pd-silver .pd-acct, .pd-silver .pd-acct *, .pd-dark .pd-acct * { text-shadow: 0 1px 2px rgba(60,6,4,0.45); }
+        .pd-light .pd-acct, .pd-light .pd-acct * { text-shadow: none; }
         /* while a pop-up is open, lift the page above the bottom tab bar and chat button so nothing covers it */
         main:has([style*="position: fixed"][style*="inset: 0"]) { z-index: 200 !important; }
         .pd-danger { color: #FF6B57 !important; }
