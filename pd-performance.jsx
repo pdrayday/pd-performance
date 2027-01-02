@@ -6752,7 +6752,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <SiteH2 center accent="the app">Inside</SiteH2>
         <SiteLead center>Log your lifts, check off your meals, send your check-in and message me without switching apps.</SiteLead>
         <div className="flex items-center gap-4" style={{ maxWidth: 420, margin: "32px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 14 }}>
-          <img src="./icon-192.png?v=7" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
+          <img src="./icon-192.png?v=8" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...fontBody, color: PAPER, fontSize: 18, fontWeight: 700 }}>pd / performance</div>
             <div style={{ ...fontBody, color: MUTED, fontSize: 14 }}>Health & Fitness</div>
