@@ -6280,7 +6280,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       <SiteSection id="difference">
         <SiteH2 center accent="difference?">What's the</SiteH2>
         <SiteLead center>Every coaching plan is built entirely around you. The difference is how closely we work together.</SiteLead>
-        <div style={{ overflowX: "auto", marginTop: 40, WebkitOverflowScrolling: "touch" }}>
+        <div style={{ overflowX: "auto", marginTop: 40, WebkitOverflowScrolling: "touch", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: "4px 10px" }}>
           <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse", ...fontBody, fontSize: 15 }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -6307,7 +6307,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       {/* coaching FAQ */}
       <SiteSection id="faq">
         <SiteH2 center accent="FAQ">Coaching</SiteH2>
-        <div style={{ maxWidth: 820, margin: "36px auto 0" }}>
+        <div style={{ maxWidth: 820, margin: "36px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: "4px 22px" }}>
           {COACHING_FAQ.map((f, i) => (
             <div key={f.q} style={{ borderTop: `1px solid ${LINE}`, borderBottom: i === COACHING_FAQ.length - 1 ? `1px solid ${LINE}` : "none" }}>
               <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} className="flex items-center justify-between gap-4 w-full"
@@ -6823,7 +6823,7 @@ export default function App() {
         /* light = coral satin, dark = deep wine satin — white type on both */
         .pd-light {
           --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30);
-          --paper:#FFFFFF; --muted:#FFE1D9; --red:#FFE6DD; --green:#16A34A;
+          --paper:#FFFFFF; --muted:#FFF6F3; --red:#FFFFFF; --green:#16A34A;
           --satin: #FFFFFF; --on-satin:#B3261C;
           --ink-glass:rgba(24,6,6,0.88); --ink-glass2:rgba(18,4,4,0.92);
         }
@@ -6835,7 +6835,7 @@ export default function App() {
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
-          --paper:#121214; --muted:#4A4A52; --red:#C42F22; --green:#16A34A;
+          --paper:#0B0B0D; --muted:#222228; --red:#9E1C14; --green:#15803D;
           --satin: #CF3727; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
@@ -6887,7 +6887,7 @@ export default function App() {
         .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.26), rgba(200,38,29,0.08) 55%, rgba(200,38,29,0)); }
         .pd-silver .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.45) 22%, rgba(255,255,255,0.12) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.35) 58%, transparent 66%, transparent 80%, rgba(200,38,29,0.05) 86%, transparent 92%); }
         .pd-silver .pd-blot::after { mix-blend-mode: multiply; opacity: 0.05; }
-        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #8E1A12 0%, #C3241B 20%, #E2402D 34%, #F08A72 44%, #D6402D 56%, #B5281B 74%, #C93424 88%, #8E1A12 100%); background-size: 220% 100%; }
+        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #6E120C 0%, #A81E15 20%, #C3241B 34%, #B32219 44%, #9E1C14 56%, #8E1A12 74%, #A81E15 88%, #6E120C 100%); background-size: 220% 100%; }
         .pd-light .pd-mq-item b { color: #FF5B47; }
         .pd-dark .pd-mq-item b, .pd-silver .pd-mq-item b { color: #FFFFFF; }
         .pd-silver .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(10,10,13,0.35) !important; background: rgba(255,255,255,0.45) !important; }
@@ -6901,7 +6901,7 @@ export default function App() {
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
         /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
-        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#D6402D; --green:#16A34A;
+        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#EE5A45; --green:#16A34A;
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
           --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -6915,18 +6915,25 @@ export default function App() {
         .pd-btn.solid:hover { box-shadow: 0 12px 28px rgba(60,4,6,0.35) !important; }
         .pd-light .pd-lift:hover { box-shadow: 0 22px 44px rgba(80,6,6,0.35), 0 0 0 1px rgba(255,255,255,0.4); }
         /* ---- satin on every section, card, field and bar ---- */
-        .pd-light, .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.13) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.10) 56%, rgba(255,255,255,0.10) 76%, rgba(255,255,255,0) 100%); }
+        .pd-light, .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 22%, rgba(255,255,255,0.02) 36%, rgba(0,0,0,0.12) 56%, rgba(255,255,255,0.06) 76%, rgba(255,255,255,0) 100%); }
         .pd-dark { --sheen: linear-gradient(118deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.11) 22%, rgba(255,255,255,0.03) 36%, rgba(0,0,0,0.25) 56%, rgba(255,255,255,0.08) 76%, rgba(255,255,255,0.01) 100%); }
         .pd-silver { --sheen: linear-gradient(118deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.8) 22%, rgba(255,255,255,0.25) 38%, rgba(0,0,0,0.06) 58%, rgba(255,255,255,0.65) 78%, rgba(255,255,255,0.15) 100%); }
         [style*="background: var(--surface)"], [style*="background: var(--ink-glass"] { background-image: var(--sheen) !important; }
         button[style*="background: var(--surface"], a[style*="background: var(--surface"], input[style*="background: var(--surface"], select[style*="background: var(--surface"], textarea[style*="background: var(--surface"] { background-image: none !important; }
         /* sections are see-through satin glass over the satin background */
-        .pd-light { --glass: rgba(40,8,6,0.30); --glass2: rgba(20,4,4,0.32); }
-        .pd-dark { --glass: rgba(30,18,18,0.36); --glass2: rgba(22,14,14,0.40); }
-        .pd-silver { --glass: rgba(255,240,238,0.50); --glass2: rgba(255,246,244,0.58); }
+        .pd-light { --glass: rgba(34,6,5,0.62); --glass2: rgba(20,4,4,0.66); }
+        .pd-dark { --glass: rgba(14,10,10,0.58); --glass2: rgba(10,8,8,0.62); }
+        .pd-silver { --glass: rgba(255,250,249,0.80); --glass2: rgba(255,252,251,0.86); }
         [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
         /* small tiles, pills, chips and fields: flat solid fill, no satin */
         .pd-light { --flat2: #3A0E0B; } .pd-dark { --flat2: #1C1C1F; } .pd-silver { --flat2: #F2F2F4; } .pd-classic { --flat2: #1B1B1E; }
+        /* legibility halo: text stays readable over every part of the satin (dark halo on red/black, white halo on silver) */
+        .pd-light { text-shadow: 0 1px 3px rgba(20,2,2,0.65), 0 0 18px rgba(30,4,4,0.6); }
+        .pd-dark { text-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 16px rgba(0,0,0,0.55); }
+        .pd-silver { text-shadow: 0 0 3px rgba(255,255,255,1), 0 0 14px rgba(255,255,255,0.95), 0 0 28px rgba(255,255,255,0.8); }
+        .pd-silver .pd-mq, .pd-silver .pd-mq * { text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); }
+        .pd-light button, .pd-dark button, .pd-silver button, .pd-light a, .pd-dark a, .pd-silver a { text-shadow: inherit; }
+        [style*="var(--satin)"], [style*="var(--satin)"] *, .pd-classic, .pd-classic *, input, textarea, select, option, .pd-swatch { text-shadow: none !important; }
         [style*="background: var(--surface2)"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         @keyframes pdBlobA { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 5vh) scale(1.1); } 100% { transform: translate(-4vw, 9vh) scale(0.94); } }
         @keyframes pdBlobB { 0% { transform: translate(0, 0) scale(1.04); } 50% { transform: translate(-7vw, -4vh) scale(0.92); } 100% { transform: translate(5vw, -8vh) scale(1.1); } }
