@@ -6262,7 +6262,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 102;
+const SHOT_V = 103;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7208,8 +7208,8 @@ export default function App() {
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         /* accountability cards stand apart: white satin on coral, bright red on black, light red on silver */
         /* silver: soft light-red card so it stands out without shouting */
-        .pd-silver .pd-acct { --paper:#2A0C09; --muted:#7A2A22; --red:#B3261C; --line:rgba(200,38,29,0.22); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
-          background: linear-gradient(118deg, #F9DCD6 0%, #FBE7E3 24%, #F6CFC7 46%, #FCEAE6 62%, #F7D5CE 82%, #FAE1DC 100%) !important; border-color: rgba(200,38,29,0.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 8px 22px rgba(160,30,20,0.12); }
+        .pd-silver .pd-acct { --paper:#2A0C09; --muted:#5E1610; --red:#8E1A12; --line:rgba(160,30,20,0.28); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
+          background: linear-gradient(118deg, #EC9A8A 0%, #F3B5A9 24%, #E8887A 46%, #F2AFA2 62%, #EA9282 82%, #EFA597 100%) !important; border-color: rgba(200,38,29,0.38) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 26px rgba(160,30,20,0.22); }
         .pd-silver .pd-acct, .pd-silver .pd-acct * { text-shadow: none !important; }
         .pd-silver .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
         /* black theme: red card, white type, black number boxes */
@@ -7217,8 +7217,8 @@ export default function App() {
           background: linear-gradient(118deg, rgba(150,32,22,0.42) 0%, rgba(200,56,40,0.34) 30%, rgba(236,110,90,0.30) 48%, rgba(190,50,36,0.34) 66%, rgba(140,28,20,0.42) 100%), rgba(20,12,12,0.55) !important; border-color: rgba(255,91,71,0.38) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
         .pd-dark .pd-acct, .pd-dark .pd-acct * { text-shadow: 0 1px 2px rgba(60,6,4,0.4) !important; }
         .pd-dark .pd-acct [style*="background: var(--surface2)"] { --muted:#C4C4CA; --red:#FF5B47; --line:rgba(255,255,255,0.08); border-color: rgba(0,0,0,0.5) !important; }
-        .pd-light .pd-acct { --paper:#2A0C09; --muted:#8A3A31; --red:#C8261D; --line:rgba(200,38,29,0.22); --surface2:#FFF4F2; --glass2:#FFF4F2; --glass:#FFFFFF; --flat2:#FFF4F2; --sheen:none; --satin:#CF3727; --on-satin:#FFFFFF;
-          background: linear-gradient(118deg, #ECECEE 0%, #FFFFFF 22%, #F5F5F7 38%, #FFFFFF 52%, #EAEAED 68%, #FFFFFF 84%, #F2F2F4 100%) !important; border-color: rgba(255,255,255,0.7) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(60,6,4,0.28); }
+        .pd-light .pd-acct { --paper:#2A0C09; --muted:#6E1E16; --red:#A8201A; --line:rgba(160,30,20,0.25); --surface2:#FDEBE7; --glass2:#FDEBE7; --glass:#FFFFFF; --flat2:#FDEBE7; --sheen:none; --satin:#CF3727; --on-satin:#FFFFFF;
+          background: linear-gradient(118deg, #F2BFB5 0%, #F8D6CF 24%, #EEB0A4 46%, #F6D0C8 62%, #F0B9AE 82%, #F5CAC1 100%) !important; border-color: rgba(255,255,255,0.45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(60,6,4,0.28); }
         .pd-light .pd-acct, .pd-light .pd-acct * { text-shadow: none !important; }
         .pd-light .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
         /* coral: the scrolling ticker is white satin with red type */
@@ -7233,6 +7233,11 @@ export default function App() {
         .pd-light .pd-navbtn[data-on="1"] span { color: #C8261D !important; border-color: #C8261D !important; }
         @keyframes pdMicPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(232,64,47,0.30); } 50% { box-shadow: 0 0 0 9px rgba(232,64,47,0.10); } }
         .pd-mic-on { animation: pdMicPulse 1.3s ease-in-out infinite; }
+        /* silver: red icons and labels in the tab bar */
+        .pd-silver .pd-navbtn svg { stroke: #C8261D; }
+        .pd-silver .pd-navbtn span { color: #C8261D !important; border-color: #C8261D !important; }
+        .pd-silver .pd-navbtn[data-on="1"] svg { stroke: #A8201A; fill: rgba(200,38,29,0.16); }
+        .pd-silver .pd-navbtn[data-on="1"] span { color: #A8201A !important; }
         /* while a pop-up is open, lift the page above the bottom tab bar and chat button so nothing covers it */
         main:has([style*="position: fixed"][style*="inset: 0"]) { z-index: 200 !important; }
         .pd-danger { color: #FF6B57 !important; }
