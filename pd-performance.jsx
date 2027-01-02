@@ -4754,7 +4754,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
                 <button onClick={() => setCommitments(commitments.map((x) => x.id === c.id ? { ...x, cal: { start: "09:00", mins: "90", color: "red", ...(x.cal || {}), on: !x.cal?.on } } : x))}
                   className="flex items-center gap-2" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                   <div style={{ width: 36, height: 20, borderRadius: 99, position: "relative", transition: "background .15s", background: c.cal?.on ? SATIN : SURFACE2, border: `1px solid ${c.cal?.on ? RED : LINE}` }}>
-                    <div style={{ width: 14, height: 14, borderRadius: 99, background: PAPER, position: "absolute", top: 2, left: c.cal?.on ? 18 : 2, transition: "left .15s" }} />
+                    <div style={{ width: 14, height: 14, borderRadius: 99, background: c.cal?.on ? "var(--on-satin)" : PAPER, boxShadow: "0 1px 3px rgba(0,0,0,0.35)", position: "absolute", top: 2, left: c.cal?.on ? 18 : 2, transition: "left .15s" }} />
                   </div>
                   <CalendarDays size={13} color={c.cal?.on ? RED : MUTED} />
                   <span style={{ ...fontBody, color: c.cal?.on ? PAPER : MUTED, fontSize: 12 }}>
@@ -4808,7 +4808,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
                     background: rOn ? SATIN : SURFACE2, border: `1px solid ${rOn ? RED : LINE}`,
                   }}>
                     <div style={{
-                      width: 14, height: 14, borderRadius: 99, background: PAPER, position: "absolute", top: 2,
+                      width: 14, height: 14, borderRadius: 99, background: rOn ? "var(--on-satin)" : PAPER, boxShadow: "0 1px 3px rgba(0,0,0,0.35)", position: "absolute", top: 2,
                       left: rOn ? 18 : 2, transition: "left .15s",
                     }} />
                   </div>
@@ -6908,6 +6908,15 @@ export default function App() {
         .pd-light .pd-classic { --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30); --paper:#FFFFFF; --muted:#FFF6F3; --red:#FFFFFF; --glass:rgba(34,6,5,0.62); --glass2:rgba(20,4,4,0.66); --flat2:#3A0E0B; --satin:#FFFFFF; --on-satin:#B3261C; }
         .pd-silver .pd-classic { --ink:#DCDCDF; --surface:#FFFFFF; --surface2:#F2F2F4; --line:rgba(10,10,13,0.13); --paper:#0B0B0D; --muted:#3A3A42; --red:#0B0B0D; --glass:#FFFFFF; --glass2:#F2F2F4; --flat2:#F2F2F4; --on-satin:#FFFFFF; --satin:#CF3727; }
         [style*="background: var(--satin)"] { border-color: transparent !important; }
+        /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
+        [style*="background: var(--surface"]:has([style*="position: fixed"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        /* dropdowns: our own chevron with room on the right so it never crowds the edge */
+        .pd-light, .pd-dark { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
+        .pd-silver, .pd-silver .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B0B0D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
+        .pd-light .pd-classic, .pd-dark .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
+        html select, html select[style] { -webkit-appearance: none !important; appearance: none !important; padding-right: 40px !important; background-image: var(--chev) !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 14px 14px !important; }
+        select::-ms-expand { display: none; }
         .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
         .pd-swatch[data-t="light"] { background: linear-gradient(135deg, #C3241B, #F08A72 38%, #E2402D 58%, #160404 100%); }
         .pd-swatch[data-t="dark"] { background: linear-gradient(135deg, #050506, #4A4A52 45%, #16161A 62%, #D6281E 100%); }
@@ -6978,7 +6987,7 @@ export default function App() {
         .pd-rv-on .pd-rv.in .pd-stg > .pd-lift:hover { transform: translateY(-5px); transition-delay: 0s; }
 
         /* ---- app ---- */
-        .pd-tabin { animation: pdUp .42s cubic-bezier(.2,.7,.2,1) both; }
+        .pd-tabin { animation: pdUp .42s cubic-bezier(.2,.7,.2,1) backwards; }
         .pd-pop { animation: pdPop .38s cubic-bezier(.3,1.6,.5,1) both; }
         @keyframes pdPop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
         .pd-check { animation: pdCheck .42s cubic-bezier(.3,1.6,.5,1) both; }
