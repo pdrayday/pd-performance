@@ -4,7 +4,7 @@ import {
   Play, Plus, Trash2, ChevronRight, Flame, Sparkles, CreditCard, Users,
   RefreshCw, Check, X, Video, Settings, Camera, Heart, ImagePlus, Scale, Bell, CalendarDays,
   Sun, Moon, Link2, Download, Menu, ClipboardList, Pencil, Send, ChevronUp, ChevronDown, RotateCcw, GripVertical, ZoomIn, ZoomOut, ChevronLeft, Mic, Globe,
-  ArrowUpRight, Smartphone, Calculator
+  ArrowUpRight, Smartphone, Calculator, Pin, PinOff, ImageDown
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 
@@ -1552,15 +1552,17 @@ const INTAKE_SECTIONS = [
   ]],
 ];
 function downloadIntakePdf(light, preview) {
-  const st = pdfDoc("New Client Intake",
+  const img = preview === "image"; const L = img ? imgLine : pdfLine;
+  const st = (img ? imgDoc : pdfDoc)("New Client Intake",
     "pd / performance · Answer honestly — there are no wrong answers, and everything stays between us.", light);
   INTAKE_SECTIONS.forEach(([head, qs]) => {
-    pdfLine(st, head.toUpperCase(), { red: true, bold: true, size: 12, gap: 4 });
-    qs.forEach((q) => { pdfLine(st, q, { indent: true, bullet: true, gap: 2 }); st.y += 16; });
+    L(st, head.toUpperCase(), { red: true, bold: true, size: 12, gap: 4 });
+    qs.forEach((q) => { L(st, q, { indent: true, bullet: true, gap: 2 }); st.y += 16; });
     st.y += 6;
   });
-  pdfLine(st, "PHOTOS", { red: true, bold: true, size: 12, gap: 4 });
-  pdfLine(st, "Send 3 photos when you're ready — front, back, and side (phone propped up, normal lighting, snug clothing). Tracking only — nobody sees them but you and me.", { indent: true, muted: true });
+  L(st, "PHOTOS", { red: true, bold: true, size: 12, gap: 4 });
+  L(st, "Send 3 photos when you're ready — front, back, and side (phone propped up, normal lighting, snug clothing). Tracking only — nobody sees them but you and me.", { indent: true, muted: true });
+  if (img) return imgSave(st, "pd-client-intake");
   if (preview) return st.doc.output("bloburl");
   st.doc.save("pd-client-intake.pdf");
 }
@@ -1579,6 +1581,7 @@ function TrainerResources() {
       </p>
       <div className="mt-3 flex items-center gap-2 flex-wrap">
         <Btn onClick={() => downloadIntakePdf(light, false)}><Download size={14} /> Intake questionnaire</Btn>
+        <Btn onClick={() => downloadIntakePdf(light, "image")}><ImageDown size={14} /> Save to Photos</Btn>
         <Btn variant="ghost" onClick={() => setPrev(downloadIntakePdf(light, true))}>Preview</Btn>
         <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
           {["White", "Dark"].map((m) => {
@@ -3220,45 +3223,138 @@ function pdfLine(st, txt, o = {}) {
   if (o.bullet) { doc.setFillColor(PDF_RED[0], PDF_RED[1], PDF_RED[2]); doc.circle(66, st.y - 3, 1.8, "F"); }
   st.y += lines.length * (o.size || 10) * 1.45 + (o.gap ?? 5);
 }
+/* ---------- Save to Photos: the same content as the PDFs, drawn as one tall image ----------
+   On iPhone this opens the share sheet, where "Save Image" puts it in Photos. Elsewhere it downloads a PNG. */
+const IMG_LOGOS = {};
+if (typeof Image !== "undefined") {
+  [["dark", PD_LOGO_B64], ["light", PD_LOGO_DARK_B64]].forEach(([k, b]) => { const im = new Image(); im.src = "data:image/png;base64," + b; IMG_LOGOS[k] = im; });
+}
+let IMG_MCTX = null;
+const imgCtx = () => IMG_MCTX || (IMG_MCTX = document.createElement("canvas").getContext("2d"));
+const imgFont = (size, bold) => `${bold ? 700 : 400} ${size}px Inter, Helvetica, Arial, sans-serif`;
+function imgWrap(txt, font, width) {
+  const ctx = imgCtx(); ctx.font = font;
+  const out = [];
+  String(txt).split("\n").forEach((para) => {
+    let line = "";
+    para.split(/\s+/).filter(Boolean).forEach((w) => {
+      const tryL = line ? line + " " + w : w;
+      if (ctx.measureText(tryL).width <= width || !line) line = tryL;
+      else { out.push(line); line = w; }
+    });
+    out.push(line);
+  });
+  return out;
+}
+function imgDoc(title, subtitle, light) {
+  const pal = pdfPal(light);
+  const st = { img: true, light, pal, title, ops: [], y: 112 };
+  if (subtitle) {
+    const f = imgFont(9.5); const ls = imgWrap(subtitle, f, 504);
+    st.ops.push({ lines: ls, x: 54, y: st.y, font: f, color: pal.muted, lh: 13 });
+    st.y += ls.length * 13 + 10;
+  }
+  return st;
+}
+function imgLine(st, txt, o = {}) {
+  const size = o.size || 10; const f = imgFont(size, o.bold); const lh = size * 1.45;
+  const ls = imgWrap(txt, f, o.indent ? 480 : 504);
+  st.ops.push({ lines: ls, x: o.indent ? 76 : 54, y: st.y, font: f, lh, bullet: o.bullet,
+    color: o.red ? PDF_RED : o.muted ? st.pal.muted : st.pal.text });
+  st.y += ls.length * lh + (o.gap ?? 5);
+}
+function imgSave(st, name) {
+  const H = Math.ceil(st.y + 64);
+  const S = Math.max(1, Math.min(3, Math.sqrt(16000000 / (612 * H)))); /* stay under iPhone's canvas size limit */
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(612 * S); cv.height = Math.round(H * S);
+  const ctx = cv.getContext("2d"); ctx.scale(S, S);
+  const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+  ctx.fillStyle = rgb(st.pal.bg); ctx.fillRect(0, 0, 612, H);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = rgb(st.pal.text); ctx.font = "600 23px Oswald, Helvetica, Arial, sans-serif";
+  ctx.fillText(String(st.title).toUpperCase(), 54, 76);
+  ctx.fillStyle = rgb(PDF_RED); ctx.fillRect(54, 86, 108, 3);
+  st.ops.forEach((op) => {
+    ctx.font = op.font; ctx.fillStyle = rgb(op.color);
+    op.lines.forEach((l, i) => ctx.fillText(l, op.x, op.y + i * op.lh));
+    if (op.bullet) { ctx.fillStyle = rgb(PDF_RED); ctx.beginPath(); ctx.arc(66, op.y - 3, 1.8, 0, Math.PI * 2); ctx.fill(); }
+  });
+  ctx.strokeStyle = rgb(st.pal.hair); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(54, H - 44); ctx.lineTo(558, H - 44); ctx.stroke();
+  const logo = IMG_LOGOS[st.light ? "light" : "dark"];
+  if (logo && logo.complete && logo.naturalWidth) { try { ctx.drawImage(logo, 54, H - 36, 90, 19); } catch (e) {} }
+  const url = cv.toDataURL("image/png");
+  let file = null;
+  try {
+    const bin = atob(url.split(",")[1]); const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    file = new File([arr], name + ".png", { type: "image/png" });
+  } catch (e) {}
+  const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  if (file && mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(() => {});
+    return;
+  }
+  const a = document.createElement("a"); a.href = url; a.download = name + ".png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 function downloadSplitPdf(activeSplit, isCustom, light, preview) {
-  const st = pdfDoc("Weekly Training Split",
+  const img = preview === "image"; const L = img ? imgLine : pdfLine;
+  const st = (img ? imgDoc : pdfDoc)("Weekly Training Split",
     "pd / performance · Swap any exercise for a similar one that hits the same muscle — these are guidelines to look, feel, and perform better. Intensity and consistency matter most.", light);
   activeSplit.forEach((d) => {
-    pdfLine(st, `${d.day.toUpperCase()} — ${d.focus.toUpperCase()}`, { red: true, bold: true, size: 12, gap: 4 });
+    L(st, `${d.day.toUpperCase()} — ${d.focus.toUpperCase()}`, { red: true, bold: true, size: 12, gap: 4 });
     if (d.hyrox) {
-      HYROX.forEach((h) => pdfLine(st, `Run ${h.run} -> ${h.station} · ${h.detail}`, { indent: true, bullet: true, gap: 3 }));
+      HYROX.forEach((h) => L(st, `Run ${h.run} -> ${h.station} · ${h.detail}`, { indent: true, bullet: true, gap: 3 }));
     }
     if (d.exercises && d.exercises.length) {
       d.exercises.forEach((ex) => {
-        pdfLine(st, `${ex.name} — ${ex.sets} × ${ex.reps}`, { indent: true, bullet: true, gap: 0.5 });
-        if (ex.note) pdfLine(st, ex.note, { indent: true, muted: true, size: 8.5, gap: 4 });
+        L(st, `${ex.name} — ${ex.sets} × ${ex.reps}`, { indent: true, bullet: true, gap: 0.5 });
+        if (ex.note) L(st, ex.note, { indent: true, muted: true, size: 8.5, gap: 4 });
       });
     }
     if ((!d.exercises || !d.exercises.length) && !d.hyrox) {
-      pdfLine(st, d.tag || (d.day === "Sunday" ? "Full rest — walk, stretch, sleep, hydrate. Recovery is where the growth happens." : `${d.focus} session.`), { indent: true, muted: true });
+      L(st, d.tag || (d.day === "Sunday" ? "Full rest — walk, stretch, sleep, hydrate. Recovery is where the growth happens." : `${d.focus} session.`), { indent: true, muted: true });
     }
     st.y += 8;
   });
   const caItems = cardioAbs.hidden ? [] : cardioAbs.items || [];
   if (caItems.length) {
-    pdfLine(st, "CARDIO & ABS", { red: true, bold: true, size: 12, gap: 4 });
-    caItems.forEach((x) => pdfLine(st, x.desc ? `${x.title} — ${x.desc}` : x.title, { indent: true, bullet: true }));
+    L(st, "CARDIO & ABS", { red: true, bold: true, size: 12, gap: 4 });
+    caItems.forEach((x) => L(st, x.desc ? `${x.title} — ${x.desc}` : x.title, { indent: true, bullet: true }));
   }
+  if (img) return imgSave(st, "pd-workout-plan");
   if (preview) return st.doc.output("bloburl");
   st.doc.save("pd-workout-plan.pdf");
 }
 function downloadDietPdf(dietPlan, prefs, profile, light, preview) {
-  const st = pdfDoc("Weekly Meal Plan",
+  const img = preview === "image"; const L = img ? imgLine : pdfLine;
+  const st = (img ? imgDoc : pdfDoc)("Weekly Meal Plan",
     `pd / performance · Goal: ${prefs.dietGoal} · ${prefs.mealsPerDay} meals per day${profile?.weightLb ? ` · ${profile.weightLb} lb` : ""}`, light);
   dietPlan.split("\n").forEach((ln) => {
     const t = ln.trim();
     if (!t) { st.y += 5; return; }
-    if (/^[A-Z][A-Z \/&'\u2019-]{3,}$/.test(t)) { st.y += 4; pdfLine(st, t, { red: true, bold: true, size: 12, gap: 4 }); }
-    else if (/^meal \d/i.test(t)) pdfLine(st, t, { indent: true, bullet: true, gap: 3 });
-    else pdfLine(st, t, { gap: 4 });
+    if (/^[A-Z][A-Z \/&'\u2019-]{3,}$/.test(t)) { st.y += 4; L(st, t, { red: true, bold: true, size: 12, gap: 4 }); }
+    else if (/^meal \d/i.test(t)) L(st, t, { indent: true, bullet: true, gap: 3 });
+    else L(st, t, { gap: 4 });
   });
+  if (img) return imgSave(st, "pd-meal-plan");
   if (preview) return st.doc.output("bloburl");
   st.doc.save("pd-meal-plan.pdf");
+}
+function downloadCommitPdf(commitments, info, light, preview) {
+  const img = preview === "image"; const L = img ? imgLine : pdfLine;
+  const when = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const st = (img ? imgDoc : pdfDoc)("My Commitments", `pd / performance · ${when} · Check it off daily, protect the streak.`, light);
+  commitments.forEach((c) => {
+    L(st, c.text, { bullet: true, indent: true, bold: true, size: 11, gap: 2 });
+    const x = info(c);
+    L(st, x, { indent: true, muted: true, size: 9, gap: 9 });
+  });
+  if (img) return imgSave(st, "pd-commitments");
+  if (preview) return st.doc.output("bloburl");
+  st.doc.save("pd-commitments.pdf");
 }
 
 /* ---------- voice → split: turn spoken directions into a weekly split (works offline) ---------- */
@@ -3888,6 +3984,9 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
           <Btn onClick={() => downloadSplitPdf(activeSplit, !!customSplit, splitPdfLight, false)}>
             <Download size={14} /> Download PDF
           </Btn>
+          <Btn onClick={() => downloadSplitPdf(activeSplit, !!customSplit, splitPdfLight, "image")}>
+            <ImageDown size={14} /> Save to Photos
+          </Btn>
           <Btn variant="ghost" onClick={() => setSplitPdfPrev(downloadSplitPdf(activeSplit, !!customSplit, splitPdfLight, true))}>
             Preview
           </Btn>
@@ -4291,6 +4390,9 @@ Format: start with a 2-sentence overview including a daily calorie and protein t
             <Btn onClick={() => downloadDietPdf(dietPlan, prefs, profile, dietPdfLight, false)}>
               <Download size={14} /> Download PDF
             </Btn>
+            <Btn onClick={() => downloadDietPdf(dietPlan, prefs, profile, dietPdfLight, "image")}>
+              <ImageDown size={14} /> Save to Photos
+            </Btn>
             <Btn variant="ghost" onClick={() => setDietPdfPrev(downloadDietPdf(dietPlan, prefs, profile, dietPdfLight, true))}>
               Preview
             </Btn>
@@ -4386,6 +4488,8 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
   const [editId, setEditId] = useState(null);
   const [editText, setEditText] = useState("");
   const [delId, setDelId] = useState(null);
+  const [cPdfLight, setCPdfLight] = useState(true);
+  const [cPdfPrev, setCPdfPrev] = useState(null);
   const touchX = useRef(null);
   const today = new Date().toISOString().slice(0, 10);
   const [logDk, setLogDk] = useState(today);
@@ -4453,6 +4557,16 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
       d.setDate(d.getDate() - 1);
     }
     return n;
+  };
+  const commitInfo = (c) => {
+    const s0 = streak(c);
+    const bits = [`Streak: ${s0} day${s0 === 1 ? "" : "s"}`, `Last 7 days: ${last7(c)}/7`];
+    const r = c.reminder;
+    if (r && r.enabled && r.dueTime) {
+      const [h, m] = r.dueTime.split(":").map(Number);
+      bits.push(`Reminder: ${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`);
+    }
+    return bits.join("  ·  ");
   };
 
   const enableNotifs = async () => {
@@ -4865,6 +4979,27 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
             </Card>
           );
         }} />
+        <Card>
+          <Eyebrow>Save your commitments</Eyebrow>
+          <p style={{ ...fontBody, color: MUTED, fontSize: 12, marginTop: 6, lineHeight: 1.5 }}>Keep the whole list with your streaks — as a PDF, or as a picture in your Photos.</p>
+          <div className="mt-3 flex items-center gap-2 flex-wrap">
+            <Btn onClick={() => downloadCommitPdf(commitments, commitInfo, cPdfLight, false)}><Download size={14} /> Download PDF</Btn>
+            <Btn onClick={() => downloadCommitPdf(commitments, commitInfo, cPdfLight, "image")}><ImageDown size={14} /> Save to Photos</Btn>
+            <Btn variant="ghost" onClick={() => setCPdfPrev(downloadCommitPdf(commitments, commitInfo, cPdfLight, true))}>Preview</Btn>
+            {cPdfPrev && <PdfPreviewOverlay url={cPdfPrev} title="Commitments PDF" onClose={() => setCPdfPrev(null)} />}
+            <div className="flex" style={{ border: `1px solid ${LINE}`, borderRadius: 99, overflow: "hidden" }}>
+              {["White", "Dark"].map((m) => {
+                const on = (m === "White") === cPdfLight;
+                return (
+                  <button key={m} onClick={() => setCPdfLight(m === "White")} className="uppercase"
+                    style={{ ...fontDisplay, fontSize: 10, letterSpacing: "0.1em", padding: "7px 12px", border: "none", cursor: "pointer", background: on ? SATIN : "transparent", color: on ? "#fff" : MUTED }}>
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Card>
         </>
       )}
 
@@ -4981,6 +5116,9 @@ function ChatsPane({ profile, chats, setChats, registered }) {
     }));
     setReactFor(null);
   };
+  const [sheet, setSheet] = useState(null); /* { id, confirm } */
+  const togglePin = (id) => setChats((chats || []).map((c) => (c.id === id ? { ...c, pinned: !c.pinned, pinnedAt: c.pinned ? null : Date.now() } : c)));
+  const deleteChat = (id) => { setChats((chats || []).filter((c) => c.id !== id)); if (activeId === id) setActiveId(null); };
   const people = registered.filter((n) => n.toLowerCase().includes(q.trim().toLowerCase()));
   const startChat = () => {
     if (!picked.length) return;
@@ -5136,28 +5274,136 @@ function ChatsPane({ profile, chats, setChats, registered }) {
           </p>
         ) : (
           <div className="mt-2">
-            {(chats || []).map((c) => {
-              const last = (c.msgs || [])[c.msgs.length - 1];
-              return (
-                <button key={c.id} onClick={() => setActiveId(c.id)} className="flex items-center gap-3 w-full"
-                  style={{ background: "none", border: "none", borderBottom: `1px solid ${LINE}`, padding: "11px 2px", cursor: "pointer", textAlign: "left" }}>
-                  <ChatAvatar name={c.name} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div className="flex items-center justify-between">
-                      <span style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</span>
-                      {last && <span style={{ ...fontBody, color: MUTED, fontSize: 10.5, flexShrink: 0, marginLeft: 8 }}>{chatTime(last.ts)}</span>}
-                    </div>
-                    <div style={{ ...fontBody, color: MUTED, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>
-                      {last ? (last.text || (last.video ? "Video" : "Photo")) : `${c.members.length} ${c.members.length === 1 ? "person" : "people"}`}
-                    </div>
-                  </div>
-                  <ChevronRight size={15} color={RED} style={{ flexShrink: 0 }} />
-                </button>
-              );
-            })}
+            {(chats || []).some((c) => c.pinned) && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px 8px", padding: "10px 0 14px", borderBottom: `1px solid ${LINE}` }}>
+                {(chats || []).filter((c) => c.pinned).sort((a, b) => (a.pinnedAt || 0) - (b.pinnedAt || 0)).map((c) => (
+                  <PinnedChat key={c.id} chat={c} onOpen={() => setActiveId(c.id)} onMenu={() => setSheet({ id: c.id })} />
+                ))}
+              </div>
+            )}
+            {(chats || []).filter((c) => !c.pinned).map((c) => (
+              <ChatRow key={c.id} chat={c} onOpen={() => setActiveId(c.id)} onMenu={() => setSheet({ id: c.id })}
+                onPin={() => togglePin(c.id)} onDelete={() => setSheet({ id: c.id, confirm: true })} />
+            ))}
+            <p style={{ ...fontBody, color: MUTED, fontSize: 10.5, marginTop: 10, textAlign: "center" }}>Swipe a chat left to pin or delete · press and hold for more</p>
           </div>
         )}
       </Card>
+      {sheet && (() => {
+        const c = (chats || []).find((x) => x.id === sheet.id);
+        if (!c) return null;
+        const close = () => setSheet(null);
+        const row = { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "14px 12px", border: "none", cursor: "pointer", background: "none", ...fontBody, fontSize: 15, fontWeight: 600 };
+        return (
+          <div onClick={close} style={{ position: "fixed", inset: 0, zIndex: 330, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "16px 12px calc(16px + env(safe-area-inset-bottom))" }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: "min(420px, 100%)" }}>
+              <div style={{ background: "var(--flat2)", border: `1px solid ${LINE}`, borderRadius: 16, overflow: "hidden" }}>
+                <div style={{ padding: "14px 16px 12px", textAlign: "center", borderBottom: `1px solid ${LINE}` }}>
+                  <div style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 700 }}>{sheet.confirm ? "Delete this conversation?" : c.name}</div>
+                  {sheet.confirm && <div style={{ ...fontBody, color: MUTED, fontSize: 12, marginTop: 3 }}>"{c.name}" and all its messages will be deleted from this device. This can't be undone.</div>}
+                </div>
+                {sheet.confirm ? (
+                  <button className="pd-danger" onClick={() => { deleteChat(c.id); close(); }} style={row}><Trash2 size={16} /> Delete conversation</button>
+                ) : (
+                  <>
+                    <button onClick={() => { togglePin(c.id); close(); }} style={{ ...row, color: PAPER, borderBottom: `1px solid ${LINE}` }}>
+                      {c.pinned ? <PinOff size={16} /> : <Pin size={16} />} {c.pinned ? "Unpin" : "Pin"}
+                    </button>
+                    <button className="pd-danger" onClick={() => setSheet({ id: c.id, confirm: true })} style={row}><Trash2 size={16} /> Delete</button>
+                  </>
+                )}
+              </div>
+              <button onClick={close} style={{ ...row, marginTop: 8, background: "var(--flat2)", border: `1px solid ${LINE}`, borderRadius: 16, color: PAPER }}>Cancel</button>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+/* long-press (or right-click) to open the chat menu */
+function useLongPress(onLong) {
+  const t = useRef(null); const fired = useRef(false);
+  const clear = () => { clearTimeout(t.current); };
+  return {
+    fired,
+    start: () => { fired.current = false; clear(); t.current = setTimeout(() => { fired.current = true; try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} onLong(); }, 480); },
+    cancel: clear,
+  };
+}
+
+function chatPreview(c) {
+  const last = (c.msgs || [])[(c.msgs || []).length - 1];
+  return { last, text: last ? (last.text || (last.video ? "Video" : "Photo")) : `${c.members.length} ${c.members.length === 1 ? "person" : "people"}` };
+}
+
+function PinnedChat({ chat, onOpen, onMenu }) {
+  const lp = useLongPress(onMenu);
+  return (
+    <button onClick={() => { if (!lp.fired.current) onOpen(); }} onContextMenu={(e) => { e.preventDefault(); onMenu(); }}
+      onPointerDown={lp.start} onPointerUp={lp.cancel} onPointerLeave={lp.cancel} onPointerCancel={lp.cancel}
+      style={{ background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 0, outline: "none", WebkitTouchCallout: "none", userSelect: "none" }}>
+      <div style={{ position: "relative" }}>
+        <ChatAvatar name={chat.name} size={62} />
+        <span style={{ position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: 99, background: "var(--flat2)", border: `1px solid ${LINE}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Pin size={11} color={PAPER} />
+        </span>
+      </div>
+      <span style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{chat.name}</span>
+    </button>
+  );
+}
+
+function ChatRow({ chat, onOpen, onMenu, onPin, onDelete }) {
+  const ACT = 148;
+  const [dx, setDx] = useState(0);
+  const [drag, setDrag] = useState(false);
+  const st = useRef(null);
+  const dragged = useRef(false);
+  const lp = useLongPress(onMenu);
+  const { last, text } = chatPreview(chat);
+  const down = (e) => { st.current = { x: e.clientX, y: e.clientY, base: dx, moved: false, axis: null }; lp.start(); };
+  const move = (e) => {
+    const s0 = st.current; if (!s0) return;
+    const mx = e.clientX - s0.x, my = e.clientY - s0.y;
+    if (!s0.axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { s0.axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; lp.cancel(); if (s0.axis === "x") { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} } }
+    if (s0.axis !== "x") return;
+    s0.moved = true; setDrag(true);
+    setDx(Math.max(-ACT - 30, Math.min(0, s0.base + mx)));
+  };
+  const up = () => {
+    lp.cancel(); const s0 = st.current; st.current = null; setDrag(false);
+    if (s0 && s0.moved) { dragged.current = true; setTimeout(() => { dragged.current = false; }, 60); setDx((v) => (v < -ACT / 2 ? -ACT : 0)); }
+  };
+  const click = () => {
+    if (lp.fired.current || dragged.current) return;
+    if (dx !== 0) { setDx(0); return; }
+    onOpen();
+  };
+  const w = -dx;
+  const actBtn = { border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, color: "#fff", ...fontBody, fontSize: 11, fontWeight: 700, overflow: "hidden", whiteSpace: "nowrap", flex: 1, textShadow: "none" };
+  return (
+    <div style={{ position: "relative", overflow: "hidden", borderBottom: `1px solid ${LINE}` }}>
+      <div style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: w, display: "flex", transition: drag ? "none" : "width .22s ease" }}>
+        <button onClick={() => { setDx(0); onPin(); }} aria-label="Pin chat" style={{ ...actBtn, background: "#4A4A52" }}><Pin size={16} />Pin</button>
+        <button onClick={() => { setDx(0); onDelete(); }} aria-label="Delete chat" style={{ ...actBtn, background: "#D6402D" }}><Trash2 size={16} />Delete</button>
+      </div>
+      <button onClick={click} onContextMenu={(e) => { e.preventDefault(); onMenu(); }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { if (st.current && !st.current.moved) { lp.cancel(); st.current = null; } }}
+        className="flex items-center gap-3 w-full"
+        style={{ background: "none", border: "none", padding: "11px 2px", cursor: "pointer", textAlign: "left", outline: "none", touchAction: "pan-y", WebkitTouchCallout: "none", userSelect: "none",
+          transform: `translateX(${dx}px)`, transition: drag ? "none" : "transform .22s ease" }}>
+        <ChatAvatar name={chat.name} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="flex items-center justify-between">
+            <span style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{chat.name}</span>
+            {last && <span style={{ ...fontBody, color: MUTED, fontSize: 10.5, flexShrink: 0, marginLeft: 8 }}>{chatTime(last.ts)}</span>}
+          </div>
+          <div style={{ ...fontBody, color: MUTED, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>{text}</div>
+        </div>
+        <ChevronRight size={15} color={RED} style={{ flexShrink: 0 }} />
+      </button>
     </div>
   );
 }
@@ -6911,6 +7157,10 @@ export default function App() {
         /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
         [style*="background: var(--surface"]:has([style*="position: fixed"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        /* while a pop-up is open, lift the page above the bottom tab bar and chat button so nothing covers it */
+        main:has([style*="position: fixed"][style*="inset: 0"]) { z-index: 200 !important; }
+        .pd-danger { color: #FF6B57 !important; }
+        .pd-silver .pd-danger { color: #C4301E !important; }
         /* dropdowns: our own chevron with room on the right so it never crowds the edge */
         .pd-light, .pd-dark { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
         .pd-silver, .pd-silver .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B0B0D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
