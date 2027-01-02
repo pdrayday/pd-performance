@@ -669,9 +669,9 @@ const PLANS = [
     features: [
       "Everything in One-Time — month after month",
       "Messaging with a response within 24–48 hrs",
-      "Check-ins 2× a month — 1st & 3rd Monday",
-      "Monthly 15-min 1:1 coaching call",
-      "Program & nutrition updated 2× a month from your check-ins",
+      "Check-in every 2 weeks on your assigned day",
+      "Optional 15-min 1:1 call every 2 weeks",
+      "Program & nutrition updated after every check-in",
     ],
   },
   {
@@ -682,11 +682,11 @@ const PLANS = [
     pifTotal: 1400,
     features: [
       "Everything in Standard",
-      "Priority messaging — same-day response (within 24 hrs)",
-      "Weekly check-ins — every Monday",
+      "Payton's personal number — same-day replies",
+      "Weekly check-in on your assigned day",
       "Weekly 15-min 1:1 coaching call",
       "Program & nutrition updated every week",
-      "Priority scheduling for in-person sessions",
+      "First pick of in-person times",
     ],
   },
 ];
@@ -5960,9 +5960,9 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
     ["Community chat", no, yes, yes, yes],
     ["Access to Payton", no, "1 mo", "Ongoing", "Priority"],
     ["Plan by Payton", no, yes, yes, yes],
-    ["Check-ins", no, "Weekly", "2×/mo", "Weekly"],
-    ["1:1 call", no, no, "Monthly", "Weekly"],
-    ["Plan updates", "AI", "Once", "2×/mo", "Weekly"],
+    ["Check-ins", no, "Weekly", "2 wks", "Weekly"],
+    ["1:1 call", no, no, "Optional", "Weekly"],
+    ["Plan updates", "AI", "Once", "2 wks", "Weekly"],
     ["Replies", no, "24–48h", "24–48h", "Same day"],
     ["In-person add-on", no, yes, yes, yes],
     ["Minimum", "None", "1 mo", "3 mo", "3 mo"],
@@ -5990,8 +5990,8 @@ function PricingPage({ plan, setPlan, profile, setProfile, trainerCfg, addBookin
           {[
             ["Basic · $4.99 one-time", "You get the app and the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your training and nutrition questions. You run it yourself — there's no direct access to Payton and no community chat."],
             ["One-Time · $500 for one month", "A month working directly with Payton. He writes your personalized training program and nutrition plan, checks in with you weekly, and answers your messages. You're in the community chat. It doesn't renew — after the month you keep the app and AI coach."],
-            ["Standard Coaching · ongoing", "Everything in One-Time, month after month. Check-ins on the 1st and 3rd Monday, a monthly 15-minute call, and your program and nutrition updated twice a month from your check-ins."],
-            ["Pro Coaching · high accountability", "The closest Payton works with anyone. Weekly check-ins every Monday, a weekly 15-minute call, same-day messaging, your plan updated every week, and priority scheduling for in-person sessions."],
+            ["Standard Coaching · ongoing", "Everything in One-Time, month after month. A check-in every 2 weeks on your assigned day, an optional 15-minute call each time, and your program and nutrition updated after every check-in."],
+            ["Pro Coaching · high accountability", "The closest Payton works with anyone. A weekly check-in on your assigned day, a weekly 15-minute call, Payton's personal number with same-day replies, your plan updated every week, and priority scheduling for in-person sessions."],
           ].map(([t, d]) => (
             <div key={t} style={{ borderLeft: `2px solid ${RED}`, paddingLeft: 10 }}>
               <div style={{ ...fontDisplay, color: PAPER, fontSize: 13, letterSpacing: "0.06em" }} className="uppercase">{t}</div>
@@ -6169,14 +6169,14 @@ const SITE_COACH_PHOTO = "";   // e.g. "./assets/payton.jpg"
 const SITE_RESULTS = [];       // { name, quote, photo } — add real client results here and the Results section appears
 
 const COACHING_FAQ = [
-  { q: "What's the difference between Standard and Pro Coaching?", a: "Both are fully personalized — your training program and nutrition plan are built by Payton around you. The difference is how closely we work together. Standard checks in twice a month with a monthly call; Pro checks in every week, has a weekly call, same-day messaging, and your plan updated every week." },
-  { q: "Will my training and nutrition still be personalized on Standard?", a: "Yes. Every coaching plan gets a program and nutrition plan written for you. Standard just reviews and adjusts it twice a month instead of weekly." },
-  { q: "Can I upgrade from Standard to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. Moving from Pro down to Standard is available after your 3-month minimum." },
-  { q: "How do check-ins work?", a: "On your check-in Monday you fill out a short check-in in the app — weight, sleep, energy, wins and struggles, plus photos. Payton reviews it and adjusts your training and nutrition from there." },
+  { q: "How are Standard and Pro different?", a: "Contact. On Standard you check in every 2 weeks, with a 15-minute call each time if you want one. On Pro you check in and have a call every week, your plan is updated weekly, and you get Payton's personal number with same-day replies. Both start with a plan written for you." },
+  { q: "Is Standard still a custom plan?", a: "Yes. Payton writes your training and nutrition on both plans. Standard gets updated every 2 weeks and Pro gets updated every week." },
+  { q: "Can I move up to Pro later?", a: "Anytime. Most people start where their schedule fits and move up when they want tighter accountability. Moving from Pro down to Standard is available after your 3-month minimum." },
+  { q: "What happens at a check-in?", a: "On your assigned check-in day you fill out a short check-in in the app — weight, sleep, energy, wins and struggles, plus photos. Payton reviews it and adjusts your training and nutrition from there." },
   { q: "Is there a minimum commitment?", a: "Yes. Standard and Pro both have a 3-month minimum, because real change takes time. After that you continue month to month and can cancel anytime. Paying for 90 days up front covers the minimum. If you only want a single month, choose One-Time." },
   { q: "What does paying in full get me?", a: "A lower price. Pay for 90 days up front: Standard is $1,000 instead of $1,050 month to month, and Pro is $1,400 instead of $1,500. It also covers the 3-month minimum. Monthly plans can be cancelled anytime after the first 3 months." },
   { q: "What's the $4.99 Basic plan?", a: "The app on its own, with the AI as your coach. It builds your weekly split and meal plan, adjusts them when you ask, and answers your questions. There's no direct access to Payton and no community chat." },
-  { q: "Which option is right for me?", a: "If you're self-motivated and want a professional plan with regular check-ins, start with Standard. If you want someone in your corner every week, go Pro. Not sure yet? Book a consultation call or try One-Time for a month." },
+  { q: "Which plan should I pick?", a: "Pick Standard if you train consistently and mostly need a better plan. Pick Pro if you've started and stopped before, or you're working toward a date. Not sure yet? Book a consultation call or try One-Time for a month." },
   { q: "How do I get started?", a: "Apply below. Payton reviews every application personally and reaches out to set up your plan and get you into the app." },
 ];
 
@@ -6200,7 +6200,7 @@ const SiteSection = ({ id, children, style }) => (
   </section>
 );
 /* scrolling red ticker band */
-const SITE_TICKER = ["1:1 coaching", "Custom training", "Personalized nutrition", "Daily accountability", "Hyrox conditioning", "AI coach 24/7", "Consistency beats complexity"];
+const SITE_TICKER = ["Physique coaching", "Custom training", "Custom nutrition", "Daily accountability", "Hyrox conditioning", "AI coach 24/7", "Consistency beats complexity"];
 function SiteMarquee() {
   const row = (dup) => SITE_TICKER.map((t, i) => <span key={`${dup}${i}`} className="pd-mq-item" aria-hidden={dup ? "true" : undefined}>{t}<b>✦</b></span>);
   return (
@@ -6402,10 +6402,10 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       </div>
       <div style={{ ...fontBody, color: MUTED, fontSize: 14, marginTop: 6 }}>3-month minimum, then month to month</div>
       <p style={{ ...fontBody, color: MUTED, fontSize: 15.5, lineHeight: 1.65, marginTop: 14 }}>{desc}</p>
-      <h4 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 18, margin: "18px 0 12px" }} className="uppercase">What's included</h4>
+      <h4 style={{ ...fontDisplay, fontWeight: 700, color: PAPER, fontSize: 18, margin: "18px 0 12px" }} className="uppercase">What you get</h4>
       <ul className="space-y-3" style={{ margin: 0, padding: 0, listStyle: "none" }}>{include.map((x) => <CheckLi key={x}>{x}</CheckLi>)}</ul>
       <div style={{ borderTop: `1px solid ${LINE}`, marginTop: 22, paddingTop: 18 }}>
-        <h4 style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: 16, margin: 0 }} className="uppercase">Best for</h4>
+        <h4 style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: 16, margin: 0 }} className="uppercase">Good fit if</h4>
         <p style={{ ...fontBody, color: MUTED, fontSize: 14.5, lineHeight: 1.6, margin: "8px 0 0" }}>{best}</p>
       </div>
       <div style={{ marginTop: "auto", paddingTop: 24 }}>
@@ -6417,12 +6417,12 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
   const yes = <span className="inline-flex items-center gap-1" style={{ color: PAPER, fontWeight: 600 }}><Check size={15} color={RED} strokeWidth={3} /> Included</span>;
   const no = <span style={{ color: MUTED }}>Not included</span>;
   const diffRows = [
-    ["Customized training", yes, yes, yes, "AI-built"],
-    ["Personalized nutrition", yes, yes, yes, "AI-built"],
-    ["Check-ins", "Weekly", "2× a month", "Weekly", no],
-    ["1:1 coaching call", no, "Monthly", "Weekly", no],
-    ["Program adjustments", "Once", "2× a month", "Weekly & as needed", "Anytime with AI"],
-    ["Messaging", "24–48 hrs", "24–48 hrs", "Same day", no],
+    ["Custom lifting program", yes, yes, yes, "AI-built"],
+    ["Custom nutrition plan", yes, yes, yes, "AI-built"],
+    ["Check-ins", "Weekly", "Every 2 weeks", "Weekly", no],
+    ["15-minute calls", no, "Optional, every 2 weeks", "Weekly", no],
+    ["Plan updates", "Once", "Every 2 weeks", "Every week", "Anytime with AI"],
+    ["Messaging", "24–48 hrs", "24–48 hrs", "Payton's number, same day", no],
     ["Community chat", yes, yes, yes, no],
     ["In-person sessions", "Add-on", "Add-on", "Priority booking", no],
     ["Minimum", "1 month", "3 months", "3 months", "None"],
@@ -6441,7 +6441,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
             <span style={{ ...fontDisplay, color: PAPER, fontSize: 17, fontWeight: 500, letterSpacing: "0.16em" }} className="hidden sm:inline">PERFORMANCE</span>
           </button>
           <nav className="hidden md:flex items-center gap-7" aria-label="Site">
-            <button style={navLink} onClick={() => go("whats-included")}>What's Included</button>
+            <button style={navLink} onClick={() => go("whats-included")}>Plans</button>
             <button style={navLink} onClick={() => go("app-preview")}>The App</button>
             {SITE_RESULTS.length > 0 && <button style={navLink} onClick={() => go("results")}>Results</button>}
             <button style={navLink} onClick={() => go("about")}>About</button>
@@ -6465,20 +6465,20 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
           <div className="pd-hero-in">
             <div style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 700, letterSpacing: "0.16em", marginBottom: 18, display: "inline-flex", alignItems: "center", gap: 8,
               border: "1px solid rgba(232,64,47,0.55)", background: "rgba(232,64,47,0.12)", borderRadius: 999, padding: "7px 14px" }} className="uppercase">
-              <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, boxShadow: "0 0 0 3px rgba(232,64,47,0.25)" }} /> Online coaching by Payton Dray
+              <span style={{ width: 7, height: 7, borderRadius: 99, background: SATIN, boxShadow: "0 0 0 3px rgba(232,64,47,0.25)" }} /> Physique coaching with Payton Dray
             </div>
             <h1 style={{ ...fontDisplay, fontWeight: 700, fontSize: "clamp(40px, 10.5vw, 80px)", lineHeight: 0.95, margin: 0, color: PAPER }} className="uppercase">
               Train harder.<br />Eat smarter.<br /><span style={{ color: RED }}>Stay accountable.</span>
             </h1>
             <div style={{ ...fontDisplay, fontWeight: 600, color: RED, fontSize: "clamp(20px, 3vw, 26px)", marginTop: 14 }}>Consistency beats complexity.</div>
-            <SiteLead>Personalized training, nutrition, and accountability coaching — built around your schedule and your goals, and run from an app that keeps you honest every day.</SiteLead>
+            <SiteLead>I write your training and nutrition around the week you actually have, then check in to make sure it's working. The app tracks your lifts, meals and habits in between.</SiteLead>
             <div className="flex flex-wrap gap-3" style={{ marginTop: 28 }}>
-              <SiteBtn onClick={() => go("whats-included")}>Explore Coaching Options</SiteBtn>
-              <SiteBtn solid={false} onClick={() => go("difference")}>See What's Included</SiteBtn>
+              <SiteBtn onClick={() => go("whats-included")}>See the Plans</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("difference")}>Compare Them</SiteBtn>
             </div>
             <div className="flex flex-wrap gap-3" style={{ marginTop: 12 }}>
-              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Find Your Calories & Macros →</SiteBtn>
-              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 1:1 Consultation Call</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("macros")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><Calculator size={16} color={RED} /> Get Your Free Macros →</SiteBtn>
+              <SiteBtn solid={false} onClick={() => go("consultation")} style={{ border: "none", background: "transparent", padding: "12px 4px" }}><CalendarDays size={16} color={RED} /> Book a 45-Minute Call</SiteBtn>
             </div>
           </div>
           <div className="flex justify-center gap-5 items-end">
@@ -6491,21 +6491,21 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
 
       {/* coaching levels */}
       <SiteSection id="whats-included">
-        <SiteH2 center accent="level of coaching">Choose your</SiteH2>
-        <SiteLead center>Two levels of personalized coaching. One goal: helping you build your best body. Choose the level of guidance, accountability, and support that fits your goals and your life.</SiteLead>
+        <SiteH2 center accent="plan">Pick your</SiteH2>
+        <SiteLead center>You get the same coach and a custom plan either way. What changes is how often we talk and how fast I adjust things.</SiteLead>
         <div className="grid md:grid-cols-2 gap-6 pd-stg" style={{ marginTop: 48 }}>
           {tierCard(std, {
-            label: "Biweekly 1:1 coaching",
-            desc: "Personalized training and nutrition coaching for people who want expert programming, a structured plan, and consistent progress reviews — while staying independent between check-ins.",
-            include: ["Fully customized training program", "Personalized calorie & macro targets", "Nutrition plan built around foods you like", "Check-ins 2× a month — 1st & 3rd Monday", "Monthly 15-minute 1:1 coaching call", "Program & nutrition updated twice a month", "Messaging with a response within 24–48 hours", "Full app access + community chat"],
-            best: "Self-motivated people who want professional programming, clear direction, and accountability twice a month without needing hands-on coaching every week.",
+            label: "Every 2 weeks",
+            desc: "A lifting and nutrition plan written for your body, your gym and your schedule. You run it, and every two weeks we look at your numbers and photos and change what needs changing.",
+            include: ["Lifting program written for your goal and your gym", "Daily calorie and macro targets", "Meals built from foods you already like", "Check-in every 2 weeks on your assigned day", "Optional 15-minute call every 2 weeks, if you want one", "Plan updated after every check-in", "Messages answered within 24–48 hours", "Full app and community chat"],
+            best: "You'll get yourself to the gym. You want the right plan and a coach keeping it on track.",
             cta: "Apply for Standard",
           })}
           {tierCard(pro, {
-            label: "Premium weekly 1:1 coaching", badge: "Most hands-on",
-            desc: "The most comprehensive coaching I offer. Built for people who want high-touch accountability, frequent adjustments, and direct access to me throughout their transformation.",
-            include: ["Everything in Standard Coaching", "Weekly check-ins — every Monday", "Weekly 15-minute 1:1 coaching call", "Program & nutrition updated every week", "Priority messaging — same-day response", "Exercise form feedback on your videos", "Priority scheduling for in-person sessions"],
-            best: "People who want more personal attention, faster feedback, closer accountability, and a coach who's involved every single week.",
+            label: "Every week", badge: "Closest coaching",
+            desc: "This is the closest I work with anyone. We talk every week, I watch your lifts, and your plan moves as fast as your body does.",
+            include: ["Everything in Standard, plus:", "Weekly check-in on your assigned day", "15-minute call with me every week", "Program & nutrition updated every week", "My personal number for texts, with same-day replies", "Form feedback on your lifting videos", "First pick of in-person times"],
+            best: "You have a date, a goal weight or a look in mind, and you want someone on it with you every week.",
             cta: "Apply for Pro",
           })}
         </div>
@@ -6532,13 +6532,13 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
 
       {/* difference table */}
       <SiteSection id="difference">
-        <SiteH2 center accent="difference?">What's the</SiteH2>
-        <SiteLead center>Every coaching plan is built entirely around you. The difference is how closely we work together.</SiteLead>
+        <SiteH2 center accent="side by side">Plans</SiteH2>
+        <SiteLead center>Everything that changes from one plan to the next.</SiteLead>
         <div style={{ overflowX: "auto", marginTop: 40, WebkitOverflowScrolling: "touch", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: "4px 10px" }}>
           <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse", ...fontBody, fontSize: 15 }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${LINE}` }}>
-                <th style={{ textAlign: "left", color: MUTED, fontWeight: 600, padding: "16px 12px" }}>Coaching feature</th>
+                <th style={{ textAlign: "left", color: MUTED, fontWeight: 600, padding: "16px 12px" }}>What you get</th>
                 {["One-Time", "Standard", "Pro", "Basic app"].map((h) => (
                   <th key={h} style={{ color: h === "Pro" ? RED : PAPER, fontWeight: 700, padding: "16px 12px", background: h === "Pro" ? "rgba(232,64,47,0.07)" : "transparent" }}>{h}</th>
                 ))}
@@ -6560,7 +6560,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
 
       {/* coaching FAQ */}
       <SiteSection id="faq">
-        <SiteH2 center accent="FAQ">Coaching</SiteH2>
+        <SiteH2 center accent="questions">Common</SiteH2>
         <div style={{ maxWidth: 820, margin: "36px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: "4px 22px" }}>
           {COACHING_FAQ.map((f, i) => (
             <div key={f.q} style={{ borderTop: `1px solid ${LINE}`, borderBottom: i === COACHING_FAQ.length - 1 ? `1px solid ${LINE}` : "none" }}>
@@ -6578,7 +6578,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       {/* inside the app */}
       <SiteSection id="app-preview">
         <SiteH2 center accent="the app">Inside</SiteH2>
-        <SiteLead center>Your coaching dashboard — workouts, meals, check-ins, accountability, and messaging in one place.</SiteLead>
+        <SiteLead center>Log your lifts, check off your meals, send your check-in and message me without switching apps.</SiteLead>
         <div className="flex items-center gap-4" style={{ maxWidth: 420, margin: "32px auto 0", background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, padding: 14 }}>
           <img src="./icon-192.png?v=7" alt="" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -6623,17 +6623,17 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
               I'm Payton Dray, a personal trainer and the founder of PD Performance.
             </p>
             <p style={{ ...fontBody, color: MUTED, fontSize: 16, lineHeight: 1.7, marginTop: 12 }}>
-              Most people don't struggle because they lack motivation — they struggle because they've been handed plans that don't fit their life. I built PD Performance to fix that: a program built around your schedule, food you'll actually eat, and someone in your corner making sure you show up.
+              A good physique comes from a few things done well for a long time. I built PD Performance around those things: training that fits the week you actually have, food you like, and a coach who notices when you go quiet.
             </p>
-            <p style={{ ...fontBody, color: PAPER, fontSize: 16, fontWeight: 700, marginTop: 18 }}>Coaching is built on four pillars:</p>
+            <p style={{ ...fontBody, color: PAPER, fontSize: 16, fontWeight: 700, marginTop: 18 }}>What every plan is built around:</p>
             <ul className="space-y-3" style={{ margin: "12px 0 0", padding: 0, listStyle: "none" }}>
-              {["Progressive strength training", "Protein-first nutrition you can stick to", "Conditioning that builds an engine — not just a physique", "Real, daily accountability"].map((x) => <CheckLi key={x}>{x}</CheckLi>)}
+              {["Lifting that gets heavier over time", "Enough protein, from food you like", "Conditioning matched to your goal, from daily steps to Hyrox", "Someone checking that you did it"].map((x) => <CheckLi key={x}>{x}</CheckLi>)}
             </ul>
-            <p style={{ ...fontBody, color: MUTED, fontSize: 16, lineHeight: 1.7, marginTop: 18 }}>No crash diets. No cookie-cutter plans. No guessing.</p>
+            <p style={{ ...fontBody, color: MUTED, fontSize: 16, lineHeight: 1.7, marginTop: 18 }}>Build the physique you want, then keep it.</p>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-4 pd-stg" style={{ marginTop: 64, textAlign: "center" }}>
-          {[["1:1", "Personal coaching"], ["100%", "Personalized programming"], ["24/7", "AI coach in the app"]].map(([n, l]) => (
+          {[["1:1", "Coached by Payton"], ["100%", "Written for you"], ["24/7", "AI coach in the app"]].map(([n, l]) => (
             <div key={l}>
               <div style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: "clamp(40px, 7vw, 64px)", lineHeight: 1 }}>{n === "100%" ? <><CountUp to={100} dur={1400} lazy />%</> : n}</div>
               <div style={{ ...fontBody, color: PAPER, fontSize: "clamp(11px, 1.8vw, 14px)", fontWeight: 600, letterSpacing: "0.1em", marginTop: 8 }} className="uppercase">{l}</div>
@@ -6645,7 +6645,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       {/* results — appears once real client results are added */}
       {SITE_RESULTS.length > 0 && (
         <SiteSection id="results">
-          <SiteH2 center accent="results">Real clients. Real</SiteH2>
+          <SiteH2 center accent="results">Client</SiteH2>
           <div className="grid md:grid-cols-3 gap-6" style={{ marginTop: 40 }}>
             {SITE_RESULTS.map((r) => (
               <figure key={r.name} style={{ margin: 0, background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 18, overflow: "hidden" }}>
@@ -6664,11 +6664,11 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
       <SiteSection id="consultation">
         <div className="grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <SiteKicker>1-on-1 consultation call</SiteKicker>
-            <SiteH2 accent={`${CONSULT.minutes} minutes`}>Pick my brain —</SiteH2>
-            <SiteLead>Bring anything you're stuck on or want to understand — training, nutrition, supplements, Hyrox, your schedule. We'll go through it together and you'll leave with clear answers and a plan.</SiteLead>
+            <SiteKicker>One-time video call</SiteKicker>
+            <SiteH2 accent={`${CONSULT.minutes} minutes`}>Ask me anything —</SiteH2>
+            <SiteLead>Stuck at the same weight, or not sure your split makes sense? Bring it. We'll work through it on video, and you'll leave knowing what to do next.</SiteLead>
             <ul className="space-y-3" style={{ margin: "22px 0 0", padding: 0, listStyle: "none" }}>
-              {["Nutrition, calories, and macros", "Training split and program design", "Fat loss, muscle gain, or recomposition", "Whether coaching is the right fit for you"].map((x) => <CheckLi key={x}>{x}</CheckLi>)}
+              {["A plateau you can't break", "A review of your current split", "Setting calories for a cut or a bulk", "Whether coaching makes sense for you"].map((x) => <CheckLi key={x}>{x}</CheckLi>)}
             </ul>
           </div>
           <div style={{ background: SURFACE, border: `1px solid ${LINE}`, borderRadius: 20, padding: 28, boxShadow: "0 0 70px rgba(232,64,47,0.10)" }}>
@@ -6680,7 +6680,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
               <span style={{ ...fontDisplay, fontWeight: 700, color: RED, fontSize: 34 }}>${CONSULT.price}</span>
             </div>
             <SiteBtn onClick={() => { if (SITE_CONTACT.calendar) window.open(SITE_CONTACT.calendar, "_blank"); else apply("Consultation call"); }} style={{ width: "100%", marginTop: 18 }}>
-              <CalendarDays size={17} /> Book Your Consultation Call
+              <CalendarDays size={17} /> Book the Call
             </SiteBtn>
           </div>
         </div>
@@ -6696,14 +6696,14 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
 
       {/* apply */}
       <SiteSection id="apply">
-        <SiteH2 center accent="to get to work?">Ready</SiteH2>
-        <SiteLead center>Apply for coaching below. Payton reviews every application personally and will reach out to get you started.</SiteLead>
+        <SiteH2 center accent="build it">Let's</SiteH2>
+        <SiteLead center>Tell me where you are now and where you want to be. I read every application myself and reach out personally.</SiteLead>
         <ApplyForm initialPlan={applyPlan} />
       </SiteSection>
 
       <footer style={{ borderTop: `1px solid ${LINE}`, padding: "28px 20px", textAlign: "center" }}>
         <div className="flex flex-wrap justify-center gap-6" style={{ marginBottom: 14 }}>
-          {[["What's Included", () => go("whats-included")], ["The App", () => onOpenApp()], ["Training FAQ", () => onOpenApp("faq")], ["Apply", () => go("apply")]].map(([t, fn]) => (
+          {[["Plans", () => go("whats-included")], ["The App", () => onOpenApp()], ["Training FAQ", () => onOpenApp("faq")], ["Apply", () => go("apply")]].map(([t, fn]) => (
             <button key={t} onClick={fn} style={{ ...fontBody, color: PAPER, fontSize: 14, fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}>{t}</button>
           ))}
         </div>
@@ -7009,7 +7009,7 @@ export default function App() {
   /* SEO / GEO: document head metadata + structured data */
   useEffect(() => {
     document.documentElement.lang = "en";
-    document.title = "PD Performance | Online Personal Training, Hyrox Workouts & Custom Diet Plans";
+    document.title = "PD Performance | Online Physique Coaching, Training & Nutrition Plans";
     const ensure = (attr, key, content) => {
       let el = document.head.querySelector(`meta[${attr}="${key}"]`);
       if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
