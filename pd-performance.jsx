@@ -6609,7 +6609,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
   return (
     <div style={{ color: PAPER, minHeight: "100vh", position: "relative", zIndex: 1 }}>
       {/* nav */}
-      <header style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--ink-glass)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}`, paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="pd-hdr-glass" style={{ position: "sticky", top: 0, zIndex: 60, borderBottom: `1px solid ${LINE}`, paddingTop: "env(safe-area-inset-top)" }}>
         <div className="flex items-center justify-between gap-3" style={{ maxWidth: 1180, margin: "0 auto", padding: "12px 20px" }}>
           <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="pdray fitness — top of page" className="flex items-baseline gap-2 pd-hdr-logo" style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
             <span style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 24, fontWeight: 500, textTransform: "lowercase" }}>pdray</span>
@@ -7416,6 +7416,11 @@ export default function App() {
         .pd-light { text-shadow: 0 1px 1px rgba(60,6,4,0.35); }
         /* header text stays sharp: no shadow, no subpixel offsets */
         header, header * { text-shadow: none !important; }
+        /* the frosted glass lives on a layer BEHIND the header, so iPhone Safari doesn't rasterize the logo/icons soft.
+           On phones there is no blur at all — the header is ~94% opaque anyway. */
+        .pd-hdr-glass { isolation: isolate; background: transparent; }
+        .pd-hdr-glass::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--ink-glass); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+        @media (max-width: 767px), (hover: none) { .pd-hdr-glass::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ink-glass-solid, var(--ink-glass)); } }
         header h1.pd-brand, header h1.pd-brand * { -webkit-font-smoothing: antialiased; }
         .pd-dark { text-shadow: none; }
         .pd-silver { text-shadow: none; }
@@ -7502,7 +7507,7 @@ export default function App() {
         try { window.scrollTo(0, 0); } catch (e) {}
       }} /> : <>
       {/* header — menu left, brand centered, theme + avatar right */}
-      <header className="sticky top-0" style={{ background: "var(--ink-glass)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", borderBottom: `1px solid ${LINE}`, zIndex: 50, paddingTop: "env(safe-area-inset-top)" }}>
+      <header className="sticky top-0 pd-hdr-glass" style={{ borderBottom: `1px solid ${LINE}`, zIndex: 50, paddingTop: "env(safe-area-inset-top)" }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ position: "relative" }}>
         <button onClick={() => setShowMenu(true)} aria-label="Open menu" title="Menu"
           style={{ background: "rgba(232,64,47,0.08)", border: "1px solid rgba(232,64,47,0.35)", borderRadius: 12, padding: "7px 8px", cursor: "pointer", display: "flex", alignItems: "center" }}>
@@ -7518,9 +7523,9 @@ export default function App() {
         </button>
         <h1 onClick={() => setPage("home")} className="flex items-baseline gap-2 pd-brand" aria-label="PDray Fitness — online personal training"
           style={{ margin: "0 auto", position: "absolute", left: 0, right: 0, width: "max-content", cursor: "pointer", whiteSpace: "nowrap" }}>
-          <span className="brand-a" style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, letterSpacing: "0.04em", textTransform: "lowercase" }}>pdray</span>
+          <span className="brand-a" style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 500, letterSpacing: "0.04em", textTransform: "lowercase" }}>pdray</span>
           <span className="brand-slash" style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
-          <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 400, letterSpacing: "0.18em" }}>FITNESS</span>
+          <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 500, letterSpacing: "0.18em" }}>FITNESS</span>
         </h1>
         <div className="flex items-center gap-2">
           <ThemeSwatch theme={theme} setTheme={setTheme} />
