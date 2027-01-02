@@ -6400,7 +6400,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 115;
+const SHOT_V = 116;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7310,10 +7310,10 @@ export default function App() {
         .pd-dark .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(214,40,30,0.20), rgba(214,40,30,0.06) 55%, rgba(214,40,30,0)); }
         .pd-dark .pd-blot::before, .pd-silver .pd-blot::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: pdFold 18s ease-in-out infinite alternate; will-change: transform; }
         .pd-dark .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.07) 22%, rgba(255,255,255,0.02) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.055) 58%, transparent 66%, transparent 80%, rgba(255,90,70,0.05) 86%, transparent 92%); }
-        .pd-silver .pd-blot { background: linear-gradient(118deg, #EFDCD9 0%, #F8F1F0 9%, #FAFAFB 18%, #E3E3E7 27%, #F6F6F7 36%, #F4E8E6 44%, #EFD9D5 50%, #F6EEEC 56%, #FBFBFC 65%, #E2E2E6 73%, #F7F7F8 81%, #F3E5E2 90%, #ECD4D0 100%);
+        .pd-silver .pd-blot { background: linear-gradient(118deg, #E2A99F 0%, #F0D8D3 9%, #F8F5F5 18%, #E4DFE0 27%, #F6F2F2 36%, #F1D9D4 44%, #ECCBC5 50%, #F4E1DE 56%, #FAF7F7 65%, #E3DDDE 73%, #F6F1F1 81%, #ECC6BF 90%, #DE9F93 100%);
           background-size: 180% 180%; animation: pdSatin 34s ease-in-out infinite alternate; }
         .pd-silver .pd-blot i:nth-child(odd) { background: radial-gradient(closest-side, rgba(255,255,255,0.55), rgba(255,255,255,0.15) 55%, rgba(255,255,255,0)); }
-        .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.07), rgba(200,38,29,0.02) 55%, rgba(200,38,29,0)); }
+        .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.10), rgba(200,38,29,0.03) 55%, rgba(200,38,29,0)); }
         .pd-silver .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.45) 22%, rgba(255,255,255,0.12) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.35) 58%, transparent 66%, transparent 80%, rgba(200,38,29,0.05) 86%, transparent 92%); }
         .pd-silver .pd-blot::after { mix-blend-mode: multiply; opacity: 0.05; }
         .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #8E1A12 0%, #C3241B 20%, #E2402D 34%, #F08A72 44%, #D6402D 56%, #B5281B 74%, #C93424 88%, #8E1A12 100%); background-size: 220% 100%; }
@@ -7404,7 +7404,7 @@ export default function App() {
         /* sections are see-through satin glass over the satin background */
         .pd-light { --glass: rgba(122,20,13,0.56); --glass2: rgba(106,16,10,0.62); }
         .pd-dark { --glass: rgba(14,10,10,0.58); --glass2: rgba(10,8,8,0.62); }
-        .pd-silver { --glass: rgba(255,250,249,0.80); --glass2: rgba(255,252,251,0.86); }
+        .pd-silver { --glass: rgba(255,250,249,0.86); --glass2: rgba(255,252,251,0.90); }
         [style*="background: var(--surface)"] { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(6px) saturate(1.15); backdrop-filter: blur(6px) saturate(1.15); }
         /* small tiles, pills, chips and fields: flat solid fill, no satin */
         .pd-light { --flat2: #8A1A11; } .pd-dark { --flat2: #1C1C1F; } .pd-silver { --flat2: #F2F2F4; } .pd-classic { --flat2: #1B1B1E; }
