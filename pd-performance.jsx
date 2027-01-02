@@ -5968,7 +5968,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 88;
+const SHOT_V = 89;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -6905,6 +6905,7 @@ export default function App() {
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
           --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .pd-light .pd-classic { --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30); --paper:#FFFFFF; --muted:#FFF6F3; --red:#FFFFFF; --glass:rgba(34,6,5,0.62); --glass2:rgba(20,4,4,0.66); --flat2:#3A0E0B; --satin:#FFFFFF; --on-satin:#B3261C; }
         .pd-silver .pd-classic { --ink:#DCDCDF; --surface:#FFFFFF; --surface2:#F2F2F4; --line:rgba(10,10,13,0.13); --paper:#0B0B0D; --muted:#3A3A42; --red:#0B0B0D; --glass:#FFFFFF; --glass2:#F2F2F4; --flat2:#F2F2F4; --on-satin:#FFFFFF; --satin:#CF3727; }
         [style*="background: var(--satin)"] { border-color: transparent !important; }
         .pd-swatch { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
