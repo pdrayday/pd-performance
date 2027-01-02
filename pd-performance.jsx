@@ -4,7 +4,7 @@ import {
   Play, Plus, Trash2, ChevronRight, Flame, Sparkles, CreditCard, Users,
   RefreshCw, Check, X, Video, Settings, Camera, Heart, ImagePlus, Scale, Bell, CalendarDays,
   Sun, Moon, Link2, Download, Menu, ClipboardList, Pencil, Send, ChevronUp, ChevronDown, RotateCcw, GripVertical, ZoomIn, ZoomOut, ChevronLeft, Mic, Globe,
-  ArrowUpRight, Smartphone, Calculator, Pin, PinOff, ImageDown
+  ArrowUpRight, Smartphone, Calculator, Pin, PinOff, ImageDown, ArrowUp
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 
@@ -1290,35 +1290,94 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
   const change = (v) => { setTxt(v); setApplied(false); clearTimeout(saveT.current); saveT.current = setTimeout(() => save(v), 600); };
   useEffect(() => () => clearTimeout(saveT.current), []);
 
-  /* voice: tap the mic, say what you ate / did, and it types into the box (Chrome, Edge, Safari) */
+  /* voice, Claude-style: tap the mic, a live waveform + running transcript show while you talk,
+     then the words drop into the box when you stop (Chrome, Edge, Safari) */
   const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
   const [listening, setListening] = useState(false);
   const [micErr, setMicErr] = useState("");
-  const rec = useRef(null), base = useRef(""), wantOn = useRef(false), txtRef = useRef(txt);
+  const [live, setLive] = useState("");
+  const [levels, setLevels] = useState(() => Array(56).fill(0));
+  const rec = useRef(null), wantOn = useRef(false), txtRef = useRef(txt);
+  const doneText = useRef(""), instFinal = useRef(""), liveRef = useRef("");
+  const audio = useRef({}), speaking = useRef(false), raf = useRef(0);
   txtRef.current = txt;
-  const joinBase = () => { const t = txtRef.current.trim(); return t ? t + (/[,.;\n]$/.test(t) ? " " : kind === "fuel" ? ", " : ". ") : ""; };
   const tidy = (said) => (kind === "fuel" ? said.replace(/\b(?!(?:and|with|plus|of|about|like|maybe|around|or)\b)([a-z]+)\s+(?=\d)/gi, "$1, ") : said); /* "steak 6 eggs" -> "steak, 6 eggs" */
+  const stopWave = () => {
+    cancelAnimationFrame(raf.current);
+    const a = audio.current;
+    try { a.stream && a.stream.getTracks().forEach((t) => t.stop()); } catch (x) {}
+    try { a.ctx && a.ctx.close(); } catch (x) {}
+    audio.current = {};
+    setLevels(Array(56).fill(0));
+  };
+  const startWave = async () => {
+    let analyser = null, buf = null;
+    const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (!iOS && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!wantOn.current) { stream.getTracks().forEach((t) => t.stop()); return; }
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const srcN = ctx.createMediaStreamSource(stream);
+        analyser = ctx.createAnalyser(); analyser.fftSize = 512; srcN.connect(analyser);
+        buf = new Uint8Array(analyser.fftSize);
+        audio.current = { stream, ctx };
+      } catch (x) { analyser = null; }
+    }
+    let last = 0;
+    const tick = (t) => {
+      if (!wantOn.current) return;
+      if (t - last > 70) {
+        last = t;
+        let lv;
+        if (analyser) {
+          analyser.getByteTimeDomainData(buf);
+          let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+          lv = Math.min(1, Math.sqrt(sum / buf.length) * 5.5);
+        } else lv = speaking.current ? 0.25 + Math.random() * 0.75 : 0;
+        setLevels((L) => [...L.slice(1), lv < 0.06 ? 0 : lv]);
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  const joinTo = (t, add) => { t = t.trim(); add = add.trim(); if (!add) return t; return t ? t + (/[,.;\n]$/.test(t) ? " " : kind === "fuel" ? ", " : ". ") + add : add; };
   const startMic = () => {
     if (!SR) { setMicErr("Voice typing isn't available in this browser — try Chrome or Safari, or use your keyboard's mic."); return; }
-    setMicErr("");
+    setMicErr(""); setLive(""); liveRef.current = ""; doneText.current = ""; instFinal.current = "";
     const r = new SR();
-    r.lang = navigator.language || "en-US"; r.continuous = true; r.interimResults = true;
-    base.current = joinBase();
-    r.onresult = (e) => { let said = ""; for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript; change((base.current + tidy(said.trim())).replace(/[ \t]+/g, " ")); };
+    r.lang = navigator.language || "en-US"; r.continuous = true; r.interimResults = true; try { r.maxAlternatives = 1; } catch (x) {}
+    r.onresult = (e) => {
+      let fin = "", interim = "";
+      for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else interim += t; }
+      instFinal.current = fin;
+      const all = `${doneText.current} ${fin} ${interim}`.replace(/\s+/g, " ").trim();
+      liveRef.current = all; setLive(all);
+    };
+    r.onsoundstart = r.onspeechstart = () => { speaking.current = true; };
+    r.onsoundend = r.onspeechend = () => { speaking.current = false; };
     r.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { setMicErr("Microphone is blocked — allow mic access for this site in your browser settings."); wantOn.current = false; }
       else if (e.error !== "no-speech" && e.error !== "aborted") setMicErr("Voice paused — tap the mic to keep going.");
     };
     r.onend = () => {
-      if (wantOn.current) { base.current = joinBase(); try { r.start(); return; } catch (x) {} }
-      setListening(false); save(txtRef.current);
+      doneText.current = `${doneText.current} ${instFinal.current}`.replace(/\s+/g, " ").trim(); instFinal.current = "";
+      if (wantOn.current) { try { r.start(); return; } catch (x) {} }
+      finishMic();
     };
     rec.current = r; wantOn.current = true;
-    try { r.start(); setListening(true); } catch (x) { setMicErr("Couldn't start the mic — try again."); }
+    try { r.start(); setListening(true); startWave(); } catch (x) { wantOn.current = false; setMicErr("Couldn't start the mic — try again."); }
   };
-  const stopMic = () => { wantOn.current = false; try { rec.current && rec.current.stop(); } catch (x) {} setListening(false); };
-  useEffect(() => () => { wantOn.current = false; try { rec.current && rec.current.abort(); } catch (x) {} }, []);
-  useEffect(() => { if (wantOn.current) stopMic(); }, [dk]);
+  const finishMic = () => {
+    wantOn.current = false; stopWave(); setListening(false);
+    const said = liveRef.current.trim();
+    if (said) { const v = joinTo(txtRef.current, tidy(said)); change(v); save(v); }
+    liveRef.current = ""; setLive("");
+  };
+  const stopMic = () => { wantOn.current = false; try { rec.current && rec.current.stop(); } catch (x) { finishMic(); } setTimeout(() => { if (liveRef.current || audio.current.ctx) finishMic(); }, 900); };
+  const cancelMic = () => { liveRef.current = ""; setLive(""); wantOn.current = false; try { rec.current && rec.current.abort(); } catch (x) {} stopWave(); setListening(false); };
+  useEffect(() => () => { wantOn.current = false; try { rec.current && rec.current.abort(); } catch (x) {} stopWave(); }, []);
+  useEffect(() => { if (wantOn.current) cancelMic(); }, [dk]);
 
   const food = kind === "fuel" ? analyzeFoods(txt) : null;
   const matches = kind !== "fuel" ? matchChecklist(txt, items) : {};
@@ -1361,17 +1420,41 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
         <Eyebrow>{C.title}</Eyebrow>
         <span style={{ ...fontBody, color: PAPER, fontSize: 12, fontWeight: 600, background: SURFACE2, border: `1px solid ${LINE}`, borderRadius: 99, padding: "3px 10px", whiteSpace: "nowrap" }}>{dayName}</span>
       </div>
-      <div style={{ position: "relative", marginTop: 12 }}>
-        <textarea value={txt} onChange={(e) => change(e.target.value)} onBlur={() => save(txt)} placeholder={listening ? "Listening… say it like you'd text it" : C.ph} aria-label={C.title}
-          style={{ ...inputStyle, minHeight: 84, resize: "vertical", fontSize: 15, lineHeight: 1.5, paddingRight: 54 }} />
-        <button type="button" onClick={listening ? stopMic : startMic} aria-label={listening ? "Stop voice typing" : "Say it instead of typing"} title={listening ? "Stop" : "Say it instead of typing"}
-          className={listening ? "pd-mic-on" : undefined}
-          style={{ position: "absolute", right: 8, bottom: 10, width: 38, height: 38, borderRadius: 99, border: listening ? "none" : `1px solid ${LINE}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-            background: listening ? SATIN : SURFACE2, boxShadow: listening ? "0 0 0 4px rgba(232,64,47,0.25)" : "none", transition: "background .15s" }}>
-          {listening ? <span style={{ width: 12, height: 12, borderRadius: 3, background: "var(--on-satin)" }} /> : <Mic size={18} color={RED} />}
-        </button>
-      </div>
-      {listening && <p style={{ ...fontBody, color: RED, fontSize: 12, fontWeight: 600, margin: "6px 0 0" }}>● Listening — tap the square when you're done.</p>}
+      {listening ? (
+        <div style={{ marginTop: 12, background: SURFACE2, border: `1px solid ${RED}`, borderRadius: 16, padding: "12px 12px 10px" }} className="pd-voice">
+          <div style={{ ...fontBody, fontStyle: "italic", color: live ? PAPER : MUTED, fontSize: 15, lineHeight: 1.5, minHeight: 46, maxHeight: 140, overflowY: "auto", padding: "0 4px", whiteSpace: "pre-wrap" }}>
+            {live || (kind === "fuel" ? "Say what you ate…" : kind === "train" ? "Say what you did…" : "Say how your commitments went…")}
+          </div>
+          <div className="flex items-center gap-2" style={{ marginTop: 10 }}>
+            <button type="button" onClick={cancelMic} aria-label="Cancel voice typing" title="Cancel"
+              style={{ width: 32, height: 32, borderRadius: 99, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <X size={18} color={MUTED} />
+            </button>
+            <div aria-hidden="true" style={{ flex: 1, height: 32, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, overflow: "hidden", minWidth: 0 }}>
+              {levels.map((lv, i) => (
+                <span key={i} style={{ width: 2.5, flexShrink: 0, borderRadius: 2, background: PAPER, opacity: lv ? 0.85 : 0.45, height: lv ? Math.max(6, Math.round(lv * 28)) : 2.5, transition: "height .07s linear" }} />
+              ))}
+            </div>
+            <button type="button" onClick={stopMic} aria-label="Stop voice typing" title="Stop — put it in the box"
+              style={{ width: 36, height: 36, borderRadius: 10, border: `1.5px solid ${LINE}`, background: SURFACE, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <span style={{ width: 12, height: 12, borderRadius: 3, background: PAPER }} />
+            </button>
+            <button type="button" onClick={stopMic} aria-label="Add to log" title="Add to log"
+              style={{ width: 36, height: 36, borderRadius: 10, border: "none", background: SATIN, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <ArrowUp size={18} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div style={{ position: "relative", marginTop: 12 }}>
+          <textarea value={txt} onChange={(e) => change(e.target.value)} onBlur={() => save(txt)} placeholder={C.ph} aria-label={C.title}
+            style={{ ...inputStyle, minHeight: 84, resize: "vertical", fontSize: 15, lineHeight: 1.5, paddingRight: 54 }} />
+          <button type="button" onClick={startMic} aria-label="Say it instead of typing" title="Say it instead of typing"
+            style={{ position: "absolute", right: 8, bottom: 10, width: 38, height: 38, borderRadius: 99, border: `1px solid ${LINE}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", background: SURFACE2 }}>
+            <Mic size={18} color={RED} />
+          </button>
+        </div>
+      )}
       {micErr && <p style={{ ...fontBody, color: MUTED, fontSize: 12, margin: "6px 0 0" }}>{micErr}</p>}
       {!hasContent && !listening && <p style={{ ...fontBody, color: MUTED, fontSize: 12.5, lineHeight: 1.5, margin: "8px 0 0" }}>{C.hint} Or tap the mic and just say it.</p>}
 
