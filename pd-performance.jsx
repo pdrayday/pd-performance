@@ -4,7 +4,7 @@ import {
   Play, Plus, Trash2, ChevronRight, Flame, Sparkles, CreditCard, Users,
   RefreshCw, Check, X, Video, Settings, Camera, Heart, ImagePlus, Scale, Bell, CalendarDays,
   Sun, Moon, Link2, Download, Menu, ClipboardList, Pencil, Send, ChevronUp, ChevronDown, RotateCcw, GripVertical, ZoomIn, ZoomOut, ChevronLeft, Mic, Globe,
-  ArrowUpRight, Smartphone, Calculator, Pin, PinOff, ImageDown, ArrowUp
+  ArrowUpRight, Smartphone, Calculator, Pin, PinOff, ImageDown, ArrowUp, ArrowUpDown
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 
@@ -72,7 +72,9 @@ function useAcctWindow() {
   useEffect(() => { acctListeners.add(setW); setW(acctWin); return () => acctListeners.delete(setW); }, []);
   return w;
 }
-const acctKey = (d) => d.toISOString().slice(0, 10);
+/* calendar-day keys in the user's own time zone (toISOString is UTC — after 4pm Pacific that's already tomorrow) */
+const localKey = (d) => { const x = d instanceof Date ? d : new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+const acctKey = (d) => localKey(d);
 const dayCounts = (d, w = acctWin) => {
   const k = acctKey(d);
   if (w.start && k < w.start) return false;
@@ -1247,16 +1249,20 @@ function matchChecklist(text, items) {
   items.forEach((it, idx) => {
     const words = wordsOf[idx];
     if (!words.length) return;
+    /* "T-bar or chest-supported row" — either option counts, so score each one on its own too */
+    const alts = [words, ...String(it.label).split(/\s+or\s+/i).filter((x, _, arr) => arr.length > 1).map((x) => qlWords(x)).filter((w) => w.length)];
     let hit = null, bestScore = 0;
     segs.forEach((seg) => {
       const segWords = seg.n.trim().split(" ");
-      const found = words.filter((w) => qlWordHit(w, segWords));
-      if (!found.length) return;
-      const frac = found.length / words.length;
-      const unique = found.some((w) => df[w] === 1 && w.length >= 4 && !QL_GENERIC.has(w));
-      const ok = frac >= 0.6 || (unique && found.length >= 1 && (words.length <= 3 || found.length >= 1));
-      const score = frac + (unique ? 0.5 : 0);
-      if (ok && score > bestScore) { bestScore = score; hit = seg; }
+      alts.forEach((ws) => {
+        const found = ws.filter((w) => qlWordHit(w, segWords));
+        if (!found.length) return;
+        const frac = found.length / ws.length;
+        const unique = found.some((w) => df[w] === 1 && w.length >= 4 && !QL_GENERIC.has(w));
+        const ok = (frac >= 0.6 && (ws === words || found.length >= Math.min(2, ws.length))) || (unique && found.length >= 1);
+        const score = frac + (unique ? 0.5 : 0);
+        if (ok && score > bestScore) { bestScore = score; hit = seg; }
+      });
     });
     if (hit) out[it.id] = hit.neg ? "missed" : "done";
     else if (allDone) out[it.id] = "done";
@@ -1274,7 +1280,7 @@ const QL_COPY = {
     hint: "Name each commitment and whether you did it. “didn't”, “missed”, or “skipped” marks it not done." },
 };
 const dayLabelOf = (dk) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localKey(new Date());
   if (dk === today) return "Today";
   return new Date(dk + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 };
@@ -1381,6 +1387,13 @@ function QuickLog({ kind, dk, value, onSave, items = [], isChecked, onApply, tar
 
   const food = kind === "fuel" ? analyzeFoods(txt) : null;
   const matches = kind !== "fuel" ? matchChecklist(txt, items) : {};
+  const itemsKey = items.map((it) => it.id).join("|");
+  const prevItems = useRef(null);
+  useEffect(() => {
+    const prev = prevItems.current; prevItems.current = `${dk}#${itemsKey}`;
+    if (prev == null || prev === `${dk}#${itemsKey}` || !onApply || kind === "fuel" || !txt.trim()) return;
+    if (Object.keys(matches).length) onApply(matches);
+  }, [itemsKey, dk]);
   const statusOf = (it) => matches[it.id] || (isChecked && isChecked(it.id) ? "done" : null);
   const pendingApply = kind !== "fuel" && items.some((it) => matches[it.id] && (matches[it.id] === "done") !== !!(isChecked && isChecked(it.id)));
   const dayName = dayLabelOf(dk);
@@ -2177,7 +2190,7 @@ function WeighInsCard({ profile, setProfile, progress, setProgress }) {
   const addWeighIn = () => {
     const wt = parseFloat(newWeight);
     if (!wt) { alert("Enter a weight first."); return; }
-    const entry = { id: Date.now().toString(), date: new Date().toISOString().slice(0, 10), weight: wt, photo: newPhoto };
+    const entry = { id: Date.now().toString(), date: localKey(new Date()), weight: wt, photo: newPhoto };
     setProgress([entry, ...progress].slice(0, 30)); // keep last 30 to stay under storage limits
     setNewWeight("");
     setNewPhoto(null);
@@ -2655,7 +2668,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
   const nowY = ((now.getHours() * 60 + now.getMinutes()) - H0 * 60) / 60 * PX;
 
   const blocksFor = (d) => {
-    const key = d.toISOString().slice(0, 10);
+    const key = localKey(d);
     const wd = d.getDay();
     const list = [];
     commitments.filter((c) => c.cal?.on && c.cal.start).forEach((c) =>
@@ -2678,7 +2691,7 @@ function CommitCalendar({ commitments, setCommitments, events, setEvents }) {
     clearTimeout(lpTimer.current);
     lpTimer.current = setTimeout(() => {
       const mins = Math.max(0, Math.round(((y / PX) * 60) / 30) * 30) + H0 * 60;
-      setCreator({ dateKey: d.toISOString().slice(0, 10), start: `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}` });
+      setCreator({ dateKey: localKey(d), start: `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}` });
     }, 450);
   };
   const cancelPress = (ev) => {
@@ -3782,7 +3795,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
       const wd = d.toLocaleDateString("en-US", { weekday: "long" });
       const items = trainItemsFor(wd, customSplit);
       exp += items.length;
-      const day = (doneLog || {})[d.toISOString().slice(0, 10)] || {};
+      const day = (doneLog || {})[localKey(d)] || {};
       got += items.filter((it) => day[it]).length;
     }
     if (!counted) return null;
@@ -3838,6 +3851,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
     setEditDay(null);
   };
   const dayOrder = activeSplit.map((x) => x.src);
+  const [swapFrom, setSwapFrom] = useState(null);
   const swapDays = (a, b) => {
     const order = swapItems(dayOrder, a, b);
     const cur = splitEdits;
@@ -3939,7 +3953,14 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
         )}
 
         <div className="flex items-center justify-between gap-2 mt-4" style={{ ...fontBody, color: MUTED, fontSize: 11 }}>
-          <span className="flex items-center gap-1">Drag <Grip hint size={12} /> onto another day to switch them</span>
+          {swapFrom != null ? (
+            <span className="flex items-center gap-2" style={{ color: RED, fontWeight: 700, fontSize: 12 }}>
+              Tap the day to switch {activeSplit[swapFrom]?.day.slice(0, 3)} with
+              <button onClick={() => setSwapFrom(null)} style={{ ...fontBody, color: MUTED, fontSize: 11, fontWeight: 600, background: "none", border: `1px solid ${LINE}`, borderRadius: 99, padding: "2px 9px", cursor: "pointer" }}>Cancel</button>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1">Tap <ArrowUpDown size={12} /> then another day to switch them — or drag <Grip hint size={12} /></span>
+          )}
           {anyMoved && (
             <button onClick={resetOrder} className="flex items-center gap-1" style={{ ...fontBody, color: RED, fontSize: 11, background: "none", border: "none", cursor: "pointer", padding: 0, flexShrink: 0 }}>
               <RotateCcw size={11} /> Reset week order
@@ -3949,10 +3970,13 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
         <div className="mt-2 pd-classic">
           <DragList items={activeSplit} mode="swap" handle keyOf={(d) => d.day} onMove={swapDays} render={(d) => {
             const open = openDay === d.day;
+            const idx = activeSplit.findIndex((x) => x.day === d.day);
+            const picking = swapFrom != null;
+            const isFrom = swapFrom === idx;
             const dayVideos = videos.filter((v) => v.day === d.src);
             return (
-              <div style={{ border: `1px solid ${open ? RED : LINE}`, borderRadius: 12, overflow: "hidden", background: SURFACE }}>
-                <div data-drag-handle onClick={() => setOpenDay(open ? null : d.day)} className="flex items-center justify-between"
+              <div style={{ border: `${isFrom ? 2 : 1}px ${picking && !isFrom ? "dashed" : "solid"} ${open || isFrom || picking ? RED : LINE}`, borderRadius: 12, overflow: "hidden", background: SURFACE }}>
+                <div data-drag-handle onClick={() => { if (picking) { if (!isFrom) swapDays(swapFrom, idx); setSwapFrom(null); return; } setOpenDay(open ? null : d.day); }} className="flex items-center justify-between"
                   style={{ padding: "12px 14px 12px 8px", cursor: "pointer", background: open ? SURFACE2 : "transparent" }}>
                   <div className="flex items-center gap-2">
                     <Grip size={14} />
@@ -3960,6 +3984,11 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
                     <span style={{ ...fontDisplay, color: PAPER, fontSize: 15, letterSpacing: "0.04em" }} className="uppercase">{d.focus}</span>
                   </div>
                   <div className="flex items-center gap-2">
+                    <button data-no-drag onClick={(e) => { e.stopPropagation(); setSwapFrom(isFrom ? null : idx); setOpenDay(null); }}
+                      aria-label={`Switch ${d.day} with another day`} title="Switch with another day"
+                      style={{ width: 30, height: 30, borderRadius: 99, border: `1px solid ${isFrom ? RED : LINE}`, background: isFrom ? SATIN : "transparent", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                      <ArrowUpDown size={14} color={isFrom ? "var(--on-satin)" : RED} />
+                    </button>
                     {d.edited && (
                       <span style={{ ...fontDisplay, color: MUTED, fontSize: 9.5, letterSpacing: "0.15em", border: `1px solid ${LINE}`, borderRadius: 99, padding: "1px 7px" }} className="uppercase">Edited</span>
                     )}
@@ -4288,7 +4317,7 @@ function DietTab({ profile, dietPrefs, setDietPrefs, dietPlan, setDietPlan, snap
       const d = new Date(); d.setDate(d.getDate() - i);
       if (!dayCounts(d)) continue;
       exp += mealKeysList.length;
-      const day = (doneLog || {})[d.toISOString().slice(0, 10)] || {};
+      const day = (doneLog || {})[localKey(d)] || {};
       got += mealKeysList.filter((k) => day[`meal:${k}`]).length;
     }
     return exp ? Math.round((got / exp) * 100) : null;
@@ -4618,20 +4647,20 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
   const [cPdfLight, setCPdfLight] = useState(true);
   const [cPdfPrev, setCPdfPrev] = useState(null);
   const touchX = useRef(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localKey(new Date());
   const [logDk, setLogDk] = useState(today);
   const todayLog = dailyLog[today] || {};
 
   const setDay = (patch) => {
     const next = { ...dailyLog, [today]: { ...todayLog, ...patch } };
     /* keep photos for 14 days only — protects browser storage limits */
-    const cutoff = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+    const cutoff = localKey(new Date(Date.now() - 14 * 864e5));
     Object.keys(next).forEach((k) => { if (k < cutoff && next[k]?.photo) next[k] = { ...next[k], photo: null }; });
     setDailyLog(next);
   };
 
   const sendWeek = async () => {
-    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().slice(0, 10); }).reverse();
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return localKey(d); }).reverse();
     const lines = days.map((k) => {
       const l = dailyLog[k];
       if (!l) return `${k}: no log`;
@@ -4645,7 +4674,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
     catch { alert(txt); }
   };
 
-  const logDays = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return d.toISOString().slice(0, 10); });
+  const logDays = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return localKey(d); });
   const [notifStatus, setNotifStatus] = useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
 
   const add = () => {
@@ -4667,7 +4696,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
     let s = 0;
     const d = new Date();
     for (let guard = 0; guard < 3660; guard++) {
-      const key = d.toISOString().slice(0, 10);
+      const key = localKey(d);
       if (c.checks.includes(key)) { s++; d.setDate(d.getDate() - 1); }
       else if (key === today) { d.setDate(d.getDate() - 1); }
       else if (!dayCounts(d) && !(acctWin.start && key < acctWin.start)) { d.setDate(d.getDate() - 1); } /* excused day — streak carries over */
@@ -4680,7 +4709,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
     let n = 0;
     const d = new Date();
     for (let i = 0; i < 7; i++) {
-      if (c.checks.includes(d.toISOString().slice(0, 10))) n++;
+      if (c.checks.includes(localKey(d))) n++;
       d.setDate(d.getDate() - 1);
     }
     return n;
@@ -4746,7 +4775,7 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
         const trig = triggerFor(c);
         if (!trig) return c;
         const key = trig.toISOString().slice(0, 16);
-        const dayKey = now.toISOString().slice(0, 10);
+        const dayKey = localKey(now);
         const withinWindow = now >= trig && now - trig < 2 * 60e3;
         if (withinWindow && c.lastNotified !== key && !c.checks.includes(dayKey)) {
           try {
@@ -6345,7 +6374,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 107;
+const SHOT_V = 109;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -6969,9 +6998,9 @@ export default function App() {
   const setCalEvents = (v) => { setCalEventsState(v); sset("pt:cal-events", v); };
   const setChats = (v) => { setChatsState(v); sset("pt:chats", v, true); };
   const registeredPeople = [...new Set([...(posts || []).map((p) => p.author), "PD Coach (Payton)"])].filter((n) => n && n !== (profile.name || "").trim());
-  const noteGet = (kind, key, dk) => ((dayNotes[dk || new Date().toISOString().slice(0, 10)] || {})[kind] || {})[key];
+  const noteGet = (kind, key, dk) => ((dayNotes[dk || localKey(new Date())] || {})[kind] || {})[key];
   const noteSet = (kind, key, val, dk) => {
-    const d = dk && canLogDay(dk) ? dk : new Date().toISOString().slice(0, 10);
+    const d = dk && canLogDay(dk) ? dk : localKey(new Date());
     const day = { ...(dayNotes[d] || {}) };
     const k = { ...(day[kind] || {}) };
     const empty = val == null || val === "" || (typeof val === "object" && !(val.text || "").trim());
@@ -6979,7 +7008,7 @@ export default function App() {
     day[kind] = k;
     setDayNotes({ ...dayNotes, [d]: day });
   };
-  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const todayISO = () => localKey(new Date());
   const isDone = (id, dk) => !!(doneLog[dk || todayISO()] || {})[id];
   const toggleDone = (id, dk) => {
     const d = dk || todayISO();
@@ -7000,7 +7029,7 @@ export default function App() {
   /* text-my-coach checklist built from today's checkmarks */
   const buildCheckin = () => {
     const now = new Date();
-    const dateKey = now.toISOString().slice(0, 10);
+    const dateKey = localKey(now);
     const done = doneLog[dateKey] || {};
     const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
     const split = applySplitEdits(customSplit ? customSplit.days : SPLIT, !!customSplit);
@@ -7060,7 +7089,7 @@ export default function App() {
   /* per-tab list for copying into the group chat */
   const buildSection = (kind) => {
     const now = new Date();
-    const dateKey = now.toISOString().slice(0, 10);
+    const dateKey = localKey(now);
     const done = doneLog[dateKey] || {};
     const notes = dayNotes[dateKey] || {};
     const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
@@ -7107,7 +7136,7 @@ export default function App() {
   };
 
   const addSnap = (type, photo, label, video) => {
-    const next = [{ id: Date.now().toString(), date: new Date().toISOString().slice(0, 10), type, photo, label: label || "", video: !!video }, ...snaps];
+    const next = [{ id: Date.now().toString(), date: localKey(new Date()), type, photo, label: label || "", video: !!video }, ...snaps];
     const vids = next.filter((x) => x.video);
     const drop = new Set(vids.slice(3).map((x) => x.id));
     setSnaps(next.filter((x) => !drop.has(x.id)).slice(0, 30));
