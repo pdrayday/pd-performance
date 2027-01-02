@@ -6240,7 +6240,7 @@ const SiteSection = ({ id, children, style }) => (
   </section>
 );
 /* scrolling red ticker band */
-const SITE_TICKER = ["Physique coaching", "Custom training", "Custom nutrition", "Daily accountability", "Hyrox conditioning", "AI coach 24/7", "Consistency beats complexity"];
+const SITE_TICKER = ["Online personal training", "Custom training", "Custom nutrition", "Daily accountability", "Hyrox conditioning", "AI coach 24/7", "Consistency beats complexity"];
 function SiteMarquee() {
   const row = (dup) => SITE_TICKER.map((t, i) => <span key={`${dup}${i}`} className="pd-mq-item" aria-hidden={dup ? "true" : undefined}>{t}<b>✦</b></span>);
   return (
@@ -6262,7 +6262,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 98;
+const SHOT_V = 102;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -6449,7 +6449,7 @@ function MarketingSite({ onOpenApp, signedIn, theme, setTheme }) {
         <p style={{ ...fontBody, color: MUTED, fontSize: 14.5, lineHeight: 1.6, margin: "8px 0 0" }}>{best}</p>
       </div>
       <div style={{ marginTop: "auto", paddingTop: 24 }}>
-        <SiteBtn solid={!!badge} onClick={() => apply(p.name)} style={{ width: "100%", letterSpacing: "0.04em" }}>{cta} <ArrowUpRight size={17} /></SiteBtn>
+        <SiteBtn solid={false} onClick={() => apply(p.name)} style={{ width: "100%", letterSpacing: "0.04em" }}>{cta} <ArrowUpRight size={17} /></SiteBtn>
       </div>
     </div>
   );
@@ -7049,7 +7049,7 @@ export default function App() {
   /* SEO / GEO: document head metadata + structured data */
   useEffect(() => {
     document.documentElement.lang = "en";
-    document.title = "PD Performance | Online Physique Coaching, Training & Nutrition Plans";
+    document.title = "PD Performance | Online Personal Training, Workouts & Nutrition Plans";
     const ensure = (attr, key, content) => {
       let el = document.head.querySelector(`meta[${attr}="${key}"]`);
       if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
@@ -7124,7 +7124,7 @@ export default function App() {
         .pd-dark {
           --ink:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --line:rgba(255,255,255,0.13);
           --paper:#FFFFFF; --muted:#C4C4CA; --red:#FF5B47; --green:#16A34A;
-          --satin: #D6402D; --on-satin:#0B0B0C;
+          --satin: #D6402D; --on-satin:#FFFFFF;
           --ink-glass:rgba(40,12,11,0.92); --ink-glass2:rgba(30,10,9,0.95);
         }
         .pd-silver {
@@ -7200,7 +7200,7 @@ export default function App() {
           --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
         .pd-light .pd-classic { --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30); --paper:#FFFFFF; --muted:#FFF6F3; --red:#FFFFFF; --glass:rgba(122,20,13,0.56); --glass2:rgba(106,16,10,0.62); --flat2:#8A1A11; --satin:#FFFFFF; --on-satin:#B3261C; }
-        .pd-dark .pd-classic { --on-satin:#0B0B0C; --satin:#D6402D; }
+        .pd-dark .pd-classic { --on-satin:#FFFFFF; --satin:#D6402D; }
         .pd-silver .pd-classic { --ink:#DCDCDF; --surface:#FFFFFF; --surface2:#F2F2F4; --line:rgba(10,10,13,0.13); --paper:#0B0B0D; --muted:#3A3A42; --red:#0B0B0D; --glass:#FFFFFF; --glass2:#F2F2F4; --flat2:#F2F2F4; --on-satin:#FFFFFF; --satin:#CF3727; }
         [style*="background: var(--satin)"] { border-color: transparent !important; }
         /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
@@ -7212,10 +7212,10 @@ export default function App() {
           background: linear-gradient(118deg, #F9DCD6 0%, #FBE7E3 24%, #F6CFC7 46%, #FCEAE6 62%, #F7D5CE 82%, #FAE1DC 100%) !important; border-color: rgba(200,38,29,0.22) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 8px 22px rgba(160,30,20,0.12); }
         .pd-silver .pd-acct, .pd-silver .pd-acct * { text-shadow: none !important; }
         .pd-silver .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
-        /* black theme: bright red card, black type, black number boxes — no white */
-        .pd-dark .pd-acct { --paper:#0B0B0C; --muted:#1E0604; --red:#0B0B0C; --line:rgba(0,0,0,0.32); --surface2:#110C0C; --flat2:#110C0C; --satin:#0B0B0C; --on-satin:#D6402D;
-          background: linear-gradient(118deg, #C8321F 0%, #E2402D 22%, #EE6A52 40%, #F4917A 50%, #E2402D 64%, #D23A26 82%, #C8321F 100%) !important; border-color: rgba(0,0,0,0.25) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(120,16,10,0.35); }
-        .pd-dark .pd-acct, .pd-dark .pd-acct * { text-shadow: none !important; }
+        /* black theme: red card, white type, black number boxes */
+        .pd-dark .pd-acct { --paper:#FFFFFF; --muted:#E9D6D3; --red:#FFFFFF; --line:rgba(255,255,255,0.22); --surface2:rgba(8,5,5,0.55); --flat2:rgba(8,5,5,0.55); --satin:#FF5B47; --on-satin:#FFFFFF;
+          background: linear-gradient(118deg, rgba(150,32,22,0.42) 0%, rgba(200,56,40,0.34) 30%, rgba(236,110,90,0.30) 48%, rgba(190,50,36,0.34) 66%, rgba(140,28,20,0.42) 100%), rgba(20,12,12,0.55) !important; border-color: rgba(255,91,71,0.38) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 8px 22px rgba(0,0,0,0.3); }
+        .pd-dark .pd-acct, .pd-dark .pd-acct * { text-shadow: 0 1px 2px rgba(60,6,4,0.4) !important; }
         .pd-dark .pd-acct [style*="background: var(--surface2)"] { --muted:#C4C4CA; --red:#FF5B47; --line:rgba(255,255,255,0.08); border-color: rgba(0,0,0,0.5) !important; }
         .pd-light .pd-acct { --paper:#2A0C09; --muted:#8A3A31; --red:#C8261D; --line:rgba(200,38,29,0.22); --surface2:#FFF4F2; --glass2:#FFF4F2; --glass:#FFFFFF; --flat2:#FFF4F2; --sheen:none; --satin:#CF3727; --on-satin:#FFFFFF;
           background: linear-gradient(118deg, #ECECEE 0%, #FFFFFF 22%, #F5F5F7 38%, #FFFFFF 52%, #EAEAED 68%, #FFFFFF 84%, #F2F2F4 100%) !important; border-color: rgba(255,255,255,0.7) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 28px rgba(60,6,4,0.28); }
