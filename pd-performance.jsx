@@ -6262,7 +6262,7 @@ const CheckLi = ({ children, muted }) => (
 );
 
 /* phone frame around a real app screenshot */
-const SHOT_V = 103;
+const SHOT_V = 104;
 const shotSrc = (shot, theme) => `./assets/shot-${shot}${theme === "dark" ? "-dark" : theme === "silver" ? "-silver" : ""}.jpg?v=${SHOT_V}`;
 function PhoneShot({ shot, theme = "light", caption, tilt = 0, float }) {
   const cur = theme === "dark" || theme === "silver" ? theme : "light";
@@ -7129,7 +7129,7 @@ export default function App() {
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
-          --paper:#0B0B0D; --muted:#222228; --red:#0B0B0D; --green:#16A34A;
+          --paper:#C8261D; --muted:#B0271D; --red:#C8261D; --green:#16A34A;
           --satin: #CF3727; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
@@ -7201,14 +7201,14 @@ export default function App() {
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
         .pd-light .pd-classic { --ink:#CF3525; --surface:#B92D1F; --surface2:#A8271A; --line:rgba(255,240,236,0.30); --paper:#FFFFFF; --muted:#FFF6F3; --red:#FFFFFF; --glass:rgba(122,20,13,0.56); --glass2:rgba(106,16,10,0.62); --flat2:#8A1A11; --satin:#FFFFFF; --on-satin:#B3261C; }
         .pd-dark .pd-classic { --on-satin:#FFFFFF; --satin:#D6402D; }
-        .pd-silver .pd-classic { --ink:#DCDCDF; --surface:#FFFFFF; --surface2:#F2F2F4; --line:rgba(10,10,13,0.13); --paper:#0B0B0D; --muted:#3A3A42; --red:#0B0B0D; --glass:#FFFFFF; --glass2:#F2F2F4; --flat2:#F2F2F4; --on-satin:#FFFFFF; --satin:#CF3727; }
+        .pd-silver .pd-classic { --ink:#DCDCDF; --surface:#FFFFFF; --surface2:#F2F2F4; --line:rgba(200,38,29,0.18); --paper:#C8261D; --muted:#B0271D; --red:#C8261D; --glass:#FFFFFF; --glass2:#F2F2F4; --flat2:#F2F2F4; --on-satin:#FFFFFF; --satin:#CF3727; }
         [style*="background: var(--satin)"] { border-color: transparent !important; }
         /* pop-ups: a glass card's blur would trap a fixed pop-up inside it, so drop the blur while one is open, and make the pop-up panel solid */
         [style*="background: var(--surface"]:has([style*="position: fixed"]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         [style*="position: fixed"] > [style*="background: var(--surface"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         /* accountability cards stand apart: white satin on coral, bright red on black, light red on silver */
         /* silver: soft light-red card so it stands out without shouting */
-        .pd-silver .pd-acct { --paper:#2A0C09; --muted:#5E1610; --red:#8E1A12; --line:rgba(160,30,20,0.28); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
+        .pd-silver .pd-acct { --paper:#0B0B0D; --muted:#1A1A1D; --red:#0B0B0D; --line:rgba(120,20,14,0.28); --surface2:#FFF8F6; --flat2:#FFF8F6; --satin:#CF3727; --on-satin:#FFFFFF;
           background: linear-gradient(118deg, #EC9A8A 0%, #F3B5A9 24%, #E8887A 46%, #F2AFA2 62%, #EA9282 82%, #EFA597 100%) !important; border-color: rgba(200,38,29,0.38) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 26px rgba(160,30,20,0.22); }
         .pd-silver .pd-acct, .pd-silver .pd-acct * { text-shadow: none !important; }
         .pd-silver .pd-acct [style*="rgb(234, 179, 8)"] { color: #B7791F !important; }
@@ -7244,7 +7244,7 @@ export default function App() {
         .pd-silver .pd-danger { color: #C4301E !important; }
         /* dropdowns: our own chevron with room on the right so it never crowds the edge */
         .pd-light, .pd-dark { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
-        .pd-silver, .pd-silver .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230B0B0D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
+        .pd-silver, .pd-silver .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C8261D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
         .pd-light .pd-classic, .pd-dark .pd-classic { --chev: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\"); }
         html select, html select[style] { -webkit-appearance: none !important; appearance: none !important; padding-right: 40px !important; background-image: var(--chev) !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 14px 14px !important; }
         select::-ms-expand { display: none; }
