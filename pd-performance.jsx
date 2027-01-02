@@ -3910,7 +3910,7 @@ function WorkoutsTab({ trainerMode, videos, addVideo, removeVideo, customSplit, 
   const qlItems = trainItemsFor(qlWeekday, customSplit).map((id) => ({ id, label: itemLabel(id, qlWeekday) }));
   return (
     <div className="space-y-5">
-      <TriBanner label="Training accountability" day={trainPctOver(1)} week={trainPctOver(7)} month={trainPctOver(30)}
+      <TriBanner label="Training accountability" day={trainPctOver(1) ?? 0} week={trainPctOver(7) ?? 0} month={trainPctOver(30) ?? 0}
         caption="Workouts checked off vs your split. 80% or higher glows green." />
       <QuickLog kind="train" dk={logDk} value={noteGet("quick", "train") || ""} onSave={(v) => noteSet("quick", "train", v)}
         items={qlItems} isChecked={isDone} phone={coachPhone}
@@ -4411,12 +4411,11 @@ Format: start with a 2-sentence overview including a daily calorie and protein t
   const qlPlanLine = mealKeysList.length ? `Meals on plan checked off: ${mealKeysList.filter((k) => isDone(`meal:${k}`)).length}/${mealKeysList.length}` : "";
   return (
     <>
-    {mealKeysList.length > 0 && (
-      <div style={{ marginBottom: 20 }}>
-        <TriBanner label="Nutrition accountability" day={mealPctOver(1)} week={mealPctOver(7)} month={mealPctOver(30)}
-          caption="Meals checked off vs your plan. 80% or higher glows green." />
-      </div>
-    )}
+    {/* always shown — reads 0% until a meal plan is set */}
+    <div style={{ marginBottom: 20 }}>
+      <TriBanner label="Nutrition accountability" day={mealKeysList.length ? (mealPctOver(1) ?? 0) : 0} week={mealKeysList.length ? (mealPctOver(7) ?? 0) : 0} month={mealKeysList.length ? (mealPctOver(30) ?? 0) : 0}
+        caption={mealKeysList.length ? "Meals checked off vs your plan. 80% or higher glows green." : "Set your meal plan below to start tracking. 80% or higher glows green."} />
+    </div>
     <div style={{ marginBottom: 20 }}>
       <QuickLog kind="fuel" dk={logDk} value={noteGet("quick", "fuel") || ""} onSave={(v) => noteSet("quick", "fuel", v)}
         target={qlTarget} planLine={qlPlanLine} phone={coachPhone} />
@@ -4851,12 +4850,11 @@ function AccountabilityTab({ commitments, setCommitments, dailyLog, setDailyLog,
         if (dx > 80) setView("calendar");
         if (dx < -80) setView("list");
       }}>
-      {commitments.length > 0 && (
-        <div style={{ marginBottom: 18 }}>
-          <TriBanner label="Commitment accountability" day={overallOver(1)} week={overallOver(7)} month={overallOver(30)}
-            caption="All commitments combined. 80% or higher glows green." />
-        </div>
-      )}
+      {/* always shown — reads 0% until a commitment is added */}
+      <div style={{ marginBottom: 18 }}>
+        <TriBanner label="Commitment accountability" day={overallOver(1) ?? 0} week={overallOver(7) ?? 0} month={overallOver(30) ?? 0}
+          caption={commitments.length ? "All commitments combined. 80% or higher glows green." : "Add a commitment below to start tracking. 80% or higher glows green."} />
+      </div>
       <div style={{ marginBottom: 18 }}>
         <QuickLog kind="track" dk={logDk} value={noteGet("quick", "track", logDk) || ""} onSave={(v) => noteSet("quick", "track", v, logDk)}
           items={commitments.map((c) => ({ id: c.id, label: c.text }))} phone={trainerPhone}
@@ -7416,6 +7414,9 @@ export default function App() {
         /* legibility halo: text stays readable over every part of the satin (dark halo on red/black, white halo on silver) */
         /* no glows: only a tight 1px drop on coral where white sits on bright satin */
         .pd-light { text-shadow: 0 1px 1px rgba(60,6,4,0.35); }
+        /* header text stays sharp: no shadow, no subpixel offsets */
+        header, header * { text-shadow: none !important; }
+        header h1.pd-brand, header h1.pd-brand * { -webkit-font-smoothing: antialiased; }
         .pd-dark { text-shadow: none; }
         .pd-silver { text-shadow: none; }
         .pd-silver .pd-mq, .pd-silver .pd-mq *, .pd-dark .pd-mq, .pd-dark .pd-mq * { text-shadow: 0 1px 1px rgba(60,6,4,0.35); }
@@ -7515,8 +7516,8 @@ export default function App() {
           style={{ width: 34, height: 34, background: "transparent", border: `1px solid ${LINE}`, borderRadius: 12, cursor: "pointer", position: "absolute", left: 62, padding: 0 }}>
           <Globe size={16} color={PAPER} />
         </button>
-        <h1 onClick={() => setPage("home")} className="flex items-baseline gap-2" aria-label="PDray Fitness — online personal training"
-          style={{ margin: 0, position: "absolute", left: "50%", transform: "translateX(-50%)", cursor: "pointer", whiteSpace: "nowrap" }}>
+        <h1 onClick={() => setPage("home")} className="flex items-baseline gap-2 pd-brand" aria-label="PDray Fitness — online personal training"
+          style={{ margin: "0 auto", position: "absolute", left: 0, right: 0, width: "max-content", cursor: "pointer", whiteSpace: "nowrap" }}>
           <span className="brand-a" style={{ ...fontDisplay, fontStyle: "italic", color: PAPER, fontSize: 27, fontWeight: 400, letterSpacing: "0.04em", textTransform: "lowercase" }}>pdray</span>
           <span className="brand-slash" style={{ color: RED, fontWeight: 700, fontSize: 22, transform: "skewX(-12deg)", display: "inline-block" }} aria-hidden="true">/</span>
           <span className="brand-b" style={{ ...fontDisplay, color: PAPER, fontSize: 22, fontWeight: 400, letterSpacing: "0.18em" }}>FITNESS</span>
