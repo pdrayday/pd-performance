@@ -6835,7 +6835,7 @@ export default function App() {
         }
         .pd-silver {
           --ink:#DCDCDF; --surface:#EEEEF0; --surface2:#E3E3E6; --line:rgba(10,10,13,0.13);
-          --paper:#0B0B0D; --muted:#222228; --red:#9E1C14; --green:#15803D;
+          --paper:#0B0B0D; --muted:#222228; --red:#0B0B0D; --green:#16A34A;
           --satin: #CF3727; --on-satin:#FFFFFF;
           --ink-glass:rgba(222,222,225,0.94); --ink-glass2:rgba(232,232,235,0.96);
         }
@@ -6887,7 +6887,7 @@ export default function App() {
         .pd-silver .pd-blot i:nth-child(even) { background: radial-gradient(closest-side, rgba(200,38,29,0.26), rgba(200,38,29,0.08) 55%, rgba(200,38,29,0)); }
         .pd-silver .pd-blot::before { background: linear-gradient(118deg, transparent 14%, rgba(255,255,255,0.45) 22%, rgba(255,255,255,0.12) 26%, transparent 33%, transparent 50%, rgba(255,255,255,0.35) 58%, transparent 66%, transparent 80%, rgba(200,38,29,0.05) 86%, transparent 92%); }
         .pd-silver .pd-blot::after { mix-blend-mode: multiply; opacity: 0.05; }
-        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #6E120C 0%, #A81E15 20%, #C3241B 34%, #B32219 44%, #9E1C14 56%, #8E1A12 74%, #A81E15 88%, #6E120C 100%); background-size: 220% 100%; }
+        .pd-silver .pd-mq, .pd-dark .pd-mq { background: linear-gradient(110deg, #8E1A12 0%, #C3241B 20%, #E2402D 34%, #F08A72 44%, #D6402D 56%, #B5281B 74%, #C93424 88%, #8E1A12 100%); background-size: 220% 100%; }
         .pd-light .pd-mq-item b { color: #FF5B47; }
         .pd-dark .pd-mq-item b, .pd-silver .pd-mq-item b { color: #FFFFFF; }
         .pd-silver .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(10,10,13,0.35) !important; background: rgba(255,255,255,0.45) !important; }
@@ -6901,7 +6901,7 @@ export default function App() {
         .pd-btn.ghost:not([style*="12px 4px"]) { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.08) !important; }
         .pd-btn.ghost:hover { border-color: #FFFFFF !important; }
         /* workouts keep their original look in every theme: solid dark cards, red sets & superset stripes */
-        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#EE5A45; --green:#16A34A;
+        .pd-classic { --ink:#0A0A0B; --surface:#141416; --surface2:#1B1B1E; --line:#2A2A30; --paper:#F7F7F4; --muted:#B4B4BC; --red:#D6402D; --green:#16A34A;
           --glass:#141416; --glass2:#1B1B1E; --sheen:none; --on-satin:#FFFFFF;
           --satin: #CF3727; }
         .pd-classic [style*="background: var(--surface)"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -6931,7 +6931,7 @@ export default function App() {
         .pd-light { text-shadow: 0 1px 3px rgba(20,2,2,0.65), 0 0 18px rgba(30,4,4,0.6); }
         .pd-dark { text-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 16px rgba(0,0,0,0.55); }
         .pd-silver { text-shadow: 0 0 3px rgba(255,255,255,1), 0 0 14px rgba(255,255,255,0.95), 0 0 28px rgba(255,255,255,0.8); }
-        .pd-silver .pd-mq, .pd-silver .pd-mq * { text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); }
+        .pd-silver .pd-mq, .pd-silver .pd-mq *, .pd-dark .pd-mq, .pd-dark .pd-mq * { text-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 12px rgba(0,0,0,0.45); }
         .pd-light button, .pd-dark button, .pd-silver button, .pd-light a, .pd-dark a, .pd-silver a { text-shadow: inherit; }
         [style*="var(--satin)"], [style*="var(--satin)"] *, .pd-classic, .pd-classic *, input, textarea, select, option, .pd-swatch { text-shadow: none !important; }
         [style*="background: var(--surface2)"] { background-color: var(--flat2) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
